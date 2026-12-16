@@ -40,6 +40,8 @@ export default function SlideComposerTab({
   const [theme, setTheme] = useState("modern_dark");
   const [targetMode, setTargetMode] = useState("insert_current"); // insert_current | new_slide
   const [applyBg, setApplyBg] = useState(true);
+  const [clickMode, setClickMode] = useState("by_item"); // by_item | custom_group | by_section | auto_all
+  const [itemsPerClick, setItemsPerClick] = useState(2);
   const [customMode, setCustomMode] = useState(false);
   const [pickedPresets, setPickedPresets] = useState([
     "ent_editorial_slide_fade",
@@ -98,6 +100,8 @@ export default function SlideComposerTab({
       theme,
       target_mode: targetMode,
       apply_background: applyBg,
+      click_mode: clickMode,
+      items_per_click: clickMode === "custom_group" ? itemsPerClick : 1,
       custom_preset_ids:
         customMode && pickedPresets.length > 0 ? pickedPresets : null,
       content: Object.keys(contentPayload).length > 0 ? contentPayload : null,
@@ -241,6 +245,59 @@ export default function SlideComposerTab({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Nhịp bấm chuột linh hoạt */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-2.5 space-y-2">
+        <label className="text-[11px] font-semibold uppercase tracking-wider text-sky-300 block">
+          3. Nhịp bấm chuột trình chiếu
+        </label>
+        <div className="grid grid-cols-2 gap-1.5">
+          {[
+            { id: "by_item", label: "Bấm hiện từng ô (1-1)", desc: "Click từng thẻ/khung" },
+            { id: "custom_group", label: "Gộp nhiều ô / lần bấm", desc: "Chạy cùng lúc 2, 3, 4 ô" },
+            { id: "by_section", label: "Theo từng khu vực", desc: "Mở đầu → Thẻ → Nhấn" },
+            { id: "auto_all", label: "1 lần bấm chạy hết", desc: "Chạy tự động cả slide" },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setClickMode(m.id)}
+              className={`rounded-lg border p-1.5 text-left transition-all ${
+                clickMode === m.id
+                  ? "border-sky-400 bg-sky-500/15 text-white"
+                  : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <div className="text-[11px] font-semibold leading-tight">{m.label}</div>
+              <div className="text-[9.5px] text-slate-400 mt-0.5">{m.desc}</div>
+            </button>
+          ))}
+        </div>
+
+        {clickMode === "custom_group" && (
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <span className="text-[11px] text-slate-300">
+              Số phần / ô chạy cùng lúc mỗi lần bấm:
+            </span>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setItemsPerClick(num)}
+                  className={`w-7 h-7 rounded-lg text-xs font-bold border transition-all ${
+                    itemsPerClick === num
+                      ? "border-sky-400 bg-sky-500 text-slate-950"
+                      : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
+                  }`}
+                >
+                  {num}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Tùy chọn Tự phối hiệu ứng */}

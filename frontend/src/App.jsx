@@ -22,10 +22,11 @@ import { CaptureModal, SettingsModal } from "./components/Modals";
 
 const FILTER_TABS = [
   { id: "all", label: "Tất cả" },
-  { id: "morph", label: "Morph" },
-  { id: "morph_text", label: "Morph Chữ" },
   { id: "entrance", label: "Xuất hiện" },
   { id: "emphasis", label: "Nhấn mạnh" },
+  { id: "exit", label: "Biến mất" },
+  { id: "morph", label: "Morph" },
+  { id: "morph_text", label: "Morph Chữ" },
   { id: "custom", label: "Của tôi" },
 ];
 

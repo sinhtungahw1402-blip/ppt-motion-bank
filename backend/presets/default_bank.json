@@ -1339,6 +1339,495 @@
         { "key": "rotation_degrees", "label": "Góc xoay (độ)", "type": "slider", "min": -360, "max": 360, "step": 15, "default": 180 },
         { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.75 }
       ]
+    },
+    {
+      "id": "ent_split_open",
+      "name": "Tách mở từ giữa (Split)",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["split", "title", "banner", "clean"],
+      "description": "Tách mở mượt từ chính giữa ra 2 bên, cực đẹp cho tiêu đề, dải banner và khung nhấn.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "split", "com_enum_name": "msoAnimEffectSplit", "trigger": "on_click", "duration": 0.6, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scaleX": 0, "opacity": 0.4 },
+        "animate": { "scaleX": 1, "opacity": 1 },
+        "transition": { "duration": 0.6, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 2.0, "step": 0.05, "default": 0.6 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.08 }
+      ]
+    },
+    {
+      "id": "ent_wheel_clock",
+      "name": "Quét vòng tròn đồng hồ",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["wheel", "circle", "pie", "chart", "icon"],
+      "description": "Quét mở theo chiều kim đồng hồ 360°, sinh ra để dành cho biểu đồ tròn, huy hiệu và khung ảnh tròn.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.1,
+        "layers": [
+          { "effect_key": "wheel", "com_enum_name": "msoAnimEffectWheel", "trigger": "on_click", "duration": 0.75, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "rotate": -120, "scale": 0.7, "opacity": 0 },
+        "animate": { "rotate": 0, "scale": 1, "opacity": 1 },
+        "transition": { "duration": 0.75, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.5, "step": 0.05, "default": 0.75 }
+      ]
+    },
+    {
+      "id": "ent_bounce_drop",
+      "name": "Rơi nảy đàn hồi (Bounce)",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["bounce", "fun", "education", "icon", "9slide"],
+      "description": "Rơi xuống và nảy lên nhiều nhịp đầy sinh động, rất hợp cho bài giảng, biểu tượng và minh họa sáng tạo.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.12,
+        "layers": [
+          { "effect_key": "bounce", "com_enum_name": "msoAnimEffectBounce", "trigger": "on_click", "duration": 1.1, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "y": -20, "opacity": 0 },
+        "animate": { "y": [ -20, 4, -8, 2, 0 ], "opacity": 1 },
+        "transition": { "duration": 1.0, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.4, "max": 2.5, "step": 0.1, "default": 1.1 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.12 }
+      ]
+    },
+    {
+      "id": "ent_faded_swivel_3d",
+      "name": "Lật thẻ 3D & Hiện dần",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["3d", "flip", "swivel", "card"],
+      "description": "Lật xoay thẻ theo trục đứng 3D kết hợp hiện dần mềm mại, tạo chiều sâu chuyên nghiệp cho thẻ nội dung.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.12,
+        "layers": [
+          { "effect_key": "faded_swivel", "com_enum_name": "msoAnimEffectFadedSwivel", "trigger": "on_click", "duration": 0.85, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "rotateY": 90, "opacity": 0 },
+        "animate": { "rotateY": 0, "opacity": 1 },
+        "transition": { "duration": 0.85, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.85 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.12 }
+      ]
+    },
+    {
+      "id": "ent_grow_and_turn",
+      "name": "Phóng lớn kèm Xoay mượt",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["turn", "spin", "zoom", "logo", "badge"],
+      "description": "Xuất hiện phóng to dần đồng thời xoay một góc tinh tế, rất đẹp cho logo, huy hiệu và ảnh tròn.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.1,
+        "layers": [
+          { "effect_key": "grow_and_turn", "com_enum_name": "msoAnimEffectGrowAndTurn", "trigger": "on_click", "duration": 0.75, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scale": 0.3, "rotate": -60, "opacity": 0 },
+        "animate": { "scale": 1, "rotate": 0, "opacity": 1 },
+        "transition": { "duration": 0.75, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.75 }
+      ]
+    },
+    {
+      "id": "ent_expand_title",
+      "name": "Giãn rộng mở Tiêu đề",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["expand", "kinetic", "title", "text"],
+      "description": "Giãn rộng nhẹ từng nét chữ kèm hiện dần, chuẩn phong cách tiêu đề điện ảnh tối giản.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "expand", "com_enum_name": "msoAnimEffectExpand", "trigger": "on_click", "duration": 0.7, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scaleX": 0.5, "opacity": 0 },
+        "animate": { "scaleX": 1, "opacity": 1 },
+        "transition": { "duration": 0.7, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "default": 0.7 }
+      ]
+    },
+    {
+      "id": "ent_faded_zoom_soft",
+      "name": "Phóng mịn & Hiện dần",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["zoom", "fade", "minimal", "photo"],
+      "description": "Phóng nhẹ từ tâm kết hợp độ mờ mượt mà, không bị bật nảy gắt, hợp với mọi loại ảnh và khung chữ.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.1,
+        "layers": [
+          { "effect_key": "faded_zoom", "com_enum_name": "msoAnimEffectFadedZoom", "trigger": "on_click", "duration": 0.65, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scale": 0.8, "opacity": 0 },
+        "animate": { "scale": 1, "opacity": 1 },
+        "transition": { "duration": 0.65, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "default": 0.65 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.1 }
+      ]
+    },
+    {
+      "id": "ent_float_gentle",
+      "name": "Bay nổi nhẹ nhàng (Float)",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["float", "smooth", "text", "story"],
+      "description": "Trôi nổi chậm rãi từ dưới lên rất êm mắt, phù hợp cho đoạn mô tả, lời dẫn chuyện hoặc slide cảm xúc.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.12,
+        "layers": [
+          { "effect_key": "float", "com_enum_name": "msoAnimEffectFloat", "trigger": "on_click", "duration": 0.9, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "y": 14, "opacity": 0 },
+        "animate": { "y": 0, "opacity": 1 },
+        "transition": { "duration": 0.9, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.4, "max": 2.5, "step": 0.05, "default": 0.9 }
+      ]
+    },
+    {
+      "id": "ent_circle_iris",
+      "name": "Mở vòng tròn từ tâm (Iris)",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["circle", "iris", "mask", "photo"],
+      "description": "Mở lộ dần theo hình tròn tỏa từ tâm ra ngoài, đẹp mắt cho ảnh bìa và khối hình nền.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "circle", "com_enum_name": "msoAnimEffectCircle", "trigger": "on_click", "duration": 0.7, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scale": 0.2, "borderRadius": "50%", "opacity": 0 },
+        "animate": { "scale": 1, "borderRadius": "12%", "opacity": 1 },
+        "transition": { "duration": 0.7, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "default": 0.7 }
+      ]
+    },
+    {
+      "id": "emp_teeter_wiggle",
+      "name": "Lắc nhẹ thu hút chú ý",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["teeter", "wiggle", "cta", "icon", "attention"],
+      "description": "Lắc nghiêng qua lại vui mắt để kéo sự chú ý của người xem vào nút bấm, biểu tượng hoặc cảnh báo.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          { "effect_key": "teeter", "com_enum_name": "msoAnimEffectTeeter", "trigger": "on_click", "duration": 0.75, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "rotate": 0 },
+        "animate": { "rotate": [0, -10, 10, -6, 6, 0] },
+        "transition": { "duration": 0.75, "ease": "easeInOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.75 },
+        { "key": "repeat_count", "label": "Số lần lặp", "type": "slider", "min": 1, "max": 5, "step": 1, "default": 1 }
+      ]
+    },
+    {
+      "id": "emp_text_wave",
+      "name": "Sóng chữ gợn nhịp (Wave)",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["wave", "text", "lyric", "9slide"],
+      "description": "Tạo gợn sóng nhảy lần lượt qua từng chữ, cực kỳ sống động cho tiêu đề và câu khẩu hiệu.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          { "effect_key": "wave", "com_enum_name": "msoAnimEffectWave", "trigger": "on_click", "duration": 1.1, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "y": 0 },
+        "animate": { "y": [0, -7, 0, -4, 0] },
+        "transition": { "duration": 0.9, "ease": "easeInOut" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.4, "max": 2.5, "step": 0.1, "default": 1.1 }
+      ]
+    },
+    {
+      "id": "emp_dim_transparency",
+      "name": "Làm mờ đi (Tạo chiều sâu)",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["dim", "transparency", "focus", "background"],
+      "description": "Giảm độ rõ của các thẻ đã nói xong xuống 45% để làm nổi bật thẻ đang thuyết trình kế tiếp.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          { "effect_key": "transparency", "com_enum_name": "msoAnimEffectTransparency", "trigger": "on_click", "duration": 0.5, "delay": 0.0, "transparency": 0.55 }
+        ]
+      },
+      "preview": {
+        "initial": { "opacity": 1 },
+        "animate": { "opacity": 0.35 },
+        "transition": { "duration": 0.5, "ease": "easeOut" }
+      },
+      "editable_params": [
+        { "key": "transparency", "label": "Độ mờ (0.1 - 0.9)", "type": "slider", "min": 0.15, "max": 0.9, "step": 0.05, "default": 0.55 },
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 1.5, "step": 0.05, "default": 0.5 }
+      ]
+    },
+    {
+      "id": "emp_orbit_circle_path",
+      "name": "Quay quỹ đạo tròn (Hành tinh)",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["orbit", "path", "circle", "9slide", "planet"],
+      "description": "Di chuyển đối tượng theo quỹ đạo vòng tròn mượt mà, chuẩn phong cách 9Slide hành tinh / vệ tinh.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          { "effect_key": "path_circle", "com_enum_name": "msoAnimEffectPathCircle", "trigger": "on_click", "duration": 2.0, "delay": 0.0, "smooth_start": 0.2, "smooth_end": 0.2 }
+        ]
+      },
+      "preview": {
+        "initial": { "x": 0, "y": -8 },
+        "animate": { "x": [0, 10, 0, -10, 0], "y": [-8, 0, 8, 0, -8] },
+        "transition": { "duration": 1.6, "ease": "linear" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Tốc độ 1 vòng (s)", "type": "slider", "min": 0.8, "max": 5.0, "step": 0.2, "default": 2.0 },
+        { "key": "repeat_count", "label": "Số vòng lặp", "type": "slider", "min": 1, "max": 5, "step": 1, "default": 1 }
+      ]
+    },
+    {
+      "id": "emp_diagonal_rocket",
+      "name": "Bay chéo tăng trưởng (Tên lửa)",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["rocket", "arrow", "growth", "path", "9slide"],
+      "description": "Bay vút theo đường chéo hướng lên trên bên phải, cực hợp cho mũi tên tăng trưởng, máy bay hoặc tên lửa.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          { "effect_key": "path_diagonal_up", "com_enum_name": "msoAnimEffectPathDiagonalUpRight", "trigger": "on_click", "duration": 1.1, "delay": 0.0, "smooth_start": 0.1, "smooth_end": 0.8 }
+        ]
+      },
+      "preview": {
+        "initial": { "x": -12, "y": 10 },
+        "animate": { "x": 12, "y": -10 },
+        "transition": { "duration": 1.0, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng bay (s)", "type": "slider", "min": 0.4, "max": 3.0, "step": 0.1, "default": 1.1 }
+      ]
+    },
+    {
+      "id": "exit_fade_out",
+      "name": "Biến mất: Mờ dần êm ái",
+      "category": "exit",
+      "engine_type": "animation",
+      "tags": ["exit", "fade", "hide", "clean"],
+      "description": "Làm mờ dần và ẩn đối tượng sạch sẽ để nhường không gian cho nội dung tiếp theo trên cùng 1 slide.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "fade", "com_enum_name": "msoAnimEffectFade", "exit": true, "trigger": "on_click", "duration": 0.5, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "opacity": 1 },
+        "animate": { "opacity": 0 },
+        "transition": { "duration": 0.6, "ease": "easeIn" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 1.8, "step": 0.05, "default": 0.5 },
+        { "key": "stagger_delay", "label": "Giãn cách ẩn (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.08 }
+      ]
+    },
+    {
+      "id": "exit_zoom_shrink",
+      "name": "Biến mất: Thu nhỏ vào tâm",
+      "category": "exit",
+      "engine_type": "animation",
+      "tags": ["exit", "zoom", "shrink", "card"],
+      "description": "Thu nhỏ nhanh vào chính giữa rồi biến mất gọn gàng, phù hợp để đóng hộp thoại hoặc thẻ pop-up.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "faded_zoom", "com_enum_name": "msoAnimEffectFadedZoom", "exit": true, "trigger": "on_click", "duration": 0.55, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "scale": 1, "opacity": 1 },
+        "animate": { "scale": 0.3, "opacity": 0 },
+        "transition": { "duration": 0.55, "ease": "easeIn" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 1.8, "step": 0.05, "default": 0.55 }
+      ]
+    },
+    {
+      "id": "exit_wipe_hide",
+      "name": "Biến mất: Quét xóa mượt",
+      "category": "exit",
+      "engine_type": "animation",
+      "tags": ["exit", "wipe", "line", "chart"],
+      "description": "Quét xóa dần đối tượng theo hướng tùy chọn, rất gọn cho đường kẻ, thanh biểu đồ và khung chữ.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "wipe", "com_enum_name": "msoAnimEffectWipe", "exit": true, "direction": "from_right", "trigger": "on_click", "duration": 0.55, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "clipPath": "inset(0 0% 0 0)" },
+        "animate": { "clipPath": "inset(0 100% 0 0)" },
+        "transition": { "duration": 0.55, "ease": "easeIn" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 1.8, "step": 0.05, "default": 0.55 },
+        { "key": "direction", "label": "Hướng xóa", "type": "select", "options": ["from_right", "from_left", "from_top", "from_bottom"], "default": "from_right" }
+      ]
+    },
+    {
+      "id": "exit_swivel_3d",
+      "name": "Biến mất: Lật thẻ 3D & Ẩn",
+      "category": "exit",
+      "engine_type": "animation",
+      "tags": ["exit", "3d", "swivel", "card"],
+      "description": "Xoay lật thẻ 3D rồi biến mất, kết hợp đẹp với hiệu ứng Lật thẻ 3D xuất hiện.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.08,
+        "layers": [
+          { "effect_key": "faded_swivel", "com_enum_name": "msoAnimEffectFadedSwivel", "exit": true, "trigger": "on_click", "duration": 0.7, "delay": 0.0 }
+        ]
+      },
+      "preview": {
+        "initial": { "rotateY": 0, "opacity": 1 },
+        "animate": { "rotateY": 90, "opacity": 0 },
+        "transition": { "duration": 0.7, "ease": "easeIn" }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.7 }
+      ]
+    },
+    {
+      "id": "morph_carousel_right",
+      "name": "Morph: Trượt băng chuyền sang phải",
+      "category": "morph",
+      "engine_type": "morph",
+      "tags": ["morph", "carousel", "right", "timeline"],
+      "description": "Dịch chuyển các đối tượng đang chọn sang phải theo bước đều, đối xứng với hiệu ứng trượt trái.",
+      "morph": {
+        "mode": "object",
+        "com_enum_name": "ppEffectMorphByObject",
+        "entry_effect_code": 3954,
+        "duration": 0.9,
+        "auto_prefix_bang": true,
+        "selected_transform": {
+          "align": "relative",
+          "delta_x_ratio": 0.32,
+          "delta_y_ratio": 0.0,
+          "scale_factor": 1.0,
+          "rotation_delta": 0,
+          "lock_aspect_ratio": true
+        },
+        "unselected_behavior": "keep_still"
+      },
+      "preview": {
+        "initial": { "x": -16 },
+        "animate": { "x": 16 },
+        "transition": { "duration": 0.9, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng Morph (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.1, "default": 0.9 },
+        { "key": "delta_x_ratio", "label": "Bước trượt ngang (% slide)", "type": "slider", "min": -0.8, "max": 0.8, "step": 0.02, "default": 0.32 }
+      ]
+    },
+    {
+      "id": "morph_corner_pip",
+      "name": "Morph: Thu gọn lên góc trên trái",
+      "category": "morph",
+      "engine_type": "morph",
+      "tags": ["morph", "corner", "pip", "header", "logo"],
+      "description": "Thu nhỏ logo hoặc ảnh chủ đạo về gọn góc trên trái (rộng 18% slide) để mở toàn bộ khung nội dung chính.",
+      "morph": {
+        "mode": "object",
+        "com_enum_name": "ppEffectMorphByObject",
+        "entry_effect_code": 3954,
+        "duration": 0.95,
+        "auto_prefix_bang": true,
+        "selected_transform": {
+          "align": "target_box",
+          "target_left_ratio": 0.04,
+          "target_top_ratio": 0.05,
+          "target_width_ratio": 0.18,
+          "rotation_delta": 0,
+          "lock_aspect_ratio": true
+        },
+        "unselected_behavior": "keep_still"
+      },
+      "preview": {
+        "initial": { "scale": 1.15, "x": 0, "y": 4 },
+        "animate": { "scale": 0.55, "x": -18, "y": -14 },
+        "transition": { "duration": 0.95, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng Morph (s)", "type": "slider", "min": 0.4, "max": 2.0, "step": 0.1, "default": 0.95 },
+        { "key": "target_width_ratio", "label": "Độ rộng góc (%)", "type": "slider", "min": 0.1, "max": 0.35, "step": 0.02, "default": 0.18 }
+      ]
     }
   ]
 }

@@ -38,7 +38,7 @@ def test_default_bank_schema_15_presets():
     data = json.loads(bank_path.read_text(encoding="utf-8"))
     assert data["schema_version"] == "1.0.0"
     presets = data["presets"]
-    assert len(presets) == 20
+    assert len(presets) == 40
 
     ids = set()
     for p in presets:
@@ -62,7 +62,7 @@ def test_scale_vml_path():
 def test_presets_crud_export_import(isolated_client: TestClient):
     res = isolated_client.get("/api/presets")
     assert res.status_code == 200
-    assert res.json()["count"] == 20
+    assert res.json()["count"] == 40
 
     # Create custom preset
     new_preset = {
@@ -360,7 +360,20 @@ def test_template_composer_mocked_com_calls_undo(isolated_client: TestClient):
             body = res.json()
             assert body["status"] == "ok"
             assert body["effects_added"] > 0
-        assert fake_ppt.StartNewUndoEntry.call_count == 8
+        for mode, grp in (("by_item", 1), ("custom_group", 2), ("by_section", 1), ("auto_all", 1)):
+            res = isolated_client.post(
+                "/api/templates/compose",
+                json={
+                    "template_id": "tpl_9slide_motion_cv",
+                    "theme": "crimson_drama",
+                    "target_mode": "insert_current",
+                    "click_mode": mode,
+                    "items_per_click": grp,
+                },
+            )
+            assert res.status_code == 200
+            assert res.json()["effects_added"] > 0
+        assert fake_ppt.StartNewUndoEntry.call_count == 12
 
 
 def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):

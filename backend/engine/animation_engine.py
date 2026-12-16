@@ -15,19 +15,68 @@ from backend.engine.ppt_connector import (
 
 # MsoAnimEffect constants (giá trị chính thức từ PowerPoint COM TypeLib)
 ANIM_EFFECT_CODES: Dict[str, int] = {
-    "fade": 10,                 # msoAnimEffectFade
-    "wipe": 22,                 # msoAnimEffectWipe
+    "appear": 1,                # msoAnimEffectAppear
     "fly_in": 2,                # msoAnimEffectFly
+    "blinds": 3,                # msoAnimEffectBlinds
+    "box": 4,                   # msoAnimEffectBox
+    "circle": 6,                # msoAnimEffectCircle
+    "dissolve": 9,              # msoAnimEffectDissolve
+    "fade": 10,                 # msoAnimEffectFade
+    "split": 16,                # msoAnimEffectSplit
+    "swivel": 19,               # msoAnimEffectSwivel
+    "wedge": 20,                # msoAnimEffectWedge
+    "wheel": 21,                # msoAnimEffectWheel
+    "wipe": 22,                 # msoAnimEffectWipe
     "zoom": 23,                 # msoAnimEffectZoom
+    "bounce": 26,               # msoAnimEffectBounce
+    "float": 30,                # msoAnimEffectFloat
+    "grow_and_turn": 31,        # msoAnimEffectGrowAndTurn
+    "rise_up": 34,              # msoAnimEffectRiseUp
+    "ascend": 39,               # msoAnimEffectAscend
+    "faded_swivel": 41,         # msoAnimEffectFadedSwivel
+    "descend": 42,              # msoAnimEffectDescend
+    "faded_zoom": 48,           # msoAnimEffectFadedZoom
+    "expand": 50,               # msoAnimEffectExpand
     "grow_shrink": 59,          # msoAnimEffectGrowShrink
     "spin": 61,                 # msoAnimEffectSpin
+    "transparency": 62,         # msoAnimEffectTransparency
+    "teeter": 80,               # msoAnimEffectTeeter
+    "wave": 82,                 # msoAnimEffectWave
+    "path_circle": 86,          # msoAnimEffectPathCircle
+    "path_arc_down": 122,       # msoAnimEffectPathArcDown
+    "path_sine_wave": 125,      # msoAnimEffectPathSineWave
+    "path_arc_up": 129,         # msoAnimEffectPathArcUp
+    "path_diagonal_up": 141,    # msoAnimEffectPathDiagonalUpRight
     "custom_motion_path": 148,  # msoAnimEffectPathUp
-    "msoAnimEffectFade": 10,
-    "msoAnimEffectWipe": 22,
+    "msoAnimEffectAppear": 1,
     "msoAnimEffectFly": 2,
+    "msoAnimEffectBox": 4,
+    "msoAnimEffectCircle": 6,
+    "msoAnimEffectFade": 10,
+    "msoAnimEffectSplit": 16,
+    "msoAnimEffectSwivel": 19,
+    "msoAnimEffectWedge": 20,
+    "msoAnimEffectWheel": 21,
+    "msoAnimEffectWipe": 22,
     "msoAnimEffectZoom": 23,
+    "msoAnimEffectBounce": 26,
+    "msoAnimEffectFloat": 30,
+    "msoAnimEffectGrowAndTurn": 31,
+    "msoAnimEffectRiseUp": 34,
+    "msoAnimEffectAscend": 39,
+    "msoAnimEffectFadedSwivel": 41,
+    "msoAnimEffectDescend": 42,
+    "msoAnimEffectFadedZoom": 48,
+    "msoAnimEffectExpand": 50,
     "msoAnimEffectGrowShrink": 59,
     "msoAnimEffectSpin": 61,
+    "msoAnimEffectTransparency": 62,
+    "msoAnimEffectTeeter": 80,
+    "msoAnimEffectWave": 82,
+    "msoAnimEffectPathCircle": 86,
+    "msoAnimEffectPathArcUp": 129,
+    "msoAnimEffectPathSineWave": 125,
+    "msoAnimEffectPathDiagonalUpRight": 141,
     "msoAnimEffectPathUp": 148,
     "msoAnimEffectPathDown": 127,
     "msoAnimEffectPathLeft": 120,
@@ -155,6 +204,13 @@ def apply_animation_layers_to_shape(
 
         eff = seq.AddEffect(shape, effect_id, MSO_ANIMATE_LEVEL_NONE, trigger_code)
 
+        # Nếu là hiệu ứng Biến mất (Exit)
+        if bool(overrides.get("exit", layer.get("exit", False))):
+            try:
+                eff.Exit = MSO_TRUE
+            except pywintypes.com_error:
+                pass
+
         # Timing
         duration = float(overrides.get("duration", layer.get("duration", 0.5)))
         layer_delay = (
@@ -266,6 +322,13 @@ def apply_animation_layers_to_shape(
                     eff.EffectParameters.Size = scale_x
                 except pywintypes.com_error:
                     pass
+
+        elif effect_key == "transparency":
+            amount = float(overrides.get("transparency", layer.get("transparency", 0.55)))
+            try:
+                eff.EffectParameters.Amount = min(0.95, max(0.1, amount))
+            except pywintypes.com_error:
+                pass
 
         elif effect_key == "custom_motion_path":
             raw_vml = str(layer.get("path_vml", "M 0 0.06 L 0 0"))

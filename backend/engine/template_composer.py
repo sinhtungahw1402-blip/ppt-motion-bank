@@ -483,13 +483,36 @@ def _resolve_preset(store_presets: Dict[str, Dict[str, Any]], preset_id: str) ->
     return store_presets.get(preset_id)
 
 
+INTRO_ROLES = {"badge", "title", "divider", "hero", "hub", "connectors"}
+ITEM_ROLES = {"cards", "left_cards", "right_cards", "nodes"}
+EMPHASIS_ROLES = {"highlight_card", "accent_node", "hub_ring", "accent_bars"}
+
+
 def _apply_plan_to_roles(
     slide: Any,
     role_shapes: Dict[str, List[Any]],
     effects_plan: List[Dict[str, Any]],
     preset_map: Dict[str, Dict[str, Any]],
+    click_mode: str = "by_item",
+    items_per_click: int = 1,
 ) -> int:
+    """
+    Áp dụng chuỗi hiệu ứng theo chế độ nhịp bấm chuột linh hoạt:
+    - 'auto_all': 1 lần bấm chuột duy nhất chạy toàn bộ slide nhịp nhàng.
+    - 'by_section': Bấm theo từng khu vực (Click 1: Mở đầu, Click 2: Các khung nội dung, Click 3: Điểm nhấn).
+    - 'by_item': Click 1: Mở đầu; sau đó mỗi lần bấm hiện từng ô/thẻ/nhánh một.
+    - 'custom_group': Click 1: Mở đầu; sau đó mỗi lần bấm chạy cùng lúc `items_per_click` ô/phần (1, 2, 3, 4...).
+    """
+    mode = (click_mode or "by_item").lower()
+    group_size = max(1, int(items_per_click or 1))
+    if mode == "by_item":
+        group_size = 1
+
     total = 0
+    has_started_slide = False
+    section_started = {"intro": False, "content": False, "emphasis": False}
+    item_counter = 0
+
     for step in effects_plan:
         role = step.get("role", "")
         shapes = role_shapes.get(role, [])
@@ -500,21 +523,82 @@ def _apply_plan_to_roles(
             continue
 
         overrides = dict(step.get("overrides", {}))
-        if "stagger_delay" in step:
-            overrides["stagger_delay"] = step["stagger_delay"]
+        stagger = float(step.get("stagger_delay", 0.12))
         if role in ("highlight_card", "accent_node", "hub_ring"):
             overrides["clear_existing"] = False
 
+        section = (
+            "intro"
+            if role in INTRO_ROLES
+            else ("emphasis" if role in EMPHASIS_ROLES else "content")
+        )
+
+        # Kiểm tra xem role có nhóm phụ (ví dụ Motion CV: mỗi kỹ năng gồm [lbl, track, bar])
+        paired_bars = role_shapes.get("_paired_bars", []) if role == "cards" else []
+
         for idx, shp in enumerate(shapes):
+            if mode == "auto_all":
+                trigger = "on_click" if not has_started_slide else "with_previous"
+                delay = float(step.get("delay", 0.0)) + idx * stagger
+            elif mode == "by_section":
+                if not section_started[section]:
+                    trigger = "on_click"
+                    section_started[section] = True
+                    delay = 0.0
+                else:
+                    trigger = "with_previous"
+                    delay = (0.12 if idx == 0 else idx * stagger)
+            else:
+                # by_item hoặc custom_group (gộp N phần/ô mỗi lần bấm)
+                if section == "intro":
+                    if not section_started["intro"]:
+                        trigger = "on_click"
+                        section_started["intro"] = True
+                        delay = 0.0
+                    else:
+                        trigger = "with_previous"
+                        delay = min(0.6, float(step.get("delay", 0.12)) + idx * 0.08)
+                elif section == "content":
+                    pos_in_group = item_counter % group_size
+                    if pos_in_group == 0:
+                        trigger = "on_click"
+                        delay = 0.0
+                    else:
+                        trigger = "with_previous"
+                        delay = pos_in_group * max(0.08, min(0.18, stagger))
+                    item_counter += 1
+                else:
+                    # Emphasis / Accent bars chạy nối tiếp ngay sau nhóm trước
+                    trigger = "after_previous" if (idx == 0 and role in ("highlight_card", "accent_node", "hub_ring")) else "with_previous"
+                    delay = 0.08 + idx * 0.1
+
+            has_started_slide = True
+            ov_local = dict(overrides)
+            ov_local["stagger_delay"] = 0.0
             total += apply_animation_layers_to_shape(
                 slide=slide,
                 shape=shp,
                 anim_cfg=preset["animation"],
-                overrides=overrides,
-                shape_order_index=idx,
-                extra_base_delay=float(step.get("delay", 0.0)),
-                force_first_trigger=step.get("trigger"),
+                overrides=ov_local,
+                shape_order_index=0,
+                extra_base_delay=delay,
+                force_first_trigger=trigger,
             )
+
+            # Nếu có shape đi kèm cùng ô (ví dụ thanh tiến độ của cùng kỹ năng) -> chạy ngay cùng nhịp click đó
+            if idx < len(paired_bars) and paired_bars[idx] is not None:
+                bar_preset = _resolve_preset(preset_map, "ent_progress_bar_wipe")
+                if bar_preset and bar_preset.get("animation"):
+                    for extra_shp in paired_bars[idx]:
+                        total += apply_animation_layers_to_shape(
+                            slide=slide,
+                            shape=extra_shp,
+                            anim_cfg=bar_preset["animation"],
+                            overrides={"stagger_delay": 0.0},
+                            shape_order_index=0,
+                            extra_base_delay=delay + 0.15,
+                            force_first_trigger="with_previous",
+                        )
     return total
 
 
@@ -527,6 +611,8 @@ def generate_composed_slide(
     bundle_steps: Optional[List[Dict[str, Any]]] = None,
     target_mode: str = "insert_current",
     apply_background: bool = True,
+    click_mode: str = "by_item",
+    items_per_click: int = 1,
 ) -> Dict[str, Any]:
     """
     Chèn trọn bộ Mẫu Slide (có sẵn khung chữ, màu sắc, yếu tố trang trí và chuỗi hiệu ứng phối hợp)
@@ -659,6 +745,8 @@ def generate_composed_slide(
                     role_shapes,
                     [s for s in effects_plan if s.get("role") in ("hero", "title")],
                     preset_map,
+                    click_mode=click_mode,
+                    items_per_click=items_per_click,
                 )
 
                 # Nhân đôi Slide 1 -> Slide 2 Morph
@@ -709,7 +797,8 @@ def generate_composed_slide(
                 cards_step = next((s for s in effects_plan if s.get("role") == "cards"), None)
                 if cards_step:
                     effects_added += _apply_plan_to_roles(
-                        slide2, {"cards": card_shapes}, [cards_step], preset_map
+                        slide2, {"cards": card_shapes}, [cards_step], preset_map,
+                        click_mode=click_mode, items_per_click=items_per_click,
                     )
                 slide2.Select()
 
@@ -781,7 +870,10 @@ def generate_composed_slide(
                 role_shapes["right_cards"] = right_cards
                 role_shapes["cards"] = left_cards + right_cards
                 role_shapes["nodes"] = nodes
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "timeline_4":
                 badge = _add_box(
@@ -843,7 +935,10 @@ def generate_composed_slide(
                 role_shapes["nodes"] = nodes
                 role_shapes["cards"] = cards
                 role_shapes["accent_node"] = [nodes[0]]
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "hub_4":
                 title_tb = _add_textbox(
@@ -916,7 +1011,10 @@ def generate_composed_slide(
                 role_shapes["left_cards"] = left_cards
                 role_shapes["right_cards"] = right_cards
                 role_shapes["cards"] = left_cards + right_cards
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "split_circle":
                 # Khung tròn dán ảnh bên trái + viền trang trí kép
@@ -990,7 +1088,10 @@ def generate_composed_slide(
                 role_shapes["title"] = [title_tb]
                 role_shapes["divider"] = [divider]
                 role_shapes["cards"] = cards
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "compare_vs":
                 title_tb = _add_textbox(
@@ -1035,7 +1136,10 @@ def generate_composed_slide(
                 role_shapes["cards"] = [card_a, card_b]
                 role_shapes["hub"] = [vs_badge]
                 role_shapes["hub_ring"] = [vs_badge]
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "kinetic_quote":
                 # Khung nền trích dẫn + 2 thanh viền góc ấn tượng
@@ -1064,7 +1168,10 @@ def generate_composed_slide(
                 role_shapes["title"] = [quote_frame, title_tb]
                 role_shapes["divider"] = [divider]
                 role_shapes["cards"] = [sub_tb]
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "motion_cv":
                 # Cột trái: Panel thông tin cá nhân + Ảnh đại diện tròn
@@ -1117,15 +1224,17 @@ def generate_composed_slide(
                         target_slide, f"SkillFill_{idx+1}", rx, y + 38.0, rw * pct, 18.0,
                         theme["accent"] if idx % 2 == 0 else theme["accent2"]
                     )
-                    cards.extend([lbl, track])
-                    bars.append(bar)
+                    cards.append(lbl)
+                    bars.append([track, bar])
 
-                role_shapes["left_cards"] = [left_panel, info_tb]
-                role_shapes["hero"] = [avatar]
+                role_shapes["hero"] = [left_panel, avatar, info_tb]
                 role_shapes["title"] = [skill_title]
                 role_shapes["cards"] = cards
-                role_shapes["accent_bars"] = bars
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                role_shapes["_paired_bars"] = bars
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             elif layout == "stat_spotlight":
                 badge = _add_box(target_slide, "StatBadge", slide_w * 0.36, slide_h * 0.07, slide_w * 0.28, slide_h * 0.055, theme["accent"])
@@ -1170,7 +1279,10 @@ def generate_composed_slide(
                 role_shapes["divider"] = [divider]
                 role_shapes["title"] = [sub_tb]
                 role_shapes["cards"] = cards
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             else:
                 # Default: Editorial Hero & 3 Thẻ KPI có thanh màu đỉnh
@@ -1232,7 +1344,10 @@ def generate_composed_slide(
                 role_shapes["cards"] = cards
                 role_shapes["accent_bars"] = accent_bars
                 role_shapes["highlight_card"] = [cards[0]] if cards else []
-                effects_added += _apply_plan_to_roles(target_slide, role_shapes, effects_plan, preset_map)
+                effects_added += _apply_plan_to_roles(
+                    target_slide, role_shapes, effects_plan, preset_map,
+                    click_mode=click_mode, items_per_click=items_per_click,
+                )
 
             if layout != "morph_split_story":
                 target_slide.Select()

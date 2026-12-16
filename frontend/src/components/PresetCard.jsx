@@ -7,6 +7,7 @@ const CATEGORY_BADGE = {
   morph_text: { label: "Morph Chữ", cls: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30" },
   entrance: { label: "Xuất hiện", cls: "bg-sky-500/20 text-sky-300 border-sky-500/30" },
   emphasis: { label: "Nhấn mạnh", cls: "bg-amber-500/20 text-amber-300 border-amber-500/30" },
+  exit: { label: "Biến mất", cls: "bg-rose-500/20 text-rose-300 border-rose-500/30" },
   custom: { label: "Của tôi", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
 };
 
