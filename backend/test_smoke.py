@@ -1,0 +1,391 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from backend import main as backend_main
+from backend.engine.animation_engine import scale_vml_path
+from backend.engine.ppt_connector import PowerPointError
+from backend.preset_store import PresetStore
+
+
+@pytest.fixture()
+def isolated_client(tmp_path: Path):
+    """Dùng User Bank tạm thời để không ảnh hưởng tới thư mục Documents của người dùng."""
+    temp_store = PresetStore(
+        default_bank_path=ROOT / "backend" / "presets" / "default_bank.json",
+        user_bank_dir_override=tmp_path / "user_bank",
+    )
+    original_store = backend_main.store
+    backend_main.store = temp_store
+    try:
+        yield TestClient(backend_main.app)
+    finally:
+        backend_main.store = original_store
+
+
+def test_default_bank_schema_15_presets():
+    bank_path = ROOT / "backend" / "presets" / "default_bank.json"
+    data = json.loads(bank_path.read_text(encoding="utf-8"))
+    assert data["schema_version"] == "1.0.0"
+    presets = data["presets"]
+    assert len(presets) == 15
+
+    ids = set()
+    for p in presets:
+        assert p["id"] not in ids
+        ids.add(p["id"])
+        assert p["name"]
+        assert p["engine_type"] in ("animation", "morph")
+        assert "preview" in p
+        assert "editable_params" in p
+        if p["engine_type"] == "animation":
+            assert p["animation"]["layers"]
+        else:
+            assert p["morph"]["entry_effect_code"] in (3954, 3955, 3956)
+
+
+def test_scale_vml_path():
+    assert scale_vml_path("M 0 0.06 L 0 0", 0.12) == "M 0 0.12 L 0 0"
+    assert scale_vml_path("M 0 0.06 L 0 0", None) == "M 0 0.06 L 0 0"
+
+
+def test_presets_crud_export_import(isolated_client: TestClient):
+    res = isolated_client.get("/api/presets")
+    assert res.status_code == 200
+    assert res.json()["count"] == 15
+
+    # Create custom preset
+    new_preset = {
+        "name": "My Custom Slide In",
+        "category": "custom",
+        "engine_type": "animation",
+        "description": "Test preset",
+        "animation": {
+            "clear_existing": True,
+            "stagger_delay": 0.1,
+            "layers": [
+                {"effect_key": "fade", "trigger": "on_click", "duration": 0.5, "delay": 0.0}
+            ],
+        },
+    }
+    res_create = isolated_client.post("/api/presets", json=new_preset)
+    assert res_create.status_code == 200
+    created_id = res_create.json()["preset"]["id"]
+
+    # Update custom preset
+    res_update = isolated_client.put(
+        f"/api/presets/{created_id}", json={"name": "Renamed Slide In"}
+    )
+    assert res_update.status_code == 200
+    assert res_update.json()["preset"]["name"] == "Renamed Slide In"
+
+    # Cannot delete default preset
+    res_del_default = isolated_client.delete("/api/presets/ent_editorial_slide_fade")
+    assert res_del_default.status_code == 403
+
+    # Export & Import
+    res_exp = isolated_client.get("/api/presets/export")
+    assert res_exp.status_code == 200
+    exported = res_exp.json()
+    assert len(exported["presets"]) == 1
+
+    res_imp = isolated_client.post("/api/presets/import", json=exported)
+    assert res_imp.status_code == 200
+    assert res_imp.json()["imported_count"] == 1
+
+    # Delete custom preset
+    res_del = isolated_client.delete(f"/api/presets/{created_id}")
+    assert res_del.status_code == 200
+
+
+def test_apply_handles_powerpoint_not_running_gracefully(isolated_client: TestClient):
+    with patch(
+        "backend.engine.animation_engine.get_active_powerpoint",
+        side_effect=PowerPointError("Không tìm thấy Microsoft PowerPoint đang mở."),
+    ):
+        res = isolated_client.post(
+            "/api/apply/ent_editorial_slide_fade",
+            json={"overrides": {"duration": 0.8}},
+        )
+        assert res.status_code == 400
+        assert "PowerPoint" in res.json()["detail"]
+
+
+def test_status_when_powerpoint_not_running(isolated_client: TestClient):
+    with patch(
+        "backend.engine.ppt_connector.get_active_powerpoint",
+        side_effect=PowerPointError("PowerPoint chưa mở."),
+    ):
+        res = isolated_client.get("/api/status")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["connected"] is False
+        assert "PowerPoint" in body["error"]
+
+
+def test_animation_apply_mocked_com_calls_start_new_undo_entry(isolated_client: TestClient):
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_slide = MagicMock()
+    fake_slide.SlideIndex = 2
+    fake_slide.TimeLine.MainSequence.Count = 0
+
+    fake_eff = MagicMock()
+    fake_eff.Behaviors.Count = 1
+    fake_slide.TimeLine.MainSequence.AddEffect.return_value = fake_eff
+
+    fake_shape = MagicMock()
+    fake_shape.Id = 101
+    fake_shape.Name = "Title 1"
+
+    fake_win.View.Slide = fake_slide
+
+    with (
+        patch("backend.engine.animation_engine.get_active_powerpoint", return_value=(fake_ppt, fake_win)),
+        patch("backend.engine.animation_engine.get_selected_shapes", return_value=[fake_shape]),
+    ):
+        res = isolated_client.post(
+            "/api/apply/ent_editorial_slide_fade",
+            json={"overrides": {"duration": 0.75, "travel_distance": 0.1}},
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "ok"
+        assert data["effects_added"] == 2
+        fake_ppt.StartNewUndoEntry.assert_called_once()
+
+
+def test_templates_and_video_analyzer(isolated_client: TestClient):
+    res_tpl = isolated_client.get("/api/templates")
+    assert res_tpl.status_code == 200
+    assert len(res_tpl.json()["templates"]) >= 3
+
+    res_vid = isolated_client.post(
+        "/api/video/analyze",
+        json={
+            "video_name": "promo_motion.mp4",
+            "duration_sec": 5.0,
+            "frames": [
+                {"t": 0.2, "energy": 0.35, "dx": 0.0, "dy": -0.15, "scale_delta": 0.02, "luma_delta": 0.1},
+                {"t": 0.6, "energy": 0.02, "dx": 0.0, "dy": 0.0, "scale_delta": 0.0, "luma_delta": 0.0},
+                {"t": 1.2, "energy": 0.28, "dx": 0.2, "dy": 0.0, "scale_delta": 0.0, "luma_delta": 0.02, "edge_sweep": "from_left"},
+                {"t": 2.4, "energy": 0.42, "dx": 0.0, "dy": -0.05, "scale_delta": 0.08, "luma_delta": 0.03},
+                {"t": 3.8, "energy": 0.38, "dx": 0.0, "dy": 0.0, "scale_delta": 0.12, "luma_delta": 0.0},
+            ],
+            "auto_save": True,
+        },
+    )
+    assert res_vid.status_code == 200
+    body = res_vid.json()
+    assert body["status"] == "ok"
+    assert body["beats_detected"] >= 3
+    assert body["saved"] is True
+    assert body["bundle_preset"]["engine_type"] == "bundle"
+
+
+def test_capture_animation_and_morph_mocked_com(isolated_client: TestClient):
+    # 1. Mock Capture Animation
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_slide = MagicMock()
+    fake_slide.SlideIndex = 1
+
+    fake_shape = MagicMock()
+    fake_shape.Id = 55
+    fake_shape.Name = "HeroCard"
+
+    fake_eff = MagicMock()
+    fake_eff.Shape.Id = 55
+    fake_eff.EffectType = 10  # Fade
+    fake_eff.Timing.TriggerType = 1
+    fake_eff.Timing.Duration = 0.7
+    fake_eff.Timing.TriggerDelayTime = 0.1
+    fake_eff.Timing.SmoothStart = 0
+    fake_eff.Timing.SmoothEnd = -1
+    fake_eff.Timing.Decelerate = 0.8
+    fake_eff.Timing.BounceEnd = 0
+    fake_eff.Timing.AutoReverse = 0
+    fake_eff.Timing.RepeatCount = 1
+    fake_eff.Behaviors.Count = 0
+
+    fake_slide.TimeLine.MainSequence.Count = 1
+    fake_slide.TimeLine.MainSequence.Item.return_value = fake_eff
+    fake_win.View.Slide = fake_slide
+
+    with (
+        patch("backend.engine.capture_engine.get_active_powerpoint", return_value=(fake_ppt, fake_win)),
+        patch("backend.engine.capture_engine.get_selected_shapes", return_value=[fake_shape]),
+    ):
+        res = isolated_client.post(
+            "/api/capture",
+            json={"mode": "animation", "name": "Captured Fade", "save_to_bank": True},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["saved"] is True
+        assert body["preset"]["name"] == "Captured Fade"
+        assert body["preset"]["animation"]["layers"][0]["effect_key"] == "fade"
+
+    # 2. Mock Capture Morph (Slide 1 -> Slide 2)
+    src_shp = MagicMock()
+    src_shp.Name = "!!hero_1"
+    src_shp.Left = 100.0
+    src_shp.Top = 100.0
+    src_shp.Width = 200.0
+    src_shp.Height = 100.0
+    src_shp.Rotation = 0.0
+
+    dst_shp = MagicMock()
+    dst_shp.Name = "!!hero_1"
+    dst_shp.Left = 300.0
+    dst_shp.Top = 100.0
+    dst_shp.Width = 300.0
+    dst_shp.Height = 150.0
+    dst_shp.Rotation = 45.0
+
+    slide1 = MagicMock()
+    slide1.SlideIndex = 1
+    slide1.Shapes.Count = 1
+    slide1.Shapes.Item.return_value = src_shp
+
+    slide2 = MagicMock()
+    slide2.SlideIndex = 2
+    slide2.Shapes.Count = 1
+    slide2.Shapes.Item.return_value = dst_shp
+    slide2.SlideShowTransition.EntryEffect = 3954
+    slide2.SlideShowTransition.Duration = 1.2
+
+    fake_ppt.ActivePresentation.Slides.Count = 2
+    fake_ppt.ActivePresentation.Slides.Item.return_value = slide2
+    fake_ppt.ActivePresentation.PageSetup.SlideWidth = 960.0
+    fake_ppt.ActivePresentation.PageSetup.SlideHeight = 540.0
+    fake_win.View.Slide = slide1
+
+    with (
+        patch("backend.engine.capture_engine.get_active_powerpoint", return_value=(fake_ppt, fake_win)),
+        patch("backend.engine.capture_engine.get_selected_shapes", return_value=[src_shp]),
+    ):
+        res_m = isolated_client.post(
+            "/api/capture",
+            json={"mode": "morph", "name": "Captured Morph", "save_to_bank": True},
+        )
+        assert res_m.status_code == 200
+        m_preset = res_m.json()["preset"]
+        assert m_preset["engine_type"] == "morph"
+        assert m_preset["morph"]["entry_effect_code"] == 3954
+        assert m_preset["morph"]["selected_transform"]["scale_factor"] == 1.5
+        assert m_preset["morph"]["selected_transform"]["rotation_delta"] == 45.0
+
+
+def test_morph_engine_prefix_lock_aspect_and_multifont_textbox(isolated_client: TestClient):
+    """Kiểm thử biên Morph: !! prefix, LockAspectRatio cho ảnh/group, TextBox nhiều cỡ chữ & StartNewUndoEntry."""
+    from backend.engine.morph_engine import _resize_shape, _scale_text_font
+
+    # Test Picture/Group LockAspectRatio preservation
+    pic = MagicMock()
+    pic.LockAspectRatio = -1
+    pic.Width = 200.0
+    pic.Height = 100.0
+    _resize_shape(pic, 400.0, 200.0, lock_aspect_ratio=True)
+    assert pic.Width == 400.0
+    assert pic.LockAspectRatio == -1
+
+    # Test TextBox with mixed font sizes (base_size = -1 -> iterates Runs())
+    run1 = MagicMock()
+    run1.Font.Size = 20.0
+    run2 = MagicMock()
+    run2.Font.Size = 12.0
+    runs = MagicMock()
+    runs.Count = 2
+    runs.side_effect = lambda idx: run1 if idx == 1 else run2
+
+    tb = MagicMock()
+    tb.HasTextFrame = -1
+    tb.TextFrame.HasText = -1
+    tb.TextFrame.TextRange.Font.Size = -1  # Mixed font sizes in PowerPoint COM
+    tb.TextFrame.TextRange.Runs.return_value = runs
+    tb.TextFrame.TextRange.Runs.side_effect = lambda *args: runs if not args else (run1 if args[0] == 1 else run2)
+
+    _scale_text_font(tb, 0.5)
+    assert run1.Font.Size == 10.0
+    assert run2.Font.Size == 6.0
+
+
+def test_template_composer_mocked_com_calls_undo(isolated_client: TestClient):
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_pres = MagicMock()
+    fake_pres.PageSetup.SlideWidth = 960.0
+    fake_pres.PageSetup.SlideHeight = 540.0
+    fake_pres.Slides.Count = 1
+
+    new_slide = MagicMock()
+    new_slide.SlideIndex = 2
+    new_slide.TimeLine.MainSequence.Count = 0
+    fake_eff = MagicMock()
+    fake_eff.Behaviors.Count = 1
+    new_slide.TimeLine.MainSequence.AddEffect.return_value = fake_eff
+
+    def _make_shape(*args, **kwargs):
+        s = MagicMock()
+        s.Id = 10
+        return s
+
+    new_slide.Shapes.AddShape.side_effect = _make_shape
+    new_slide.Shapes.AddTextbox.side_effect = _make_shape
+    fake_pres.Slides.Add.return_value = new_slide
+    fake_ppt.ActivePresentation = fake_pres
+    fake_win.View.Slide.SlideIndex = 1
+
+    with patch(
+        "backend.engine.template_composer.get_active_powerpoint",
+        return_value=(fake_ppt, fake_win),
+    ):
+        res = isolated_client.post(
+            "/api/templates/compose",
+            json={"template_id": "tpl_editorial_kpi", "theme": "modern_dark"},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["status"] == "ok"
+        assert body["effects_added"] > 0
+        fake_ppt.StartNewUndoEntry.assert_called_once()
+
+
+def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):
+    from backend.updater import is_newer_version, parse_version
+
+    assert parse_version("v1.2.3") == (1, 2, 3)
+    assert is_newer_version("1.1.0", "1.0.0") is True
+    assert is_newer_version("1.0.0", "1.0.0") is False
+    assert is_newer_version("0.9.9", "1.0.0") is False
+
+    fake_remote = {
+        "status": "ok",
+        "current_version": "1.0.0",
+        "latest_version": "1.2.0",
+        "update_available": True,
+        "changelog": "- Thêm hiệu ứng mới",
+        "download_url": "https://example.com/PPTMotionBank_Setup_1.2.0.exe",
+        "message": "Đã có phiên bản mới v1.2.0!",
+    }
+    with patch("backend.main.check_for_updates", return_value=fake_remote):
+        res = isolated_client.get("/api/update/check")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["update_available"] is True
+        assert body["latest_version"] == "1.2.0"
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

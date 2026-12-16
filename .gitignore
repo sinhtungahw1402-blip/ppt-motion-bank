@@ -1,0 +1,22 @@
+# Python & Virtualenv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node & Frontend build
+frontend/node_modules/
+frontend/dist/
+
+# PyInstaller & Build outputs
+build/
+release/
+dist_installer/
+installer/payload/
+installer/ppt_ribbon/MotionBank_raw.ppam
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log

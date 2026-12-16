@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab idMso="TabHome">
+        <group id="grpMotionBankHome" label="Motion Bank">
+          <button id="btnOpenMotionBankHome"
+                  label="Motion Bank"
+                  size="large"
+                  imageMso="AnimationGallery"
+                  supertip="Mở bảng điều khiển Ngân hàng hiệu ứng Animation &amp; Morph trực quan cho PowerPoint."
+                  onAction="OpenMotionBank" />
+        </group>
+      </tab>
+      <tab idMso="TabAnimations">
+        <group id="grpMotionBankAnim" label="Motion Bank">
+          <button id="btnOpenMotionBankAnim"
+                  label="Motion Bank"
+                  size="large"
+                  imageMso="AnimationGallery"
+                  supertip="Mở bảng điều khiển Ngân hàng hiệu ứng Animation &amp; Morph trực quan cho PowerPoint."
+                  onAction="OpenMotionBank" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
