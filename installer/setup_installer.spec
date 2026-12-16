@@ -1,8 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
+import re
 from pathlib import Path
 
 installer_dir = Path(SPECPATH).resolve()
+project_root = installer_dir.parent
 payload_dir = installer_dir / "payload"
+
+ver_text = (project_root / "backend" / "version.py").read_text(encoding="utf-8")
+m = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', ver_text)
+app_version = m.group(1) if m else "1.0.1"
 
 datas = [
     (str(payload_dir / "MotionBank.zip"), "payload"),
@@ -32,7 +38,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="PPTMotionBank_Setup_1.0.0",
+    name=f"PPTMotionBank_Setup_{app_version}",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

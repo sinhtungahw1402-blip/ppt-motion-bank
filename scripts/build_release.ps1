@@ -3,7 +3,13 @@ $ErrorActionPreference = "Stop"
 $RootDir = Split-Path -Parent $PSScriptRoot
 Set-Location $RootDir
 
-$AppVersion = "1.0.0"
+$VersionPy = Get-Content "$RootDir\backend\version.py" -Raw
+if ($VersionPy -match 'APP_VERSION\s*=\s*"([^"]+)"') {
+    $AppVersion = $Matches[1]
+} else {
+    $AppVersion = "1.0.1"
+}
+Write-Host "Phien ban dong goi: v$AppVersion" -ForegroundColor Yellow
 
 Write-Host "=== [1/5] Build Frontend (React + Vite) ===" -ForegroundColor Cyan
 Push-Location "$RootDir\frontend"

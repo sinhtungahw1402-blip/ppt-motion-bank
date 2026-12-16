@@ -1,4 +1,4 @@
-"""
+r"""
 Trình cài đặt 1 tệp duy nhất (Standalone Windows Setup Wizard) cho PPT Motion Bank.
 - Không yêu cầu quyền Administrator (cài vào %LOCALAPPDATA%\PPTMotionBank).
 - Tự động đóng MotionBank.exe cũ (hỗ trợ nâng cấp trực tuyến /SILENT).
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 APP_NAME = "PPT Motion Bank"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_PUBLISHER = "PPT Motion Bank Studio"
 EXE_NAME = "MotionBank.exe"
 
