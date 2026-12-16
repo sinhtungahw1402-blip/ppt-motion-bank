@@ -38,7 +38,7 @@ def test_default_bank_schema_15_presets():
     data = json.loads(bank_path.read_text(encoding="utf-8"))
     assert data["schema_version"] == "1.0.0"
     presets = data["presets"]
-    assert len(presets) == 15
+    assert len(presets) == 20
 
     ids = set()
     for p in presets:
@@ -62,7 +62,7 @@ def test_scale_vml_path():
 def test_presets_crud_export_import(isolated_client: TestClient):
     res = isolated_client.get("/api/presets")
     assert res.status_code == 200
-    assert res.json()["count"] == 15
+    assert res.json()["count"] == 20
 
     # Create custom preset
     new_preset = {
@@ -168,7 +168,7 @@ def test_animation_apply_mocked_com_calls_start_new_undo_entry(isolated_client: 
 def test_templates_and_video_analyzer(isolated_client: TestClient):
     res_tpl = isolated_client.get("/api/templates")
     assert res_tpl.status_code == 200
-    assert len(res_tpl.json()["templates"]) >= 3
+    assert len(res_tpl.json()["templates"]) >= 10
 
     res_vid = isolated_client.post(
         "/api/video/analyze",
@@ -345,21 +345,22 @@ def test_template_composer_mocked_com_calls_undo(isolated_client: TestClient):
     new_slide.Shapes.AddTextbox.side_effect = _make_shape
     fake_pres.Slides.Add.return_value = new_slide
     fake_ppt.ActivePresentation = fake_pres
-    fake_win.View.Slide.SlideIndex = 1
+    fake_win.View.Slide = new_slide
 
     with patch(
         "backend.engine.template_composer.get_active_powerpoint",
         return_value=(fake_ppt, fake_win),
     ):
-        res = isolated_client.post(
-            "/api/templates/compose",
-            json={"template_id": "tpl_editorial_kpi", "theme": "modern_dark"},
-        )
-        assert res.status_code == 200
-        body = res.json()
-        assert body["status"] == "ok"
-        assert body["effects_added"] > 0
-        fake_ppt.StartNewUndoEntry.assert_called_once()
+        for tpl_id in ("tpl_editorial_kpi", "tpl_9slide_2x2_glass", "tpl_9slide_mbti_hub", "tpl_9slide_split_showcase", "tpl_9slide_compare_vs", "tpl_9slide_kinetic_quote", "tpl_9slide_motion_cv", "tpl_9slide_stat_spotlight"):
+            res = isolated_client.post(
+                "/api/templates/compose",
+                json={"template_id": tpl_id, "theme": "modern_dark", "target_mode": "insert_current"},
+            )
+            assert res.status_code == 200
+            body = res.json()
+            assert body["status"] == "ok"
+            assert body["effects_added"] > 0
+        assert fake_ppt.StartNewUndoEntry.call_count == 8
 
 
 def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):

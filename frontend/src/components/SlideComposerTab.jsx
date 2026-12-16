@@ -1,18 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   LayoutTemplate,
-  Sparkles,
   Shuffle,
   Loader2,
   Wand2,
   CheckCircle2,
   Palette,
+  FilePlus2,
+  Layers,
 } from "lucide-react";
 
 const THEME_OPTIONS = [
-  { id: "modern_dark", label: "Tối Hiện đại", swatch: "from-slate-900 to-sky-500" },
-  { id: "clean_light", label: "Sáng Tối giản", swatch: "from-slate-100 to-blue-500" },
-  { id: "editorial_warm", label: "Ấm Editorial", swatch: "from-amber-100 to-orange-500" },
+  { id: "modern_dark", label: "Tối Neon", swatch: "from-slate-900 via-sky-500 to-indigo-400" },
+  { id: "clean_light", label: "Sáng Pro", swatch: "from-slate-100 via-blue-500 to-sky-400" },
+  { id: "editorial_warm", label: "Ấm Cam", swatch: "from-amber-100 via-orange-500 to-amber-500" },
+  { id: "purple_mbti", label: "Tím MBTI", swatch: "from-purple-950 via-purple-600 to-yellow-400" },
+  { id: "eco_green", label: "Xanh Eco", swatch: "from-emerald-50 via-emerald-500 to-teal-600" },
+  { id: "crimson_drama", label: "Đỏ Đô", swatch: "from-rose-950 via-rose-600 to-amber-400" },
+];
+
+const TEMPLATE_CATEGORIES = [
+  { id: "all", label: "Tất cả (10)" },
+  { id: "cards", label: "Thẻ & KPI" },
+  { id: "diagram", label: "Sơ đồ" },
+  { id: "kinetic", label: "Kinetic & CV" },
+  { id: "morph", label: "Morph" },
 ];
 
 export default function SlideComposerTab({
@@ -21,10 +33,13 @@ export default function SlideComposerTab({
   composing,
   onCompose,
 }) {
+  const [tplCategory, setTplCategory] = useState("all");
   const [selectedTplId, setSelectedTplId] = useState(
     templates[0]?.id || "tpl_editorial_kpi"
   );
   const [theme, setTheme] = useState("modern_dark");
+  const [targetMode, setTargetMode] = useState("insert_current"); // insert_current | new_slide
+  const [applyBg, setApplyBg] = useState(true);
   const [customMode, setCustomMode] = useState(false);
   const [pickedPresets, setPickedPresets] = useState([
     "ent_editorial_slide_fade",
@@ -36,6 +51,11 @@ export default function SlideComposerTab({
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
 
+  const filteredTemplates = useMemo(() => {
+    if (tplCategory === "all") return templates;
+    return templates.filter((t) => t.category === tplCategory);
+  }, [templates, tplCategory]);
+
   useEffect(() => {
     if (templates.length > 0 && !templates.find((t) => t.id === selectedTplId)) {
       setSelectedTplId(templates[0].id);
@@ -46,6 +66,11 @@ export default function SlideComposerTab({
     templates.find((t) => t.id === selectedTplId) || templates[0];
 
   const animPresets = presets.filter((p) => p.engine_type === "animation");
+
+  const handleSelectTemplate = (tpl) => {
+    setSelectedTplId(tpl.id);
+    if (tpl.theme) setTheme(tpl.theme);
+  };
 
   const togglePresetPick = (id) => {
     setPickedPresets((prev) => {
@@ -71,51 +96,117 @@ export default function SlideComposerTab({
     onCompose({
       template_id: selectedTplId,
       theme,
-      custom_preset_ids: customMode && pickedPresets.length > 0 ? pickedPresets : null,
+      target_mode: targetMode,
+      apply_background: applyBg,
+      custom_preset_ids:
+        customMode && pickedPresets.length > 0 ? pickedPresets : null,
       content: Object.keys(contentPayload).length > 0 ? contentPayload : null,
     });
   };
 
   return (
     <div className="p-3 space-y-3 pb-6">
+      {/* Banner hướng dẫn */}
       <div className="rounded-xl border border-sky-500/25 bg-gradient-to-br from-sky-500/10 to-indigo-500/10 p-2.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-300">
           <LayoutTemplate className="w-4 h-4" />
-          <span>Tự động phối hợp tạo Slide mẫu</span>
+          <span>Kho 10 Mẫu Slide chuẩn 9Slide (Sẵn hiệu ứng)</span>
         </div>
         <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
-          Tự động dựng bố cục đẹp mắt kèm nhiều hiệu ứng phối hợp nhịp nhàng, sẵn các khung chữ để bạn nhập nội dung trực tiếp.
+          Chèn thẳng khung chữ, màu sắc, biểu tượng và hiệu ứng vào trang slide trắng. Sau khi chèn chỉ cần sửa chữ & kéo đổi kích thước!
         </p>
       </div>
 
-      {/* Chọn mẫu Slide */}
+      {/* Chế độ chèn đích */}
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTargetMode("insert_current")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-all ${
+              targetMode === "insert_current"
+                ? "border-sky-400 bg-sky-500/20 text-sky-200"
+                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            Chèn vào Slide hiện tại
+          </button>
+          <button
+            type="button"
+            onClick={() => setTargetMode("new_slide")}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-all ${
+              targetMode === "new_slide"
+                ? "border-indigo-400 bg-indigo-500/20 text-indigo-200"
+                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <FilePlus2 className="w-3.5 h-3.5" />
+            Tạo Slide mới
+          </button>
+        </div>
+
+        <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer px-0.5">
+          <input
+            type="checkbox"
+            checked={applyBg}
+            onChange={(e) => setApplyBg(e.target.checked)}
+            className="rounded border-slate-700 bg-slate-950 text-sky-500"
+          />
+          Tự động tô màu nền Slide theo bảng màu đã chọn
+        </label>
+      </div>
+
+      {/* Lọc danh mục mẫu Slide */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          1. Chọn bố cục Slide mẫu
+          1. Chọn Mẫu Slide ({filteredTemplates.length} mẫu)
         </label>
-        <div className="space-y-1.5">
-          {templates.map((tpl) => {
+        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+          {TEMPLATE_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setTplCategory(cat.id)}
+              className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-medium transition-colors ${
+                tplCategory === cat.id
+                  ? "bg-sky-500 text-slate-950 font-semibold"
+                  : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+          {filteredTemplates.map((tpl) => {
             const active = tpl.id === selectedTplId;
             return (
               <button
                 key={tpl.id}
                 type="button"
-                onClick={() => setSelectedTplId(tpl.id)}
+                onClick={() => handleSelectTemplate(tpl)}
                 className={`w-full text-left rounded-xl border p-2.5 transition-all ${
                   active
-                    ? "border-sky-400 bg-slate-800/90 ring-1 ring-sky-400/30"
+                    ? "border-sky-400 bg-slate-800/95 ring-1 ring-sky-400/35"
                     : "border-slate-800 bg-slate-900/70 hover:border-slate-700"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-white">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs font-semibold text-white leading-snug">
                     {tpl.name}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">
-                    {tpl.slide_count} Slide · {tpl.effects_plan?.length || 0} hiệu ứng
+                  <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">
+                    {tpl.effects_plan?.length || 0} hiệu ứng
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+                {tpl.inspiration && (
+                  <div className="text-[10px] text-amber-300/90 mt-0.5 font-medium">
+                    ★ Phong cách: {tpl.inspiration}
+                  </div>
+                )}
+                <p className="text-[11px] text-slate-400 mt-0.5 leading-snug line-clamp-2">
                   {tpl.description}
                 </p>
               </button>
@@ -124,10 +215,10 @@ export default function SlideComposerTab({
         </div>
       </div>
 
-      {/* Bảng màu */}
+      {/* 6 Bảng màu thiết kế */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-          <Palette className="w-3.5 h-3.5" /> 2. Bảng màu thiết kế
+          <Palette className="w-3.5 h-3.5" /> 2. Bảng màu & Khung văn bản
         </label>
         <div className="grid grid-cols-3 gap-1.5">
           {THEME_OPTIONS.map((t) => (
@@ -174,7 +265,7 @@ export default function SlideComposerTab({
         </div>
 
         {customMode && (
-          <div className="flex flex-wrap gap-1 pt-1">
+          <div className="flex flex-wrap gap-1 pt-1 max-h-28 overflow-y-auto">
             {animPresets.map((p) => {
               const selected = pickedPresets.includes(p.id);
               return (
@@ -200,7 +291,7 @@ export default function SlideComposerTab({
       {/* Nội dung nhanh (tùy chọn) */}
       <div className="space-y-1.5">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          3. Nội dung khởi tạo (để trống để dùng mẫu)
+          3. Thay nhanh tiêu đề (hoặc để trống sửa trên Slide)
         </label>
         <input
           value={badge}
@@ -233,7 +324,9 @@ export default function SlideComposerTab({
         ) : (
           <Wand2 className="w-4 h-4" />
         )}
-        Tạo Slide Mẫu trong PowerPoint
+        {targetMode === "insert_current"
+          ? "Chèn Mẫu vào Slide đang mở"
+          : "Tạo Slide Mẫu mới trong PowerPoint"}
       </button>
     </div>
   );

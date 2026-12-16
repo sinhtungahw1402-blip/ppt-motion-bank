@@ -62,6 +62,8 @@ class ComposeSlideRequest(BaseModel):
     theme: str = "modern_dark"
     content: Optional[Dict[str, Any]] = None
     bundle_steps: Optional[List[Dict[str, Any]]] = None
+    target_mode: str = "insert_current"
+    apply_background: bool = True
 
 
 class VideoAnalyzeRequest(BaseModel):
@@ -214,6 +216,8 @@ def api_compose_slide(body: ComposeSlideRequest) -> Dict[str, Any]:
             theme_name=body.theme,
             content=body.content,
             bundle_steps=body.bundle_steps,
+            target_mode=body.target_mode,
+            apply_background=body.apply_background,
         )
     except PowerPointError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -1137,6 +1137,208 @@
           "default": 1.2
         }
       ]
+    },
+    {
+      "id": "ent_slide_left_fade",
+      "name": "Trượt từ trái & Hiện dần",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["9slide", "split", "left", "text", "smooth"],
+      "description": "Trượt ngắn từ bên trái vào kèm hiện dần mượt mà, cực hợp cho bố cục chia đôi màn hình và cột so sánh.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.08,
+        "layers": [
+          {
+            "effect_key": "fade",
+            "com_enum_name": "msoAnimEffectFade",
+            "trigger": "on_click",
+            "duration": 0.5,
+            "delay": 0.0
+          },
+          {
+            "effect_key": "custom_motion_path",
+            "com_enum_name": "msoAnimEffectPathRight",
+            "trigger": "with_previous",
+            "duration": 0.65,
+            "delay": 0.0,
+            "path_vml": "M -0.07 0 L 0 0",
+            "smooth_start": 0.0,
+            "smooth_end": 0.85,
+            "bounce_end": 0.0
+          }
+        ]
+      },
+      "preview": {
+        "initial": { "opacity": 0, "x": -18 },
+        "animate": { "opacity": 1, "x": 0 },
+        "transition": { "duration": 0.65, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "default": 0.65 },
+        { "key": "travel_distance", "label": "Khoảng trượt (%)", "type": "slider", "min": 0.02, "max": 0.25, "step": 0.01, "default": 0.07 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.08 }
+      ]
+    },
+    {
+      "id": "ent_slide_right_fade",
+      "name": "Trượt từ phải & Hiện dần",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["9slide", "split", "right", "compare", "smooth"],
+      "description": "Trượt ngắn từ bên phải vào kết hợp hiện dần, phối cặp hoàn hảo với hiệu ứng trượt từ trái cho slide đối chiếu.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.08,
+        "layers": [
+          {
+            "effect_key": "fade",
+            "com_enum_name": "msoAnimEffectFade",
+            "trigger": "on_click",
+            "duration": 0.5,
+            "delay": 0.0
+          },
+          {
+            "effect_key": "custom_motion_path",
+            "com_enum_name": "msoAnimEffectPathLeft",
+            "trigger": "with_previous",
+            "duration": 0.65,
+            "delay": 0.0,
+            "path_vml": "M 0.07 0 L 0 0",
+            "smooth_start": 0.0,
+            "smooth_end": 0.85,
+            "bounce_end": 0.0
+          }
+        ]
+      },
+      "preview": {
+        "initial": { "opacity": 0, "x": 18 },
+        "animate": { "opacity": 1, "x": 0 },
+        "transition": { "duration": 0.65, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 2.0, "step": 0.05, "default": 0.65 },
+        { "key": "travel_distance", "label": "Khoảng trượt (%)", "type": "slider", "min": 0.02, "max": 0.25, "step": 0.01, "default": 0.07 },
+        { "key": "stagger_delay", "label": "Giãn cách nối tiếp (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.08 }
+      ]
+    },
+    {
+      "id": "ent_drop_from_top",
+      "name": "Thả nhẹ từ trên xuống",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["9slide", "badge", "header", "kinetic"],
+      "description": "Thả rơi nhẹ nhàng từ phía trên kết hợp hiện dần, phù hợp cho nhãn tiêu đề, số chương và dải banner.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.06,
+        "layers": [
+          {
+            "effect_key": "fade",
+            "com_enum_name": "msoAnimEffectFade",
+            "trigger": "on_click",
+            "duration": 0.45,
+            "delay": 0.0
+          },
+          {
+            "effect_key": "custom_motion_path",
+            "com_enum_name": "msoAnimEffectPathDown",
+            "trigger": "with_previous",
+            "duration": 0.6,
+            "delay": 0.0,
+            "path_vml": "M 0 -0.06 L 0 0",
+            "smooth_start": 0.0,
+            "smooth_end": 0.85,
+            "bounce_end": 0.0
+          }
+        ]
+      },
+      "preview": {
+        "initial": { "opacity": 0, "y": -16 },
+        "animate": { "opacity": 1, "y": 0 },
+        "transition": { "duration": 0.6, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.25, "max": 1.8, "step": 0.05, "default": 0.6 },
+        { "key": "travel_distance", "label": "Khoảng rơi (%)", "type": "slider", "min": 0.02, "max": 0.2, "step": 0.01, "default": 0.06 }
+      ]
+    },
+    {
+      "id": "ent_progress_bar_wipe",
+      "name": "Thanh tiến độ chạy ngang",
+      "category": "entrance",
+      "engine_type": "animation",
+      "tags": ["9slide", "cv", "chart", "progress", "bar"],
+      "description": "Quét mượt từ trái sang phải tạo hiệu ứng thanh phần trăm kỹ năng hoặc cột biểu đồ tự chạy đầy.",
+      "animation": {
+        "clear_existing": true,
+        "stagger_delay": 0.14,
+        "layers": [
+          {
+            "effect_key": "wipe",
+            "com_enum_name": "msoAnimEffectWipe",
+            "direction": "from_left",
+            "com_direction_name": "msoAnimDirectionRight",
+            "trigger": "with_previous",
+            "duration": 0.85,
+            "delay": 0.0,
+            "smooth_start": 0.15,
+            "smooth_end": 0.75
+          }
+        ]
+      },
+      "preview": {
+        "initial": { "clipPath": "inset(0 100% 0 0)" },
+        "animate": { "clipPath": "inset(0 0% 0 0)" },
+        "transition": { "duration": 0.85, "ease": [0.22, 1, 0.36, 1] }
+      },
+      "editable_params": [
+        { "key": "duration", "label": "Tốc độ chạy (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.85 },
+        { "key": "stagger_delay", "label": "Giãn cách mỗi thanh (s)", "type": "slider", "min": 0.0, "max": 0.4, "step": 0.02, "default": 0.14 }
+      ]
+    },
+    {
+      "id": "emp_orbit_spin_grow",
+      "name": "Xoay & Phóng nổi bật",
+      "category": "emphasis",
+      "engine_type": "animation",
+      "tags": ["9slide", "hub", "vs", "badge", "spin"],
+      "description": "Vừa xoay góc tinh tế vừa phóng nhẹ tiêu điểm, đặc trưng cho vòng tròn trung tâm sơ đồ hoặc huy hiệu VS.",
+      "animation": {
+        "clear_existing": false,
+        "stagger_delay": 0.0,
+        "layers": [
+          {
+            "effect_key": "spin",
+            "com_enum_name": "msoAnimEffectSpin",
+            "trigger": "on_click",
+            "duration": 0.75,
+            "delay": 0.0,
+            "rotation_degrees": 180,
+            "smooth_start": 0.3,
+            "smooth_end": 0.65
+          },
+          {
+            "effect_key": "grow_shrink",
+            "com_enum_name": "msoAnimEffectGrowShrink",
+            "trigger": "with_previous",
+            "duration": 0.4,
+            "delay": 0.0,
+            "scale_x": 1.15,
+            "scale_y": 1.15,
+            "auto_reverse": true
+          }
+        ]
+      },
+      "preview": {
+        "initial": { "rotate": 0, "scale": 1.0 },
+        "animate": { "rotate": 180, "scale": [1.0, 1.16, 1.0] },
+        "transition": { "duration": 0.75, "ease": "easeInOut" }
+      },
+      "editable_params": [
+        { "key": "rotation_degrees", "label": "Góc xoay (độ)", "type": "slider", "min": -360, "max": 360, "step": 15, "default": 180 },
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.05, "default": 0.75 }
+      ]
     }
   ]
 }
