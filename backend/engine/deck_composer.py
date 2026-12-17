@@ -29,12 +29,114 @@ from backend.engine.template_composer import (
 )
 from backend.engine.transition_engine import TRANSITION_EFFECT_CODES
 
-# 6 Hệ thống Bài thuyết trình nhiều Slide hoàn chỉnh (học từ @Bi_kip_slide & @9Slide)
+# 8 Hồ sơ Hiệu ứng Động & Chuyển cảnh Riêng Biệt (mỗi Bộ Bài có chất chuyển động riêng!)
+MOTION_PROFILES: Dict[str, Dict[str, Any]] = {
+    "ceremonial_grand": {
+        "label": "Trang trọng Sân khấu (Mở màn + Tách mở)",
+        "cover_transition": "curtains",
+        "slide_transition": "morph_object",
+        "badge": "ent_drop_from_top",
+        "title": "ent_expand_title",
+        "divider": "ent_progress_bar_wipe",
+        "cards": "ent_split_open",
+        "grid_cards": "ent_faded_zoom_soft",
+        "hub": "ent_wheel_clock",
+        "emphasis": "emp_spotlight_scale",
+    },
+    "kinetic_bounce": {
+        "label": "Năng động Bật nảy (Bounce + Wave + Lắc)",
+        "cover_transition": "zoom_in",
+        "slide_transition": "push_left",
+        "badge": "ent_elastic_pop",
+        "title": "ent_bounce_drop",
+        "divider": "ent_clean_wipe_reveal",
+        "cards": "ent_elastic_pop",
+        "grid_cards": "ent_bounce_drop",
+        "hub": "ent_grow_and_turn",
+        "emphasis": "emp_teeter_wiggle",
+    },
+    "3d_flip_gallery": {
+        "label": "Thẻ 3D & Phòng Trưng Bày (Gallery 3D + Lật 3D)",
+        "cover_transition": "gallery_left",
+        "slide_transition": "gallery_left",
+        "badge": "ent_grow_and_turn",
+        "title": "ent_slide_left_fade",
+        "divider": "ent_progress_bar_wipe",
+        "cards": "ent_faded_swivel_3d",
+        "grid_cards": "ent_faded_swivel_3d",
+        "hub": "ent_grow_and_turn",
+        "emphasis": "emp_orbit_spin_grow",
+    },
+    "scroll_heritage": {
+        "label": "Cuộn Di Sản Mượt (Push Up + Bay nổi + Iris)",
+        "cover_transition": "fade_smooth",
+        "slide_transition": "push_up",
+        "badge": "ent_circle_iris",
+        "title": "ent_float_gentle",
+        "divider": "ent_clean_wipe_reveal",
+        "cards": "ent_float_gentle",
+        "grid_cards": "ent_circle_iris",
+        "hub": "ent_wheel_clock",
+        "emphasis": "emp_spotlight_scale",
+    },
+    "cinema_pan_academic": {
+        "label": "Lia Máy Quay Điện Ảnh (Pan + Wheel + Zoom)",
+        "cover_transition": "reveal_left",
+        "slide_transition": "pan_left",
+        "badge": "ent_wheel_clock",
+        "title": "ent_expand_title",
+        "divider": "ent_progress_bar_wipe",
+        "cards": "ent_slide_right_fade",
+        "grid_cards": "ent_faded_zoom_soft",
+        "hub": "ent_wheel_clock",
+        "emphasis": "emp_text_wave",
+    },
+    "isometric_tech": {
+        "label": "Công Nghệ 3D Cube & Morph (Cube + Trượt + KPI)",
+        "cover_transition": "cube_left",
+        "slide_transition": "morph_object",
+        "badge": "ent_split_open",
+        "title": "ent_slide_left_fade",
+        "divider": "ent_progress_bar_wipe",
+        "cards": "ent_stagger_cascade",
+        "grid_cards": "ent_faded_zoom_soft",
+        "hub": "ent_elastic_pop",
+        "emphasis": "emp_kpi_pulse",
+    },
+    "silk_editorial": {
+        "label": "Vén Màn Lụa Văn Học (Drape + Bay nổi + Giãn chữ)",
+        "cover_transition": "drape_left",
+        "slide_transition": "drape_left",
+        "badge": "ent_drop_from_top",
+        "title": "ent_expand_title",
+        "divider": "ent_clean_wipe_reveal",
+        "cards": "ent_float_gentle",
+        "grid_cards": "ent_editorial_slide_fade",
+        "hub": "ent_circle_iris",
+        "emphasis": "emp_text_wave",
+    },
+    "rocket_startup": {
+        "label": "Bùng Nổ Startup & Pitch (Reveal + Pop + Tăng trưởng)",
+        "cover_transition": "reveal_left",
+        "slide_transition": "cube_left",
+        "badge": "ent_elastic_pop",
+        "title": "ent_split_open",
+        "divider": "ent_progress_bar_wipe",
+        "cards": "ent_grow_and_turn",
+        "grid_cards": "ent_elastic_pop",
+        "hub": "ent_elastic_pop",
+        "emphasis": "emp_kpi_pulse",
+    },
+}
+
+
+# 20 Hệ thống Bài thuyết trình nhiều Slide hoàn chỉnh (học từ @Bi_kip_slide & @9Slide)
 DECK_TEMPLATES: List[Dict[str, Any]] = [
     {
         "id": "deck_ceremonial_report",
         "name": "Báo Cáo Tổng Kết / Hội Nghị / Đại Hội (7 Slide)",
         "category": "report",
+        "motion_profile": "ceremonial_grand",
         "slide_count": 7,
         "theme": "ceremonial_red",
         "inspiration": "Bí Kíp Slide — Báo Cáo Tổng Kết / Tham Luận / Đại Hội",
@@ -58,6 +160,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_thesis_defense",
         "name": "Khóa Luận Tốt Nghiệp / Đồ Án Chuẩn (7 Slide)",
         "category": "academic",
+        "motion_profile": "cinema_pan_academic",
         "slide_count": 7,
         "theme": "clean_light",
         "inspiration": "Bí Kíp Slide — Mẫu Khóa Luận Tốt Nghiệp / Đồ Án",
@@ -81,6 +184,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_corporate_kpi",
         "name": "Báo Cáo Kết Quả Kinh Doanh Doanh Nghiệp (6 Slide)",
         "category": "business",
+        "motion_profile": "isometric_tech",
         "slide_count": 6,
         "theme": "modern_dark",
         "inspiration": "Bí Kíp Slide — MBBank / Techcombank / BIDV Report",
@@ -103,6 +207,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_teacher_lesson",
         "name": "Bài Giảng Giáo Viên Giỏi / Văn – Sử Tương Tác (6 Slide)",
         "category": "education",
+        "motion_profile": "kinetic_bounce",
         "slide_count": 6,
         "theme": "editorial_warm",
         "inspiration": "Bí Kíp Slide — Giáo Viên Giỏi / Văn Học / Rung Chuông Vàng",
@@ -125,6 +230,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_team_wheel_morph",
         "name": "Giới Thiệu Nhóm & Bánh Xe Xoay Morph (5 Slide)",
         "category": "creative",
+        "motion_profile": "3d_flip_gallery",
         "slide_count": 5,
         "theme": "purple_mbti",
         "inspiration": "Bí Kíp Slide — Rolling-Wheel Morph Thành Viên Nhóm",
@@ -146,6 +252,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_creative_story_5",
         "name": "Kể Chuyện 5 Slide & Vòng Tròn Focus Morph (5 Slide)",
         "category": "creative",
+        "motion_profile": "silk_editorial",
         "slide_count": 5,
         "theme": "eco_green",
         "inspiration": "Bí Kíp Slide — 5 Slide Thu Hút & Zoom Ring Morph",
@@ -167,6 +274,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_teacher_measure_pro",
         "name": "Báo Cáo Biện Pháp Giáo Viên Giỏi Pro (6 Slide · Có Ảnh 3D)",
         "category": "education",
+        "motion_profile": "kinetic_bounce",
         "slide_count": 6,
         "theme": "clean_light",
         "inspiration": "Bí Kíp Slide — 4 Video Báo Cáo Biện Pháp GV Giỏi (Morph Bước Trượt)",
@@ -189,6 +297,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_vietnam_heritage",
         "name": "Di Sản Văn Hóa & Làng Nghề Việt Nam (5 Slide · Có Ảnh Di Sản)",
         "category": "culture",
+        "motion_profile": "scroll_heritage",
         "slide_count": 5,
         "theme": "editorial_warm",
         "inspiration": "Bí Kíp Slide — Thánh Địa Mỹ Sơn / Văn Hóa Ứng Xử / Chuyên Mỹ",
@@ -210,6 +319,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_philosophy_academic",
         "name": "Triết Học & Học Thuật Cổ Điển + Filmstrip (5 Slide · Có Ảnh)",
         "category": "academic",
+        "motion_profile": "cinema_pan_academic",
         "slide_count": 5,
         "theme": "crimson_drama",
         "inspiration": "Bí Kíp Slide — Triết Học Mác–Lênin (Khung Tròn Vàng & Filmstrip)",
@@ -231,6 +341,7 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         "id": "deck_isometric_yearend",
         "name": "Tổng Kết Cuối Năm Isometric 3D Tech (5 Slide · Morph Tháp 3D)",
         "category": "business",
+        "motion_profile": "isometric_tech",
         "slide_count": 5,
         "theme": "clean_light",
         "inspiration": "Bí Kíp Slide — Báo Cáo Tổng Kết Cuối Năm Isometric 3D",
@@ -248,11 +359,250 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
             "author": "Ban Điều hành & Chuyển đổi Số",
         },
     },
+    {
+        "id": "deck_startup_pitch",
+        "name": "Gọi Vốn Startup / Pitch Deck (6 Slide · Bùng nổ)",
+        "category": "business",
+        "motion_profile": "rocket_startup",
+        "slide_count": 6,
+        "theme": "modern_dark",
+        "inspiration": "9Slide Startup Pitch Deck — Hiệu ứng Reveal + Cube 3D + Pop",
+        "description": "Chuẩn bộ bài gọi vốn nhà đầu tư: Bìa Startup → Vấn đề & Cơ hội → Giải pháp Đột phá → Mô hình Tăng trưởng → Lộ trình 4 Quý → Kêu gọi Đầu tư.",
+        "slides_outline": [
+            "1. Bìa Pitch Deck & Tầm Nhìn Sản Phẩm",
+            "2. Bài Toán Thị Trường vs Giải Pháp",
+            "3. 3 Chỉ Số Tăng Trưởng Ấn Tượng (Traction)",
+            "4. 4 Lợi Thế Cạnh Tranh Cốt Lõi (2×2)",
+            "5. Lộ Trình Mở Rộng 4 Giai Đoạn",
+            "6. Kêu Gọi Đầu Tư & Liên Hệ",
+        ],
+        "default_meta": {
+            "deck_title": "PITCH DECK GỌI VỐN VÒNG SEED",
+            "subtitle": "Nền tảng Tự động hóa Thông minh dành cho Doanh nghiệp SME",
+            "author": "Founder & Co-Founders · 2026",
+        },
+    },
+    {
+        "id": "deck_bank_finance",
+        "name": "Báo Cáo Tài Chính Ngân Hàng Pro (6 Slide · Isometric)",
+        "category": "business",
+        "motion_profile": "isometric_tech",
+        "slide_count": 6,
+        "theme": "modern_dark",
+        "inspiration": "Bí Kíp Slide — MBBank / Vietcombank / BIDV Financial Report",
+        "description": "Phong cách ngân hàng số cao cấp với ảnh Isometric 3D, chỉ số ROE/NIM/Tín dụng, đối chiếu kế hoạch và định hướng chuyển đổi số.",
+        "slides_outline": [
+            "1. Bìa Báo Cáo Tài Chính Ngân Hàng",
+            "2. 4 Trụ Cột Kết Quả Tài Chính",
+            "3. Chỉ Số An Toàn & Sinh Lời (3 KPI)",
+            "4. Cơ Cấu Kênh Ngân Hàng Số (3-Slice)",
+            "5. So Sánh Chỉ Tiêu Năm Trước vs Năm Nay",
+            "6. Chiến Lược 2027 & Cảm Ơn",
+        ],
+        "default_meta": {
+            "deck_title": "BÁO CÁO KẾT QUẢ TÀI CHÍNH NGÂN HÀNG",
+            "subtitle": "Tăng trưởng Tín dụng Bền vững & Dẫn đầu Ngân hàng Số",
+            "author": "Khối Tài chính & Kế hoạch Chiến lược",
+        },
+    },
+    {
+        "id": "deck_rung_chuong_vang",
+        "name": "Trò Chơi Rung Chuông Vàng / Đố Vui Lớp Học (6 Slide · Nảy vui)",
+        "category": "education",
+        "motion_profile": "kinetic_bounce",
+        "slide_count": 6,
+        "theme": "editorial_warm",
+        "inspiration": "Bí Kíp Slide — Game PPT Rung Chuông Vàng (Bounce + Lắc chú ý)",
+        "description": "Hiệu ứng rơi nảy đàn hồi (Bounce), lắc thu hút chú ý (Teeter) và 4 câu hỏi trắc nghiệm 4 đáp án A/B/C/D sinh động cho tiết học tương tác!",
+        "slides_outline": [
+            "1. Bìa Trò Chơi Rung Chuông Vàng + Ảnh 3D",
+            "2. Thể Lệ Cuộc Thi (3 Quy Tắc Vàng)",
+            "3. Câu Hỏi 01 (4 Đáp Án A – B – C – D)",
+            "4. Câu Hỏi 02 (4 Đáp Án A – B – C – D)",
+            "5. Câu Hỏi 03 (4 Đáp Án A – B – C – D)",
+            "6. Vinh Danh Người Chiến Thắng!",
+        ],
+        "default_meta": {
+            "deck_title": "TRÒ CHƠI RUNG CHUÔNG VÀNG",
+            "subtitle": "Thử tài Kiến thức — Học mà Chơi, Chơi mà Học!",
+            "author": "Lớp học Tương tác · Năm học 2026–2027",
+        },
+    },
+    {
+        "id": "deck_vn_literature",
+        "name": "Phân Tích Tác Phẩm Văn Học (6 Slide · Vén Màn Lụa)",
+        "category": "culture",
+        "motion_profile": "silk_editorial",
+        "slide_count": 6,
+        "theme": "editorial_warm",
+        "inspiration": "Bí Kíp Slide — Văn Học Tây Tiến / Tràng Giang / Thu Hứng",
+        "description": "Hiệu ứng vén màn lụa (Drape) + chữ giãn mở mượt (Expand) kèm tranh Sen & Mây cổ điển, bố cục chuẩn bài giảng Ngữ Văn.",
+        "slides_outline": [
+            "1. Bìa Tác Phẩm Văn Học + Tranh Cổ Điển",
+            "2. Tác Giả & Hoàn Cảnh Sáng Tác (3 Điểm)",
+            "3. Bố Cục 4 Phần Tác Phẩm (Bậc Thang)",
+            "4. 3 Hình Tượng Nghệ Thuật Nổi Bật",
+            "5. Giá Trị Nội Dung vs Giá Trị Nghệ Thuật",
+            "6. Tổng Kết & Cảm Hứng Nhân Văn",
+        ],
+        "default_meta": {
+            "deck_title": "PHÂN TÍCH TÁC PHẨM VĂN HỌC VIỆT NAM",
+            "subtitle": "Khám phá Vẻ đẹp Ngôn từ, Hình tượng & Chiều sâu Tư tưởng",
+            "author": "Bộ môn Ngữ Văn · Trình bày Chuyên đề",
+        },
+    },
+    {
+        "id": "deck_history_timeline",
+        "name": "Chuyên Đề Lịch Sử & Dòng Thời Gian (6 Slide · Cuộn Đẩy)",
+        "category": "culture",
+        "motion_profile": "scroll_heritage",
+        "slide_count": 6,
+        "theme": "crimson_drama",
+        "inspiration": "Bí Kíp Slide — Cách Mạng Tháng 8 / Văn Minh Văn Lang",
+        "description": "Chuyển cảnh cuộn đẩy lên liền mạch (Push Up), dòng thời gian 4 cột mốc lịch sử, phân tích nguyên nhân – ý nghĩa và ảnh tư liệu.",
+        "slides_outline": [
+            "1. Bìa Chuyên Đề Lịch Sử Việt Nam",
+            "2. Bối Cảnh Lịch Sử (3 Yếu Tố Chính)",
+            "3. Diễn Biến Qua 4 Cột Mốc Quyết Định",
+            "4. So Sánh Tương Quan & Bước Ngoặt",
+            "5. 4 Ý Nghĩa Lịch Sử & Bài Học Thời Đại",
+            "6. Ghi Nhớ & Lời Kết Trang Trọng",
+        ],
+        "default_meta": {
+            "deck_title": "CHUYÊN ĐỀ LỊCH SỬ & CỘT MỐC VÀNG SON",
+            "subtitle": "Hành trình Dựng nước, Giữ nước & Khát vọng Độc lập",
+            "author": "Tổ Sử – Địa · Bài giảng Trực quan",
+        },
+    },
+    {
+        "id": "deck_product_launch",
+        "name": "Ra Mắt Sản Phẩm Công Nghệ / Thương Hiệu (6 Slide · 3D Gallery)",
+        "category": "business",
+        "motion_profile": "3d_flip_gallery",
+        "slide_count": 6,
+        "theme": "modern_dark",
+        "inspiration": "9Slide Apple / Vinamilk — Chuyển cảnh Gallery 3D + Lật thẻ 3D",
+        "description": "Cực sang trọng với chuyển cảnh Phòng Trưng Bày 3D (Gallery), thẻ lật 3D (Faded Swivel) và 3 khung trình diễn tính năng sản phẩm.",
+        "slides_outline": [
+            "1. Bìa Ra Mắt Sản Phẩm Thế Hệ Mới",
+            "2. 3 Đột Phá Công Nghệ Nổi Bật",
+            "3. Trưng Bày 3 Phiên Bản / Thiết Kế (3-Slice)",
+            "4. 4 Tính Năng Thông Minh (Lưới 2×2)",
+            "5. So Sánh Thế Hệ Cũ vs Thế Hệ Mới",
+            "6. Thời Điểm Mở Bán & Ưu Đãi Đặt Trước",
+        ],
+        "default_meta": {
+            "deck_title": "RA MẮT SẢN PHẨM THẾ HỆ MỚI 2026",
+            "subtitle": "Thiết kế Đột phá — Hiệu năng Vượt trội — Trải nghiệm Đỉnh cao",
+            "author": "Product Marketing Team",
+        },
+    },
+    {
+        "id": "deck_marketing_plan",
+        "name": "Kế Hoạch Marketing & Chiến Dịch Truyền Thông (6 Slide · Năng lượng)",
+        "category": "business",
+        "motion_profile": "rocket_startup",
+        "slide_count": 6,
+        "theme": "purple_mbti",
+        "inspiration": "9Slide Video Marketing — Hiệu ứng Split + Pop + Tiến độ",
+        "description": "Đầy đủ cấu trúc chiến dịch Marketing: Chân dung khách hàng → Mục tiêu KPI → 4 Kênh truyền thông → Lộ trình 4 tuần → Ngân sách vs ROI.",
+        "slides_outline": [
+            "1. Bìa Kế Hoạch Truyền Thông Tổng Thể",
+            "2. Mục Tiêu Chiến Dịch (3 Chỉ Số KPI)",
+            "3. 4 Kênh Tiếp Cận Khách Hàng (2×2)",
+            "4. Lộ Trình Triển Khai 4 Giai Đoạn",
+            "5. Phân Bổ Ngân Sách vs Dự Báo Hiệu Quả",
+            "6. Tổng Kết & Hành Động Ngay",
+        ],
+        "default_meta": {
+            "deck_title": "CHIẾN DỊCH MARKETING TỔNG LỰC Q4",
+            "subtitle": "Phủ sóng Đa kênh — Chuyển đổi Bứt phá — Tối ưu Chi phí",
+            "author": "Phòng Truyền thông & Digital Marketing",
+        },
+    },
+    {
+        "id": "deck_environment_green",
+        "name": "Bảo Vệ Môi Trường & Năng Lượng Xanh (6 Slide · Có Ảnh Eco)",
+        "category": "culture",
+        "motion_profile": "scroll_heritage",
+        "slide_count": 6,
+        "theme": "eco_green",
+        "inspiration": "Bí Kíp Slide — Bảo Vệ Môi Trường / Nông Nghiệp Xanh",
+        "description": "Tông xanh lục bảo tươi sáng kèm ảnh Kiến trúc Xanh, chuyển cảnh cuộn mượt, phân tích thực trạng và 4 hành động xanh bền vững.",
+        "slides_outline": [
+            "1. Bìa Chủ Đề Bảo Vệ Môi Trường & Xanh Hóa",
+            "2. 3 Con Số Báo Động Về Biến Đổi Khí Hậu",
+            "3. 3 Giải Pháp Năng Lượng Tái Tạo (3-Slice)",
+            "4. 4 Hành Động Xanh Mỗi Ngày (Lưới 2×2)",
+            "5. Tác Động Trước vs Sau Chuyển Đổi Xanh",
+            "6. Thông Điệp Hành Động Vì Trái Đất",
+        ],
+        "default_meta": {
+            "deck_title": "HÀNH ĐỘNG XANH VÌ TƯƠNG LAI BỀN VỮNG",
+            "subtitle": "Năng lượng Tái tạo, Kinh tế Tuần hoàn & Giảm phát thải",
+            "author": "Dự án Cộng đồng Xanh · 2026",
+        },
+    },
+    {
+        "id": "deck_youth_union",
+        "name": "Đại Hội Chi Đoàn / Hội Sinh Viên (6 Slide · Trang Trọng)",
+        "category": "report",
+        "motion_profile": "ceremonial_grand",
+        "slide_count": 6,
+        "theme": "ceremonial_red",
+        "inspiration": "Bí Kíp Slide — Đại Hội Chi Đoàn TNCS Hồ Chí Minh",
+        "description": "Mở màn sân khấu (Curtains) trang trọng với tông Đỏ Cờ – Vàng Sao, đầy đủ Báo cáo nhiệm kỳ, 4 Phong trào tiêu biểu và Phương hướng nhiệm kỳ mới.",
+        "slides_outline": [
+            "1. Bìa Đại Hội Chi Đoàn Nhiệm Kỳ Mới",
+            "2. Chương Trình Làm Việc (4 Nội Dung)",
+            "3. Kết Quả Công Tác Đoàn Nhiệm Kỳ Qua (3 KPI)",
+            "4. 4 Phong Trào Thanh Niên Tiêu Biểu (2×2)",
+            "5. Phương Hướng & Chỉ Tiêu Nhiệm Kỳ Mới",
+            "6. Khẩu Hiệu Hành Động & Trân Trọng Cảm Ơn",
+        ],
+        "default_meta": {
+            "deck_title": "ĐẠI HỘI CHI ĐOÀN NHIỆM KỲ 2026 – 2027",
+            "subtitle": "Tuổi trẻ Tiên phong — Bản lĩnh — Đoàn kết — Sáng tạo",
+            "author": "Ban Chấp hành Chi đoàn",
+        },
+    },
+    {
+        "id": "deck_personal_portfolio",
+        "name": "Portfolio Cá Nhân & Motion CV Đa Trang (5 Slide · 3D Flip)",
+        "category": "creative",
+        "motion_profile": "3d_flip_gallery",
+        "slide_count": 5,
+        "theme": "purple_mbti",
+        "inspiration": "9Slide Motion CV — Lật Thẻ 3D + Bánh Xe + Thanh Kỹ Năng",
+        "description": "Bộ hồ sơ cá nhân ấn tượng 5 trang: Bìa giới thiệu → Hồ sơ & Thanh kỹ năng chạy ngang → 3 Dự án nổi bật (3-Slice) → 4 Thế mạnh → Liên hệ.",
+        "slides_outline": [
+            "1. Trang Bìa Portfolio Cá Nhân",
+            "2. Giới Thiệu Bản Thân & Thanh Kỹ Năng",
+            "3. 3 Dự Án Tiêu Biểu Đã Thực Hiện (3-Slice)",
+            "4. 4 Thế Mạnh & Giải Thưởng (Lưới 2×2)",
+            "5. Thông Tin Liên Hệ & Kết Nối",
+        ],
+        "default_meta": {
+            "deck_title": "CREATIVE PORTFOLIO & MOTION CV",
+            "subtitle": "Thiết kế Trải nghiệm, Trực quan hóa Dữ liệu & Sáng tạo Nội dung",
+            "author": "Nguyễn Minh Anh · Portfolio 2026",
+        },
+    },
 ]
 
 
 def list_deck_templates() -> List[Dict[str, Any]]:
-    return DECK_TEMPLATES
+    result = []
+    for d in DECK_TEMPLATES:
+        item = dict(d)
+        prof_id = d.get("motion_profile", "isometric_tech")
+        item["motion_label"] = MOTION_PROFILES.get(prof_id, {}).get("label", prof_id)
+        result.append(item)
+    return result
+
+
+def list_motion_profiles() -> List[Dict[str, str]]:
+    return [{"id": k, "label": v["label"]} for k, v in MOTION_PROFILES.items()]
 
 
 def _add_anchored_chrome(
@@ -365,9 +715,11 @@ def _build_cover_slide(
     click_mode: str,
     items_per_click: int,
     with_focus_ring: bool = False,
+    profile: Optional[Dict[str, Any]] = None,
+    hero_image: Optional[str] = None,
 ) -> int:
+    prof = profile or MOTION_PROFILES["isometric_tech"]
     _set_bg(slide, theme["bg"])
-    # Khung viền trang trọng
     frame = _add_box(
         slide, "CoverFrame", slide_w * 0.05, slide_h * 0.08, slide_w * 0.90, slide_h * 0.84,
         None, border_rgb=theme["accent"], border_weight=2.0
@@ -385,16 +737,23 @@ def _build_cover_slide(
             None, border_rgb=theme["accent"], border_weight=6.0, shape_type=MSO_SHAPE_OVAL
         )
         ring_shapes.append(ring)
+    elif hero_image:
+        img_box = _add_picture_frame(
+            slide, "CoverHeroImg", hero_image,
+            slide_w * 0.62, slide_h * 0.16, slide_w * 0.29, slide_h * 0.68,
+            border_rgb=theme["accent"], border_weight=2.0
+        )
+        ring_shapes.append(img_box)
 
     badge = _add_box(
         slide, "CoverBadge", slide_w * 0.10, slide_h * 0.22, slide_w * 0.24, slide_h * 0.058, theme["accent"]
     )
     _style_text(badge, "BÀI THUYẾT TRÌNH", 11, theme["on_accent"], bold=True, align=2)
 
-    title_w = slide_w * 0.58 if with_focus_ring else slide_w * 0.80
+    title_w = slide_w * 0.50 if (with_focus_ring or hero_image) else slide_w * 0.80
     title = _add_textbox(
         slide, "CoverTitle", slide_w * 0.10, slide_h * 0.31, title_w, slide_h * 0.24,
-        meta["deck_title"], 36, theme["title"], bold=True, align=1
+        meta["deck_title"], 34, theme["title"], bold=True, align=1
     )
     divider = _add_box(
         slide, "CoverLine", slide_w * 0.10, slide_h * 0.57, slide_w * 0.28, 4.5,
@@ -402,18 +761,18 @@ def _build_cover_slide(
     )
     sub = _add_textbox(
         slide, "CoverSub", slide_w * 0.10, slide_h * 0.61, title_w, slide_h * 0.11,
-        meta["subtitle"], 16, theme["body"], align=1
+        meta["subtitle"], 15.5, theme["body"], align=1
     )
     author = _add_textbox(
-        slide, "CoverAuthor", slide_w * 0.10, slide_h * 0.78, slide_w * 0.78, slide_h * 0.08,
+        slide, "CoverAuthor", slide_w * 0.10, slide_h * 0.78, slide_w * 0.50 if hero_image else slide_w * 0.78, slide_h * 0.08,
         meta["author"], 12.5, theme["accent2"], bold=True, align=1
     )
 
     plan = [
-        {"role": "badge", "preset_id": "ent_drop_from_top", "delay": 0.0},
-        {"role": "title", "preset_id": "ent_editorial_slide_fade", "delay": 0.15},
-        {"role": "divider", "preset_id": "ent_progress_bar_wipe", "delay": 0.3},
-        {"role": "cards", "preset_id": "ent_slide_left_fade", "delay": 0.4, "stagger_delay": 0.12},
+        {"role": "badge", "preset_id": prof["badge"], "delay": 0.0},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.15},
+        {"role": "divider", "preset_id": prof["divider"], "delay": 0.3},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.4, "stagger_delay": 0.12},
     ]
     return _apply_plan_to_roles(
         slide,
@@ -443,7 +802,9 @@ def _build_agenda_or_stepped_slide(
     preset_map: Dict[str, Dict[str, Any]],
     click_mode: str,
     items_per_click: int,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> int:
+    prof = profile or MOTION_PROFILES["isometric_tech"]
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, "NỘI DUNG CHÍNH", page_num, total_pages)
 
@@ -511,8 +872,8 @@ def _build_agenda_or_stepped_slide(
             bars.append([num_box])
 
     plan = [
-        {"role": "title", "preset_id": "ent_editorial_slide_fade", "delay": 0.0},
-        {"role": "cards", "preset_id": "ent_stagger_cascade", "delay": 0.15, "stagger_delay": 0.14},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.0},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.15, "stagger_delay": 0.14},
     ]
     return _apply_plan_to_roles(
         slide,
@@ -537,7 +898,9 @@ def _build_kpi_or_cards_slide(
     preset_map: Dict[str, Dict[str, Any]],
     click_mode: str,
     items_per_click: int,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> int:
+    prof = profile or MOTION_PROFILES["isometric_tech"]
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
 
@@ -581,13 +944,14 @@ def _build_kpi_or_cards_slide(
         bars.append([bar])
 
     plan = [
-        {"role": "title", "preset_id": "ent_editorial_slide_fade", "delay": 0.0},
-        {"role": "divider", "preset_id": "ent_progress_bar_wipe", "delay": 0.12},
-        {"role": "cards", "preset_id": "ent_stagger_cascade", "delay": 0.2, "stagger_delay": 0.14},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.0},
+        {"role": "divider", "preset_id": prof["divider"], "delay": 0.12},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.2, "stagger_delay": 0.14},
+        {"role": "highlight_card", "preset_id": prof["emphasis"], "delay": 0.15},
     ]
     return _apply_plan_to_roles(
         slide,
-        {"title": [title], "divider": [divider], "cards": cards, "_paired_bars": bars},
+        {"title": [title], "divider": [divider], "cards": cards, "_paired_bars": bars, "highlight_card": [cards[0]] if cards else []},
         plan,
         preset_map,
         click_mode=click_mode,
@@ -608,7 +972,9 @@ def _build_grid_2x2_slide(
     preset_map: Dict[str, Dict[str, Any]],
     click_mode: str,
     items_per_click: int,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> int:
+    prof = profile or MOTION_PROFILES["isometric_tech"]
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(
@@ -642,8 +1008,8 @@ def _build_grid_2x2_slide(
         badges.append([node])
 
     plan = [
-        {"role": "title", "preset_id": "ent_editorial_slide_fade", "delay": 0.0},
-        {"role": "cards", "preset_id": "ent_faded_zoom_soft", "delay": 0.15, "stagger_delay": 0.12},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.0},
+        {"role": "cards", "preset_id": prof["grid_cards"], "delay": 0.15, "stagger_delay": 0.12},
     ]
     return _apply_plan_to_roles(
         slide,
@@ -669,7 +1035,9 @@ def _build_compare_slide(
     preset_map: Dict[str, Dict[str, Any]],
     click_mode: str,
     items_per_click: int,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> int:
+    prof = profile or MOTION_PROFILES["isometric_tech"]
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(
@@ -695,9 +1063,9 @@ def _build_compare_slide(
     _style_text(vs, "VS", 16, theme["on_accent"], bold=True, align=2, margin_lr=2, margin_tb=2)
 
     plan = [
-        {"role": "title", "preset_id": "ent_editorial_slide_fade", "delay": 0.0},
-        {"role": "cards", "preset_id": "ent_stagger_cascade", "delay": 0.15, "stagger_delay": 0.15},
-        {"role": "hub", "preset_id": "ent_elastic_pop", "delay": 0.35},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.0},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.15, "stagger_delay": 0.15},
+        {"role": "hub", "preset_id": prof["hub"], "delay": 0.35},
     ]
     return _apply_plan_to_roles(
         slide,
@@ -894,14 +1262,18 @@ def generate_deck_system(
     click_mode: str = "by_item",
     items_per_click: int = 1,
     enable_morph_transitions: bool = True,
+    motion_profile: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Chèn trọn bộ 1 hệ thống bài thuyết trình hoàn chỉnh gồm 5–7 slide nối tiếp nhau
-    (có sẵn bố cục, màu sắc đồng bộ, header định vị, Morph Transition và nhịp bấm chuột linh hoạt)
-    trong 1 lần bấm và 1 Undo Entry duy nhất.
+    với hồ sơ hiệu ứng động & chuyển cảnh RIÊNG BIỆT cho từng bộ bài!
     """
     deck = next((d for d in DECK_TEMPLATES if d["id"] == deck_id), DECK_TEMPLATES[0])
     theme = THEMES.get(theme_name or deck.get("theme", "modern_dark"), THEMES["modern_dark"])
+    prof_id = motion_profile or deck.get("motion_profile", "isometric_tech")
+    prof = MOTION_PROFILES.get(prof_id, MOTION_PROFILES["isometric_tech"])
+    cover_trn_code = TRANSITION_EFFECT_CODES.get(prof.get("cover_transition", "fade_smooth"), 3849)
+    slide_trn_code = TRANSITION_EFFECT_CODES.get(prof.get("slide_transition", "morph_object"), 3954)
 
     merged_meta = dict(deck["default_meta"])
     if meta:
@@ -932,8 +1304,11 @@ def generate_deck_system(
                 insert_pos += 1
                 s = pres.Slides.Add(insert_pos, PP_LAYOUT_BLANK)
                 created_indices.append(int(s.SlideIndex))
-                if morph and enable_morph_transitions and len(created_indices) > 1:
-                    _enable_morph(s, duration=0.9)
+                if enable_morph_transitions:
+                    if len(created_indices) == 1:
+                        _enable_morph(s, duration=1.1, effect_code=cover_trn_code)
+                    elif morph:
+                        _enable_morph(s, duration=0.95, effect_code=slide_trn_code)
                 return s
 
             did = deck["id"]
@@ -1404,10 +1779,27 @@ def generate_deck_system(
                 )
                 total_effects += _build_closing_slide(_new_slide(), slide_w, slide_h, theme, "CẢM ƠN & HẸN GẶP LẠI!", "Cùng nhau Chinh phục Những Cột mốc Mới trong Năm 2027", merged_meta["author"], 5, total_slides, preset_map)
 
+            elif did in (
+                "deck_startup_pitch",
+                "deck_bank_finance",
+                "deck_rung_chuong_vang",
+                "deck_vn_literature",
+                "deck_history_timeline",
+                "deck_product_launch",
+                "deck_marketing_plan",
+                "deck_environment_green",
+                "deck_youth_union",
+                "deck_personal_portfolio",
+            ):
+                total_effects += _generate_extra_deck(
+                    did, _new_slide, slide_w, slide_h, theme, merged_meta,
+                    total_slides, preset_map, click_mode, items_per_click, prof
+                )
+
             else:
                 # deck_creative_story_5 (5 Slide + Focus Ring Morph + 3-Slice Pill + Ảnh eco_architecture.jpg)
                 total_effects += _build_cover_slide(
-                    _new_slide(False), slide_w, slide_h, theme, merged_meta, preset_map, click_mode, items_per_click, with_focus_ring=True
+                    _new_slide(False), slide_w, slide_h, theme, merged_meta, preset_map, click_mode, items_per_click, with_focus_ring=True, profile=prof
                 )
                 # Slide 2: Focus Ring phóng to & chuyển sang trái bằng Morph + ảnh eco_architecture.jpg!
                 s2 = _new_slide()
@@ -1458,13 +1850,317 @@ def generate_deck_system(
                 "status": "ok",
                 "deck_id": deck["id"],
                 "deck_name": deck["name"],
+                "motion_profile": prof_id,
                 "created_slides": created_indices,
                 "slides_count": len(created_indices),
                 "effects_added": total_effects,
-                "message": f"Đã chèn trọn bộ {len(created_indices)} slide '{deck['name']}' kèm {total_effects} hiệu ứng & chuyển cảnh Morph!",
+                "message": f"Đã chèn trọn bộ {len(created_indices)} slide '{deck['name']}' (hiệu ứng: {prof['label']})!",
             }
 
         except PowerPointError:
             raise
         except pywintypes.com_error as exc:
             raise PowerPointError(f"Lỗi COM khi chèn bộ bài thuyết trình: {exc}") from exc
+
+
+def _generate_extra_deck(
+    did: str,
+    _new_slide: Any,
+    slide_w: float,
+    slide_h: float,
+    theme: Dict[str, int],
+    meta: Dict[str, str],
+    total_slides: int,
+    preset_map: Dict[str, Dict[str, Any]],
+    click_mode: str,
+    items_per_click: int,
+    prof: Dict[str, Any],
+) -> int:
+    """Sinh nội dung + hình ảnh + hiệu ứng riêng biệt cho 10 bộ bài mở rộng (#11 -> #20)."""
+    fx = 0
+    hero_map = {
+        "deck_startup_pitch": "isometric_analytics.jpg",
+        "deck_bank_finance": "isometric_analytics.jpg",
+        "deck_rung_chuong_vang": "education_3d_hero.jpg",
+        "deck_vn_literature": "heritage_lotus.jpg",
+        "deck_history_timeline": "philosophy_classical.jpg",
+        "deck_product_launch": "team_avatar_creative.jpg",
+        "deck_marketing_plan": "team_avatar_creative.jpg",
+        "deck_environment_green": "eco_architecture.jpg",
+        "deck_youth_union": "heritage_lotus.jpg",
+        "deck_personal_portfolio": "team_avatar_creative.jpg",
+    }
+    fx += _build_cover_slide(
+        _new_slide(False), slide_w, slide_h, theme, meta, preset_map,
+        click_mode, items_per_click, profile=prof, hero_image=hero_map.get(did)
+    )
+
+    if did == "deck_rung_chuong_vang":
+        fx += _build_kpi_or_cards_slide(
+            _new_slide(), slide_w, slide_h, theme, "THỂ LỆ CUỘC THI", "3 Quy Tắc Vàng Rung Chuông Vàng",
+            [
+                {"metric": "15s", "heading": "Thời gian Suy nghĩ", "body": "Mỗi câu hỏi có 15 giây suy nghĩ và giơ bảng đáp án."},
+                {"metric": "A–D", "heading": "Chọn 1 Đáp án Đúng", "body": "Trả lời đúng được đi tiếp, sai tạm rời sàn thi đấu."},
+                {"metric": "★", "heading": "Cứu trợ Đồng đội", "body": "Đội cứu trợ có thể đưa các bạn quay lại sàn đấu!"},
+            ], 2, total_slides, preset_map, click_mode, items_per_click, profile=prof
+        )
+        for q_idx in range(1, 4):
+            fx += _build_grid_2x2_slide(
+                _new_slide(), slide_w, slide_h, theme, f"CÂU HỎI SỐ 0{q_idx}",
+                f"Câu {q_idx}: Nhập nội dung câu hỏi trắc nghiệm tại đây?",
+                [
+                    {"metric": "A", "heading": "Phương án A", "body": "Nhập nội dung đáp án A..."},
+                    {"metric": "B", "heading": "Phương án B", "body": "Nhập nội dung đáp án B..."},
+                    {"metric": "C", "heading": "Phương án C (Đúng ★)", "body": "Nhập nội dung đáp án chính xác..."},
+                    {"metric": "D", "heading": "Phương án D", "body": "Nhập nội dung đáp án D..."},
+                ], q_idx + 2, total_slides, preset_map, click_mode, items_per_click, profile=prof
+            )
+        fx += _build_closing_slide(
+            _new_slide(), slide_w, slide_h, theme, "CHÚC MỪNG NGƯỜI CHIẾN THẮNG!",
+            "Cảm ơn tất cả các bạn đã tham gia nhiệt tình!", meta["author"], 6, total_slides, preset_map
+        )
+        return fx
+
+    if did == "deck_personal_portfolio":
+        fx += _build_wheel_member_slide(
+            _new_slide(), slide_w, slide_h, theme, 30.0,
+            {
+                "num": "CV", "role_short": "CREATIVE", "name": "Nguyễn Minh Anh",
+                "role": "Senior Visual Designer & Slide Strategist",
+                "bio": "5+ năm kinh nghiệm thiết kế bài thuyết trình doanh nghiệp, Pitch Deck gọi vốn và Motion Graphics PowerPoint.",
+                "skills": [("PowerPoint Morph & Motion", 96), ("Thiết kế UI & Đồ họa", 91)],
+            }, 2, total_slides, preset_map, click_mode, items_per_click
+        )
+        fx += _build_pill_3slice_slide(
+            _new_slide(), slide_w, slide_h, theme, "DỰ ÁN TIÊU BIỂU", "3 Dự Án Nổi Bật Đã Thực Hiện",
+            [
+                {"num": "01", "title": "Pitch Deck FinTech", "body": "Giúp Startup gọi vốn thành công vòng Seed 1.5 triệu USD."},
+                {"num": "02", "title": "Báo cáo Thường niên", "body": "Hệ thống 40 slide trực quan cho Tập đoàn Tài chính."},
+                {"num": "03", "title": "Bài giảng E-Learning", "body": "Bộ học liệu tương tác đạt giải Nhất cấp Thành phố."},
+            ], 3, total_slides, preset_map, click_mode, items_per_click
+        )
+        fx += _build_grid_2x2_slide(
+            _new_slide(), slide_w, slide_h, theme, "THẾ MẠNH & GIẢI THƯỞNG", "4 Giá Trị Tôi Mang Lại",
+            [
+                {"metric": "01", "heading": "Tư duy Hệ thống", "body": "Cấu trúc thông điệp mạch lạc, dễ theo dõi."},
+                {"metric": "02", "heading": "Chuyển động Tinh tế", "body": "Morph & Animation mượt như video chuyên nghiệp."},
+                {"metric": "03", "heading": "Tốc độ Bàn giao", "body": "Quy trình chuẩn hóa, đúng tiến độ 100%."},
+                {"metric": "04", "heading": "Dễ dàng Chỉnh sửa", "body": "Tệp gốc gọn gàng, mọi người đều sửa được."},
+            ], 4, total_slides, preset_map, click_mode, items_per_click, profile=prof
+        )
+        fx += _build_closing_slide(
+            _new_slide(), slide_w, slide_h, theme, "HÃY KẾT NỐI CÙNG TÔI!",
+            "Sẵn sàng đồng hành trong dự án tiếp theo của bạn", meta["author"], 5, total_slides, preset_map
+        )
+        return fx
+
+    # 8 bộ bài 6-slide chuẩn với nội dung chuyên sâu theo từng lĩnh vực
+    specs: Dict[str, Dict[str, Any]] = {
+        "deck_startup_pitch": {
+            "s2_cmp": ("01 · VẤN ĐỀ & GIẢI PHÁP", "Bài Toán Thị Trường vs Giải Pháp Của Chúng Tôi",
+                       {"metric": "VẤN ĐỀ HIỆN TẠI", "heading": "Điểm nghẽn của SME", "body": "• Tốn 15 giờ/tuần xử lý thủ công\n• Chi phí vận hành cao & nhiều sai sót\n• Thiếu công cụ phân tích thời gian thực"},
+                       {"metric": "GIẢI PHÁP ĐỘT PHÁ", "heading": "Tự động hóa 1 Chạm", "body": "• Cắt giảm 80% thời gian thao tác\n• AI cảnh báo & đề xuất hành động ngay\n• Chi phí chỉ bằng 1/5 nhân sự truyền thống"}),
+            "s3_kpi": ("02 · TĂNG TRƯỞNG", "Kết Quả Đạt Được (Traction)", [
+                {"metric": "12.5K", "heading": "Người dùng Hoạt động", "body": "Tăng trưởng tự nhiên 35% mỗi tháng (MoM)."},
+                {"metric": "$48K", "heading": "Doanh thu Định kỳ (MRR)", "body": "Tỷ lệ khách hàng trả phí duy trì đạt 94%."},
+                {"metric": "4.2x", "heading": "LTV / CAC", "body": "Hiệu quả thu hút khách hàng vượt chuẩn ngành."},
+            ]),
+            "s4_grid": ("03 · LỢI THẾ", "4 Lợi Thế Cạnh Tranh Bền Vững", [
+                {"metric": "01", "heading": "Công nghệ Lõi Riêng", "body": "Tích hợp trực tiếp vào công cụ văn phòng sẵn có."},
+                {"metric": "02", "heading": "Triển khai 5 Phút", "body": "Không cần đội IT, người dùng cài đặt 1 chạm."},
+                {"metric": "03", "heading": "Bản địa hóa 100%", "body": "Thiết kế riêng cho quy trình doanh nghiệp Việt."},
+                {"metric": "04", "heading": "Đội ngũ Giàu Kinh nghiệm", "body": "Từng xây dựng sản phẩm quy mô hàng triệu user."},
+            ]),
+            "s5_step": ("LỘ TRÌNH MỞ RỘNG 4 GIAI ĐOẠN", [
+                {"num": "Q1", "title": "Hoàn thiện V1", "desc": "Chạm mốc 20.000 người dùng tại Việt Nam"},
+                {"num": "Q2", "title": "Gói Doanh nghiệp", "desc": "Ra mắt tính năng đồng bộ nhóm & phân quyền"},
+                {"num": "Q3", "title": "Mở rộng Đông Nam Á", "desc": "Bản địa hóa Thái Lan & Indonesia"},
+                {"num": "Q4", "title": "Vòng Series A", "desc": "Mục tiêu ARR đạt 2 triệu USD"},
+            ]),
+            "close": ("CÙNG KIẾN TẠO TƯƠNG LAI!", "Kêu gọi đầu tư vòng Seed · Rất mong trao đổi chi tiết cùng Quý Nhà đầu tư"),
+        },
+        "deck_bank_finance": {
+            "s2_cmp": ("01 · ĐỐI CHIẾU", "Chỉ Tiêu Tài Chính Năm Trước vs Năm Nay",
+                       {"metric": "NĂM 2025", "heading": "Nền tảng Ổn định", "body": "• Tổng tài sản: 820 Nghìn tỷ\n• Tỷ lệ CASA: 34.5%\n• Giao dịch trên kênh số: 91%"},
+                       {"metric": "NĂM 2026", "heading": "Bứt phá Dẫn đầu", "body": "• Tổng tài sản: 985 Nghìn tỷ (+20%)\n• Tỷ lệ CASA: 39.2% (+4.7%)\n• Giao dịch trên kênh số: 96.8%"}),
+            "s3_kpi": ("02 · CHỈ SỐ AN TOÀN", "3 Chỉ Số Sinh Lời & An Toàn Vượt Trội", [
+                {"metric": "22.4%", "heading": "Tỷ suất ROE", "body": "Thuộc nhóm dẫn đầu toàn hệ thống ngân hàng."},
+                {"metric": "4.85%", "heading": "Biên lãi thuần (NIM)", "body": "Tối ưu chi phí vốn nhờ tăng trưởng CASA."},
+                {"metric": "1.12%", "heading": "Tỷ lệ Nợ xấu (NPL)", "body": "Kiểm soát rủi ro chặt chẽ, bao phủ nợ xấu 145%."},
+            ]),
+            "s4_grid": ("03 · ĐỘNG LỰC", "4 Trụ Cột Chuyển Đổi Ngân Hàng Số", [
+                {"metric": "01", "heading": "Siêu ứng dụng Di động", "body": "Phục vụ hơn 15 triệu khách hàng cá nhân."},
+                {"metric": "02", "heading": "Tín dụng Doanh nghiệp SME", "body": "Phê duyệt hạn mức tự động trong 2 giờ."},
+                {"metric": "03", "heading": "Quản trị Dữ liệu AI", "body": "Cá nhân hóa sản phẩm tài chính theo nhu cầu."},
+                {"metric": "04", "heading": "Tài chính Xanh (ESG)", "body": "Ưu đãi lãi suất cho dự án năng lượng sạch."},
+            ]),
+            "s5_step": ("CHIẾN LƯỢC TĂNG TRƯỞNG 4 QUÝ", [
+                {"num": "Q1", "title": "Tăng tốc CASA", "desc": "Mở rộng hệ sinh thái thanh toán không tiền mặt"},
+                {"num": "Q2", "title": "Đẩy mạnh Bán lẻ", "desc": "Ra mắt gói vay tiêu dùng & thẻ tín dụng mới"},
+                {"num": "Q3", "title": "Tối ưu CIR", "desc": "Tự động hóa vận hành giảm tỷ lệ chi phí/thu nhập"},
+                {"num": "Q4", "title": "Về đích Kế hoạch", "desc": "Hoàn thành vượt mức lợi nhuận trước thuế"},
+            ]),
+            "close": ("TRÂN TRỌNG CẢM ƠN!", "Vững bước Dẫn đầu — Kiến tạo Giá trị Tài chính Bền vững"),
+        },
+        "deck_vn_literature": {
+            "s2_cmp": ("01 · GIÁ TRỊ TÁC PHẨM", "Giá Trị Nội Dung vs Giá Trị Nghệ Thuật",
+                       {"metric": "GIÁ TRỊ NỘI DUNG", "heading": "Chiều sâu Tư tưởng", "body": "• Khắc họa chân thực bức tranh thời đại\n• Đề cao vẻ đẹp tâm hồn & khát vọng con người\n• Giàu tinh thần nhân đạo sâu sắc"},
+                       {"metric": "GIÁ TRỊ NGHỆ THUẬT", "heading": "Bút pháp Độc đáo", "body": "• Ngôn ngữ giàu nhạc điệu và hình ảnh\n• Kết hợp hài hòa giữa hiện thực & lãng mạn\n• Cấu tứ chặt chẽ, dư âm sâu lắng"}),
+            "s3_kpi": ("02 · TÁC GIẢ & HOÀN CẢNH", "3 Dấu Ấn Quan Trọng Trước Khi Đọc Hiểu", [
+                {"metric": "01", "heading": "Chân dung Tác giả", "body": "Phong cách sáng tác tiêu biểu và vị trí trên văn đàn."},
+                {"metric": "02", "heading": "Hoàn cảnh Ra đời", "body": "Bối cảnh lịch sử – xã hội khơi nguồn cảm hứng sáng tác."},
+                {"metric": "03", "heading": "Ý nghĩa Nhan đề", "body": "Gợi mở chủ đề trung tâm và mạch cảm xúc toàn bài."},
+            ]),
+            "s4_grid": ("03 · HÌNH TƯỢNG", "4 Hình Ảnh & Chi Tiết Đắt Giá", [
+                {"metric": "I", "heading": "Không gian Nghệ thuật", "body": "Khung cảnh gợi cảm xúc chủ đạo ngay từ mở đầu."},
+                {"metric": "II", "heading": "Nhân vật Trung tâm", "body": "Vẻ đẹp phẩm chất, lý tưởng và diễn biến nội tâm."},
+                {"metric": "III", "heading": "Biện pháp Tu từ", "body": "Ẩn dụ, nhân hóa, tương phản tạo sức gợi lớn."},
+                {"metric": "IV", "heading": "Âm hưởng Kết đọng", "body": "Thông điệp nhân văn vượt thời gian gửi tới bạn đọc."},
+            ]),
+            "s5_step": ("BỐ CỤC PHÂN TÍCH 4 PHẦN", [
+                {"num": "P1", "title": "Mở bài & Giới thiệu", "desc": "Khái quát tác giả, tác phẩm & vấn đề nghị luận"},
+                {"num": "P2", "title": "Phân tích Chi tiết", "desc": "Bám sát dẫn chứng, bình giảng từ ngữ đặc sắc"},
+                {"num": "P3", "title": "Đánh giá Nghệ thuật", "desc": "Chỉ ra nét tài hoa và đóng góp của nhà văn"},
+                {"num": "P4", "title": "Liên hệ & Mở rộng", "desc": "Kết nối cảm xúc và thông điệp với hôm nay"},
+            ]),
+            "close": ("CẢM ƠN THẦY CÔ & CÁC BẠN!", "Văn học là nhân học — Lưu giữ vẻ đẹp ngôn từ Việt Nam"),
+        },
+        "deck_history_timeline": {
+            "s2_cmp": ("01 · BƯỚC NGOẶT", "Tương Quan Trước & Sau Sự Kiện Lịch Sử",
+                       {"metric": "TRƯỚC SỰ KIỆN", "heading": "Bối cảnh Thử thách", "body": "• Nhiều khó khăn chồng chất về kinh tế – xã hội\n• Yêu cầu cấp bách phải đổi mới đường lối\n• Lòng dân sục sôi khát vọng độc lập"},
+                       {"metric": "SAU SỰ KIỆN", "heading": "Mở ra Kỷ nguyên Mới", "body": "• Khẳng định chủ quyền và vị thế dân tộc\n• Tạo nền tảng vững chắc cho công cuộc kiến thiết\n• Để lại bài học kinh nghiệm vô giá"}),
+            "s3_kpi": ("02 · BỐI CẢNH", "3 Nguyên Nhân Dẫn Đến Thắng Lợi", [
+                {"metric": "01", "heading": "Đường lối Đúng đắn", "body": "Chớp thời cơ lịch sử với chiến lược linh hoạt, sáng tạo."},
+                {"metric": "02", "heading": "Sức mạnh Đại đoàn kết", "body": "Sự đồng lòng của toàn dân tộc vượt qua mọi gian khó."},
+                {"metric": "03", "heading": "Bối cảnh Quốc tế", "body": "Tranh thủ sự ủng hộ của bạn bè yêu chuộng hòa bình."},
+            ]),
+            "s4_grid": ("03 · Ý NGHĨA", "4 Ý Nghĩa Lịch Sử & Bài Học Thời Đại", [
+                {"metric": "01", "heading": "Khẳng định Bản lĩnh", "body": "Chứng minh ý chí kiên cường không khuất phục."},
+                {"metric": "02", "heading": "Bước ngoặt Dân tộc", "body": "Thay đổi căn bản vận mệnh đất nước."},
+                {"metric": "03", "heading": "Tầm vóc Thời đại", "body": "Cổ vũ mạnh mẽ phong trào tiến bộ thế giới."},
+                {"metric": "04", "heading": "Bài học Hôm nay", "body": "Phát huy tinh thần tự lực, sáng tạo trong xây dựng đất nước."},
+            ]),
+            "s5_step": ("4 CỘT MỐC DIỄN BIẾN QUYẾT ĐỊNH", [
+                {"num": "M1", "title": "Chuẩn bị Lực lượng", "desc": "Xây dựng căn cứ địa và tập hợp quần chúng"},
+                {"num": "M2", "title": "Thời cơ Chín muồi", "desc": "Phát động cao trào hành động rộng khắp"},
+                {"num": "M3", "title": "Tiến công Quyết định", "desc": "Giành thắng lợi tại các địa bàn chiến lược"},
+                {"num": "M4", "title": "Thắng lợi Trọn vẹn", "desc": "Mở ra trang sử mới vẻ vang của dân tộc"},
+            ]),
+            "close": ("GHI NHỚ LỊCH SỬ — VỮNG BƯỚC TƯƠNG LAI!", "Trân trọng cảm ơn Quý Thầy Cô và các bạn đã lắng nghe"),
+        },
+        "deck_product_launch": {
+            "s2_cmp": ("01 · NÂNG CẤP", "Thế Hệ Cũ vs Thế Hệ Mới 2026",
+                       {"metric": "THẾ HỆ TRƯỚC", "heading": "Phiên bản Tiền nhiệm", "body": "• Tốc độ xử lý tiêu chuẩn\n• Thời lượng pin 10 giờ\n• Thiết kế khung truyền thống"},
+                       {"metric": "THẾ HỆ MỚI 2026", "heading": "Bước Nhảy Vọt Hiệu Năng", "body": "• Nhanh hơn 2.4x nhờ chip thế hệ mới\n• Thời lượng pin lên tới 18 giờ\n• Siêu mỏng nhẹ, tích hợp AI thông minh"}),
+            "s3_kpi": ("02 · ĐỘT PHÁ", "3 Thông Số Gây Ấn Tượng Mạnh Nhất", [
+                {"metric": "2.4x", "heading": "Hiệu năng Xử lý", "body": "Mượt mà mọi tác vụ nặng & đồ họa chuyên sâu."},
+                {"metric": "18 Giờ", "heading": "Thời lượng Pin", "body": "Đồng hành trọn vẹn cả ngày dài làm việc."},
+                {"metric": "380g", "heading": "Siêu Nhẹ & Bền bỉ", "body": "Chất liệu hợp kim cao cấp thân thiện môi trường."},
+            ]),
+            "s4_grid": ("03 · TÍNH NĂNG", "4 Trải Nghiệm Thông Minh Độc Quyền", [
+                {"metric": "01", "heading": "Trợ lý AI Tích hợp", "body": "Tóm tắt, sáng tạo và hỗ trợ công việc tức thì."},
+                {"metric": "02", "heading": "Màn hình Sắc nét", "body": "Độ phủ màu chuẩn điện ảnh, bảo vệ mắt tối ưu."},
+                {"metric": "03", "heading": "Kết nối Liền mạch", "body": "Đồng bộ tức thời giữa điện thoại & máy tính."},
+                {"metric": "04", "heading": "Bảo mật Phần cứng", "body": "Mã hóa dữ liệu đa lớp an toàn tuyệt đối."},
+            ]),
+            "s5_step": ("LỘ TRÌNH MỞ BÁN & ƯU ĐÃI", [
+                {"num": "B1", "title": "Đặt trước Online", "desc": "Nhận ngay bộ quà tặng trị giá 2.000.000đ"},
+                {"num": "B2", "title": "Trải nghiệm Cửa hàng", "desc": "Dùng thử trực tiếp tại 50 showroom toàn quốc"},
+                {"num": "B3", "title": "Giao hàng Đợt 1", "desc": "Ưu tiên giao sớm cho khách đặt trước"},
+                {"num": "B4", "title": "Bảo hành VIP", "desc": "1 đổi 1 trong 30 ngày & hỗ trợ 24/7"},
+            ]),
+            "close": ("TRẢI NGHIỆM TƯƠNG LAI NGAY HÔM NAY!", "Quét mã QR hoặc truy cập website để đặt trước với ưu đãi độc quyền"),
+        },
+        "deck_marketing_plan": {
+            "s2_cmp": ("01 · NGÂN SÁCH & ROI", "Phân Bổ Ngân Sách vs Dự Báo Hiệu Quả",
+                       {"metric": "NGÂN SÁCH ĐẦU TƯ", "heading": "Cơ cấu Chi phí", "body": "• Digital Ads (Facebook/TikTok): 50%\n• KOL / KOC & Content Video: 30%\n• Sự kiện & Kích hoạt thương hiệu: 20%"},
+                       {"metric": "DỰ BÁO HIỆU QUẢ", "heading": "Mục tiêu Chuyển đổi", "body": "• Tổng lượt tiếp cận: 5.000.000+\n• Khách hàng tiềm năng (Leads): 25.000\n• Tỷ suất hoàn vốn (ROAS): 4.5x"}),
+            "s3_kpi": ("02 · MỤC TIÊU KPI", "3 Chỉ Số Thành Công Của Chiến Dịch", [
+                {"metric": "5M+", "heading": "Lượt Tiếp cận", "body": "Phủ sóng nhận diện thương hiệu trên 4 nền tảng."},
+                {"metric": "25K", "heading": "Khách hàng Tiềm năng", "body": "Tối ưu chi phí mỗi Lead giảm 22% so với Q3."},
+                {"metric": "4.5x", "heading": "Hiệu suất ROAS", "body": "Tạo doanh thu trực tiếp ngay trong 4 tuần chạy."},
+            ]),
+            "s4_grid": ("03 · ĐA KÊNH", "4 Kênh Truyền Thông Chủ Lực", [
+                {"metric": "01", "heading": "Video Ngắn (TikTok/Reels)", "body": "Nội dung bắt trend thu hút tệp khách 18–35 tuổi."},
+                {"metric": "02", "heading": "Quảng cáo Chuyển đổi", "body": "Nhắm mục tiêu chính xác & bám đuổi thông minh."},
+                {"metric": "03", "heading": "Cộng đồng & KOC", "body": "Đánh giá chân thực tăng niềm tin mua hàng."},
+                {"metric": "04", "heading": "Email & Zalo OA", "body": "Chăm sóc tự động & kích thích mua lại."},
+            ]),
+            "s5_step": ("LỘ TRÌNH TRIỂN KHAI 4 TUẦN", [
+                {"num": "W1", "title": "Teasing Khởi động", "desc": "Tung video nhá hàng & thu hút quan tâm"},
+                {"num": "W2", "title": "Bùng nổ Ra mắt", "desc": "Phủ sóng đồng loạt KOL + Livestream"},
+                {"num": "W3", "title": "Tối ưu Chuyển đổi", "desc": "Retargeting khách quan tâm & tung ưu đãi"},
+                {"num": "W4", "title": "Tổng kết & Duy trì", "desc": "Đo lường ROI & chăm sóc khách hàng mới"},
+            ]),
+            "close": ("SẴN SÀNG BÙNG NỔ CHIẾN DỊCH!", "Cảm ơn Ban Lãnh đạo đã lắng nghe — Chốt kế hoạch & triển khai ngay!"),
+        },
+        "deck_environment_green": {
+            "s2_cmp": ("01 · TÁC ĐỘNG", "Mô Hình Truyền Thống vs Kinh Tế Tuần Hoàn Xanh",
+                       {"metric": "MÔ HÌNH CŨ", "heading": "Khai thác — Thải bỏ", "body": "• Phát thải khí nhà kính ngày càng tăng\n• Lãng phí tài nguyên & rác thải nhựa\n• Chi phí xử lý ô nhiễm lớn"},
+                       {"metric": "KINH TẾ XANH", "heading": "Tái tạo — Bền vững", "body": "• Giảm 45% lượng khí thải CO₂\n• Tái chế & kéo dài vòng đời vật liệu\n• Tiết kiệm năng lượng dài hạn"}),
+            "s3_kpi": ("02 · THỰC TRẠNG", "3 Con Số Cần Hành Động Ngay Hôm Nay", [
+                {"metric": "+1.5°C", "heading": "Ngưỡng Cảnh báo", "body": "Nhiệt độ toàn cầu tăng nhanh đe dọa hệ sinh thái."},
+                {"metric": "8 Triệu", "heading": "Tấn Rác thải Nhựa", "body": "Đổ ra đại dương mỗi năm nếu không thay đổi thói quen."},
+                {"metric": "70%", "heading": "Tiềm năng Tái tạo", "body": "Có thể thay thế bằng điện mặt trời & điện gió."},
+            ]),
+            "s4_grid": ("03 · HÀNH ĐỘNG", "4 Hành Động Xanh Bắt Đầu Từ Hôm Nay", [
+                {"metric": "01", "heading": "Giảm Nhựa Dùng 1 Lần", "body": "Ưu tiên bình cá nhân, túi vải & bao bì sinh học."},
+                {"metric": "02", "heading": "Tiết kiệm Điện – Nước", "body": "Tắt thiết bị khi không dùng & tận dụng ánh sáng tự nhiên."},
+                {"metric": "03", "heading": "Phân loại Rác Tại nguồn", "body": "Tách rác hữu cơ và rác tái chế ngay tại nhà."},
+                {"metric": "04", "heading": "Trồng Thêm Cây Xanh", "body": "Mỗi cây xanh hấp thụ ~22kg CO₂ mỗi năm."},
+            ]),
+            "s5_step": ("4 BƯỚC XÂY DỰNG CỘNG ĐỒNG XANH", [
+                {"num": "B1", "title": "Nâng cao Nhận thức", "desc": "Truyền thông lối sống xanh trong trường học & cơ quan"},
+                {"num": "B2", "title": "Thay đổi Thói quen", "desc": "Thực hành 3R (Giảm thiểu – Tái sử dụng – Tái chế)"},
+                {"num": "B3", "title": "Ứng dụng Công nghệ", "desc": "Dùng năng lượng sạch & thiết bị tiết kiệm điện"},
+                {"num": "B4", "title": "Lan tỏa Cộng đồng", "desc": "Nhân rộng mô hình xanh tới mọi gia đình"},
+            ]),
+            "close": ("VÌ MỘT HÀNH TINH XANH!", "Mỗi hành động nhỏ hôm nay tạo nên tương lai bền vững cho ngày mai"),
+        },
+        "deck_youth_union": {
+            "s2_cmp": ("01 · ĐÁNH GIÁ NHIỆM KỲ", "Kết Quả Đạt Được vs Mục Tiêu Nhiệm Kỳ Mới",
+                       {"metric": "NHIỆM KỲ QUA", "heading": "Dấu ấn Tự hào", "body": "• 100% đoàn viên hoàn thành tốt nhiệm vụ\n• Tổ chức 12 hoạt động tình nguyện cộng đồng\n• Giới thiệu 08 đoàn viên ưu tú kết nạp Đảng"},
+                       {"metric": "NHIỆM KỲ MỚI", "heading": "Đột phá & Sáng tạo", "body": "• Đẩy mạnh chuyển đổi số trong sinh hoạt Chi đoàn\n• Xây dựng 03 công trình thanh niên tiêu biểu\n• 100% đoàn viên tích cực rèn luyện kỹ năng số"}),
+            "s3_kpi": ("02 · THÀNH TÍCH", "3 Con Số Tiêu Biểu Nhiệm Kỳ Qua", [
+                {"metric": "100%", "heading": "Đoàn viên Xếp loại Tốt", "body": "Nêu cao tinh thần xung kích, gương mẫu."},
+                {"metric": "12+", "heading": "Hoạt động Tình nguyện", "body": "Thu hút đông đảo thanh niên tham gia vì cộng đồng."},
+                {"metric": "08", "heading": "Đoàn viên Ưu tú", "body": "Được bồi dưỡng và giới thiệu phát triển Đảng."},
+            ]),
+            "s4_grid": ("03 · PHONG TRÀO", "4 Phong Trào Thanh Niên Trọng Tâm", [
+                {"metric": "01", "heading": "Thanh niên Tình nguyện", "body": "Chung tay vì cộng đồng và an sinh xã hội."},
+                {"metric": "02", "heading": "Tuổi trẻ Sáng tạo", "body": "Nghiên cứu khoa học, sáng kiến cải tiến công việc."},
+                {"metric": "03", "heading": "Xung kích Chuyển đổi số", "body": "Tiên phong ứng dụng công nghệ mới trong học tập."},
+                {"metric": "04", "heading": "Đồng hành Rèn luyện", "body": "Thể thao, văn nghệ và phát triển kỹ năng mềm."},
+            ]),
+            "s5_step": ("CHƯƠNG TRÌNH HÀNH ĐỘNG 4 QUÝ", [
+                {"num": "Q1", "title": "Tháng Thanh niên", "desc": "Phát động công trình thanh niên chào mừng 26/3"},
+                {"num": "Q2", "title": "Chiến dịch Mùa hè Xanh", "desc": "Hoạt động tình nguyện và hỗ trợ cộng đồng"},
+                {"num": "Q3", "title": "Học tập & Sáng tạo", "desc": "Tọa đàm kỹ năng số và sáng kiến trẻ"},
+                {"num": "Q4", "title": "Tổng kết & Biểu dương", "desc": "Đánh giá thi đua và khen thưởng cá nhân xuất sắc"},
+            ]),
+            "close": ("CHÚC ĐẠI HỘI THÀNH CÔNG RỰC RỠ!", "Tuổi trẻ Tiên phong — Bản lĩnh — Đoàn kết — Sáng tạo — Phát triển"),
+        },
+    }
+
+    sp = specs[did]
+    fx += _build_compare_slide(
+        _new_slide(), slide_w, slide_h, theme, sp["s2_cmp"][0], sp["s2_cmp"][1],
+        sp["s2_cmp"][2], sp["s2_cmp"][3], 2, total_slides, preset_map, click_mode, items_per_click, profile=prof
+    )
+    fx += _build_kpi_or_cards_slide(
+        _new_slide(), slide_w, slide_h, theme, sp["s3_kpi"][0], sp["s3_kpi"][1],
+        sp["s3_kpi"][2], 3, total_slides, preset_map, click_mode, items_per_click, profile=prof
+    )
+    fx += _build_grid_2x2_slide(
+        _new_slide(), slide_w, slide_h, theme, sp["s4_grid"][0], sp["s4_grid"][1],
+        sp["s4_grid"][2], 4, total_slides, preset_map, click_mode, items_per_click, profile=prof
+    )
+    fx += _build_agenda_or_stepped_slide(
+        _new_slide(), slide_w, slide_h, theme, sp["s5_step"][0], sp["s5_step"][1],
+        True, 5, total_slides, preset_map, click_mode, items_per_click, profile=prof
+    )
+    fx += _build_closing_slide(
+        _new_slide(), slide_w, slide_h, theme, sp["close"][0], sp["close"][1],
+        meta["author"], 6, total_slides, preset_map
+    )
+    return fx

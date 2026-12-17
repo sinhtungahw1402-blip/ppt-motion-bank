@@ -30,18 +30,31 @@ const TEMPLATE_CATEGORIES = [
   { id: "morph", label: "Morph" },
 ];
 
+const DECK_CATEGORIES = [
+  { id: "all", label: "Tất cả (20)" },
+  { id: "business", label: "Doanh nghiệp" },
+  { id: "education", label: "Giáo dục" },
+  { id: "report", label: "Hội nghị" },
+  { id: "culture", label: "Văn hóa" },
+  { id: "academic", label: "Học thuật" },
+  { id: "creative", label: "Sáng tạo" },
+];
+
 export default function SlideComposerTab({
   templates,
   decks = [],
+  motionProfiles = [],
   presets,
   composing,
   onCompose,
   onComposeDeck,
 }) {
   const [composerMode, setComposerMode] = useState("deck"); // deck | single
+  const [deckCategory, setDeckCategory] = useState("all");
   const [selectedDeckId, setSelectedDeckId] = useState(
     decks[0]?.id || "deck_ceremonial_report"
   );
+  const [selectedMotionProfile, setSelectedMotionProfile] = useState("");
   const [enableMorph, setEnableMorph] = useState(true);
   const [deckTitle, setDeckTitle] = useState("");
   const [deckSubtitle, setDeckSubtitle] = useState("");
@@ -78,6 +91,11 @@ export default function SlideComposerTab({
     }
   }, [templates, selectedTplId]);
 
+  const filteredDecks = useMemo(() => {
+    if (deckCategory === "all") return decks;
+    return decks.filter((d) => d.category === deckCategory);
+  }, [decks, deckCategory]);
+
   const currentTpl =
     templates.find((t) => t.id === selectedTplId) || templates[0];
   const currentDeck =
@@ -86,6 +104,7 @@ export default function SlideComposerTab({
   const handleSelectDeck = (d) => {
     setSelectedDeckId(d.id);
     if (d.theme) setTheme(d.theme);
+    setSelectedMotionProfile(d.motion_profile || "");
   };
 
   const handleCreateDeck = () => {
@@ -102,6 +121,7 @@ export default function SlideComposerTab({
       click_mode: clickMode,
       items_per_click: clickMode === "custom_group" ? itemsPerClick : 1,
       enable_morph_transitions: enableMorph,
+      motion_profile: selectedMotionProfile || currentDeck.motion_profile || null,
     });
   };
 
@@ -188,13 +208,29 @@ export default function SlideComposerTab({
             </p>
           </div>
 
-          {/* Danh sách 6 Bộ Bài hoàn chỉnh */}
+          {/* Danh sách 20 Bộ Bài hoàn chỉnh */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              1. Chọn Hệ thống Bài mẫu ({decks.length} bộ)
+              1. Chọn Hệ thống Bài mẫu ({filteredDecks.length}/{decks.length} bộ)
             </label>
-            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-              {decks.map((d) => {
+            <div className="flex items-center gap-1 overflow-x-auto pb-1">
+              {DECK_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setDeckCategory(cat.id)}
+                  className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-medium transition-colors ${
+                    deckCategory === cat.id
+                      ? "bg-amber-500 text-slate-950 font-semibold"
+                      : "bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              {filteredDecks.map((d) => {
                 const active = d.id === selectedDeckId;
                 return (
                   <button
@@ -215,6 +251,11 @@ export default function SlideComposerTab({
                         {d.slide_count} Slide
                       </span>
                     </div>
+                    {d.motion_label && (
+                      <div className="text-[10px] text-emerald-300 mt-0.5 font-medium">
+                        ⚡ Hiệu ứng riêng: {d.motion_label}
+                      </div>
+                    )}
                     <div className="text-[10px] text-sky-300/90 mt-0.5 font-medium">
                       ★ {d.inspiration}
                     </div>
@@ -235,6 +276,26 @@ export default function SlideComposerTab({
               })}
             </div>
           </div>
+
+          {/* Tùy chọn Phong cách hiệu ứng động & chuyển cảnh */}
+          {motionProfiles.length > 0 && (
+            <div className="space-y-1">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300 block">
+                ⚡ Phong cách hiệu ứng bộ bài (có thể đổi tùy ý)
+              </label>
+              <select
+                value={selectedMotionProfile || currentDeck?.motion_profile || ""}
+                onChange={(e) => setSelectedMotionProfile(e.target.value)}
+                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-100 focus:border-emerald-400 focus:outline-none"
+              >
+                {motionProfiles.map((mp) => (
+                  <option key={mp.id} value={mp.id}>
+                    {mp.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Bảng màu đồng bộ toàn bài */}
           <div className="space-y-1.5">

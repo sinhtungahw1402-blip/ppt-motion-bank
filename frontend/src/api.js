@@ -64,6 +64,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getBackgrounds: () => request("/api/backgrounds"),
+  applyBackground: (payload) =>
+    request("/api/backgrounds/apply", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   analyzeVideo: (payload) =>
     request("/api/video/analyze", {
       method: "POST",

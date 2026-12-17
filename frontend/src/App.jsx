@@ -9,6 +9,7 @@ import {
   Layers,
   LayoutTemplate,
   Film,
+  Image as ImageIcon,
   CheckCircle2,
   AlertCircle,
   CloudDownload,
@@ -17,6 +18,7 @@ import { api } from "./api";
 import PresetCard from "./components/PresetCard";
 import QuickInspector from "./components/QuickInspector";
 import SlideComposerTab from "./components/SlideComposerTab";
+import BackgroundBankTab from "./components/BackgroundBankTab";
 import VideoRefTab from "./components/VideoRefTab";
 import { CaptureModal, SettingsModal } from "./components/Modals";
 
@@ -42,6 +44,8 @@ export default function App() {
   const [presets, setPresets] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [decks, setDecks] = useState([]);
+  const [motionProfiles, setMotionProfiles] = useState([]);
+  const [backgrounds, setBackgrounds] = useState([]);
   const [settings, setSettings] = useState({ always_on_top: true });
 
   const [mainTab, setMainTab] = useState("bank"); // bank | composer | video
@@ -73,15 +77,18 @@ export default function App() {
 
   const loadInitialData = useCallback(async () => {
     try {
-      const [pRes, tRes, dRes, sRes] = await Promise.all([
+      const [pRes, tRes, dRes, bgRes, sRes] = await Promise.all([
         api.getPresets(),
         api.getTemplates(),
         api.getDecks(),
+        api.getBackgrounds(),
         api.getSettings(),
       ]);
       setPresets(pRes.presets || []);
       setTemplates(tRes.templates || []);
       setDecks(dRes.decks || []);
+      setMotionProfiles(dRes.motion_profiles || []);
+      setBackgrounds(bgRes.backgrounds || []);
       setSettings(sRes || { always_on_top: true });
       if (sRes?.auto_check_updates !== false) {
         api
@@ -287,6 +294,18 @@ export default function App() {
     }
   };
 
+  const handleApplyBackground = async (payload) => {
+    setApplying(true);
+    try {
+      const res = await api.applyBackground(payload);
+      showToast("success", res.message || "Đã áp dụng nền Slide thành công!");
+    } catch (err) {
+      showToast("error", err.message);
+    } finally {
+      setApplying(false);
+    }
+  };
+
   const handleAnalyzeVideo = async (payload) => {
     try {
       const res = await api.analyzeVideo(payload);
@@ -478,42 +497,54 @@ export default function App() {
           </div>
         </div>
 
-        {/* 3 Chế độ làm việc chính */}
-        <div className="grid grid-cols-3 gap-1 mt-2.5 p-1 rounded-xl bg-slate-950 border border-slate-800/80">
+        {/* 4 Chế độ làm việc chính */}
+        <div className="grid grid-cols-4 gap-1 mt-2.5 p-1 rounded-xl bg-slate-950 border border-slate-800/80">
           <button
             type="button"
             onClick={() => setMainTab("bank")}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-semibold transition-all ${
               mainTab === "bank"
                 ? "bg-slate-800 text-white shadow"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            <Layers className="w-3.5 h-3.5 text-sky-400" />
-            Ngân hàng
+            <Layers className="w-3 h-3 text-sky-400" />
+            Hiệu ứng
           </button>
           <button
             type="button"
             onClick={() => setMainTab("composer")}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-semibold transition-all ${
               mainTab === "composer"
                 ? "bg-slate-800 text-white shadow"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            <LayoutTemplate className="w-3.5 h-3.5 text-indigo-400" />
+            <LayoutTemplate className="w-3 h-3 text-amber-400" />
             Slide Mẫu
           </button>
           <button
             type="button"
+            onClick={() => setMainTab("backgrounds")}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-semibold transition-all ${
+              mainTab === "backgrounds"
+                ? "bg-slate-800 text-white shadow"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <ImageIcon className="w-3 h-3 text-emerald-400" />
+            Nền Slide
+          </button>
+          <button
+            type="button"
             onClick={() => setMainTab("video")}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-semibold transition-all ${
               mainTab === "video"
                 ? "bg-slate-800 text-white shadow"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            <Film className="w-3.5 h-3.5 text-teal-400" />
+            <Film className="w-3 h-3 text-teal-400" />
             Học Video
           </button>
         </div>
@@ -595,10 +626,19 @@ export default function App() {
           <SlideComposerTab
             templates={templates}
             decks={decks}
+            motionProfiles={motionProfiles}
             presets={presets}
             composing={composing}
             onCompose={handleComposeSlide}
             onComposeDeck={handleComposeDeck}
+          />
+        )}
+
+        {mainTab === "backgrounds" && (
+          <BackgroundBankTab
+            backgrounds={backgrounds}
+            applying={applying}
+            onApplyBackground={handleApplyBackground}
           />
         )}
 

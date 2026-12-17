@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 APP_NAME = "PPT Motion Bank"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 APP_PUBLISHER = "PPT Motion Bank Studio"
 EXE_NAME = "MotionBank.exe"
 

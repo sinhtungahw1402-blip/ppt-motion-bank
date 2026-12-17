@@ -10,8 +10,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.engine.animation_engine import apply_animation_preset
+from backend.engine.background_bank import apply_background_preset, list_backgrounds
 from backend.engine.capture_engine import capture_from_slide
-from backend.engine.deck_composer import generate_deck_system, list_deck_templates
+from backend.engine.deck_composer import generate_deck_system, list_deck_templates, list_motion_profiles
 from backend.engine.morph_engine import PowerPointMorphError, apply_morph_preset
 from backend.engine.ppt_connector import PowerPointError, get_ppt_status
 from backend.engine.template_composer import generate_composed_slide, list_slide_templates
@@ -77,6 +78,13 @@ class ComposeDeckRequest(BaseModel):
     click_mode: str = "by_item"
     items_per_click: int = 1
     enable_morph_transitions: bool = True
+    motion_profile: Optional[str] = None
+
+
+class ApplyBackgroundRequest(BaseModel):
+    background_id: str
+    scope: str = "current"
+    slide_range: Optional[str] = None
 
 
 class VideoAnalyzeRequest(BaseModel):
@@ -242,7 +250,11 @@ def api_compose_slide(body: ComposeSlideRequest) -> Dict[str, Any]:
 
 @app.get("/api/decks")
 def api_list_decks() -> Dict[str, Any]:
-    return {"status": "ok", "decks": list_deck_templates()}
+    return {
+        "status": "ok",
+        "decks": list_deck_templates(),
+        "motion_profiles": list_motion_profiles(),
+    }
 
 
 @app.post("/api/decks/compose")
@@ -257,9 +269,36 @@ def api_compose_deck(body: ComposeDeckRequest) -> Dict[str, Any]:
             click_mode=body.click_mode,
             items_per_click=body.items_per_click,
             enable_morph_transitions=body.enable_morph_transitions,
+            motion_profile=body.motion_profile,
         )
     except PowerPointError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/backgrounds")
+def api_list_backgrounds() -> Dict[str, Any]:
+    return {"status": "ok", "backgrounds": list_backgrounds()}
+
+
+@app.post("/api/backgrounds/apply")
+def api_apply_background(body: ApplyBackgroundRequest) -> Dict[str, Any]:
+    try:
+        return apply_background_preset(
+            background_id=body.background_id,
+            scope=body.scope,
+            slide_range=body.slide_range,
+        )
+    except PowerPointError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/assets/images/{filename}")
+def api_get_asset_image(filename: str) -> FileResponse:
+    safe_name = Path(filename).name
+    img_path = get_resource_base_dir() / "backend" / "assets" / "images" / safe_name
+    if not img_path.exists():
+        raise HTTPException(status_code=404, detail="Không tìm thấy ảnh minh họa.")
+    return FileResponse(str(img_path))
 
 
 @app.post("/api/video/analyze")

@@ -407,7 +407,8 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 10
+    assert len(decks) == 20
+    assert len(res_list.json()["motion_profiles"]) == 8
 
     fake_ppt = MagicMock()
     fake_win = MagicMock()
@@ -453,7 +454,49 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 10
+        assert fake_ppt.StartNewUndoEntry.call_count == 20
+
+
+def test_background_bank_and_slide_range_parser(isolated_client: TestClient):
+    from backend.engine.background_bank import parse_slide_range
+
+    assert parse_slide_range("1, 3-5, 2", 6) == [1, 2, 3, 4, 5]
+    assert parse_slide_range("2-10", 5) == [2, 3, 4, 5]
+
+    res_bg = isolated_client.get("/api/backgrounds")
+    assert res_bg.status_code == 200
+    bgs = res_bg.json()["backgrounds"]
+    assert len(bgs) == 12
+
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_pres = MagicMock()
+    fake_pres.Slides.Count = 6
+    fake_slide = MagicMock()
+    fake_slide.SlideIndex = 2
+    fake_pres.Slides.Item.return_value = fake_slide
+    fake_ppt.ActivePresentation = fake_pres
+    fake_win.View.Slide = fake_slide
+
+    with patch(
+        "backend.engine.background_bank.get_active_powerpoint",
+        return_value=(fake_ppt, fake_win),
+    ):
+        # All slides (image background)
+        r_all = isolated_client.post(
+            "/api/backgrounds/apply",
+            json={"background_id": "bg_img_heritage", "scope": "all"},
+        )
+        assert r_all.status_code == 200
+        assert r_all.json()["count"] == 6
+
+        # Specific slide range (gradient background)
+        r_rng = isolated_client.post(
+            "/api/backgrounds/apply",
+            json={"background_id": "bg_grad_ceremonial", "scope": "range", "slide_range": "1, 3-5"},
+        )
+        assert r_rng.status_code == 200
+        assert r_rng.json()["slides_affected"] == [1, 3, 4, 5]
 
 
 def test_transition_preset_apply_mocked_com(isolated_client: TestClient):
