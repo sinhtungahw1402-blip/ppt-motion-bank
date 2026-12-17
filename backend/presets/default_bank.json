@@ -1828,6 +1828,146 @@
         { "key": "duration", "label": "Thời lượng Morph (s)", "type": "slider", "min": 0.4, "max": 2.0, "step": 0.1, "default": 0.95 },
         { "key": "target_width_ratio", "label": "Độ rộng góc (%)", "type": "slider", "min": 0.1, "max": 0.35, "step": 0.02, "default": 0.18 }
       ]
+    },
+    {
+      "id": "trn_push_up_scroll",
+      "name": "Chuyển cảnh: Cuộn đẩy lên mượt",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "push", "scroll", "bikipslide", "heritage"],
+      "description": "Đẩy cuộn slide từ dưới lên trên liền mạch như cuộn trang web, đặc trưng video Di sản Mỹ Sơn (Bí Kíp Slide).",
+      "transition": { "effect_key": "push_up", "entry_effect_code": 3855, "duration": 0.9, "apply_to_all": false },
+      "preview": { "initial": { "y": 24, "opacity": 0.4 }, "animate": { "y": 0, "opacity": 1 }, "transition": { "duration": 0.85, "ease": [0.22, 1, 0.36, 1] } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.5, "step": 0.1, "default": 0.9 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_push_left_flow",
+      "name": "Chuyển cảnh: Đẩy trượt sang trái",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "push", "horizontal", "bikipslide"],
+      "description": "Trượt đẩy ngang liền mạch sang trái, cực hợp cho bài trình chiếu kể chuyện và dòng thời gian.",
+      "transition": { "effect_key": "push_left", "entry_effect_code": 3853, "duration": 0.85, "apply_to_all": false },
+      "preview": { "initial": { "x": 26, "opacity": 0.4 }, "animate": { "x": 0, "opacity": 1 }, "transition": { "duration": 0.85, "ease": [0.22, 1, 0.36, 1] } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.5, "step": 0.1, "default": 0.85 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_pan_camera_left",
+      "name": "Chuyển cảnh: Lướt máy quay (Pan)",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "pan", "camera", "cinema", "bikipslide"],
+      "description": "Hiệu ứng lia máy quay điện ảnh êm mượt giữa 2 slide, chuẩn phong cách slide Triết học & Lịch sử.",
+      "transition": { "effect_key": "pan_left", "entry_effect_code": 3930, "duration": 1.0, "apply_to_all": false },
+      "preview": { "initial": { "x": 22, "scale": 0.95 }, "animate": { "x": 0, "scale": 1 }, "transition": { "duration": 1.0, "ease": [0.22, 1, 0.36, 1] } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.4, "max": 2.5, "step": 0.1, "default": 1.0 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_fade_smooth",
+      "name": "Chuyển cảnh: Mờ dần điện ảnh",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "fade", "clean", "minimal"],
+      "description": "Chuyển cảnh mờ dần mượt mà, an toàn và tinh tế cho mọi bài thuyết trình doanh nghiệp & học thuật.",
+      "transition": { "effect_key": "fade_smooth", "entry_effect_code": 3849, "duration": 0.7, "apply_to_all": false },
+      "preview": { "initial": { "opacity": 0 }, "animate": { "opacity": 1 }, "transition": { "duration": 0.7, "ease": "easeInOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.2, "max": 2.0, "step": 0.1, "default": 0.7 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_curtains_open",
+      "name": "Chuyển cảnh: Mở màn sân khấu",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "curtains", "cover", "ceremonial"],
+      "description": "Mở rèm sân khấu sang trọng, tạo ấn tượng mạnh cho trang bìa Hội nghị, Đại hội hoặc Lễ kỷ niệm.",
+      "transition": { "effect_key": "curtains", "entry_effect_code": 3938, "duration": 2.0, "apply_to_all": false },
+      "preview": { "initial": { "scaleX": 0.1, "opacity": 0.5 }, "animate": { "scaleX": 1, "opacity": 1 }, "transition": { "duration": 1.2, "ease": "easeOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng mở màn (s)", "type": "slider", "min": 0.8, "max": 4.0, "step": 0.2, "default": 2.0 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_drape_silk",
+      "name": "Chuyển cảnh: Vén màn lụa mềm",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "drape", "elegant", "culture"],
+      "description": "Vén màn lụa mượt từ cạnh slide, phù hợp cho chủ đề văn hóa, văn học và nghệ thuật.",
+      "transition": { "effect_key": "drape_left", "entry_effect_code": 3936, "duration": 1.4, "apply_to_all": false },
+      "preview": { "initial": { "x": -18, "skewX": 8, "opacity": 0.4 }, "animate": { "x": 0, "skewX": 0, "opacity": 1 }, "transition": { "duration": 1.1, "ease": "easeOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.5, "max": 3.0, "step": 0.1, "default": 1.4 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_zoom_deep",
+      "name": "Chuyển cảnh: Phóng sâu vào Slide",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "zoom", "focus", "tech"],
+      "description": "Phóng tiến sâu vào không gian slide kế tiếp, tạo cảm giác bùng nổ cho phần giới thiệu giải pháp.",
+      "transition": { "effect_key": "zoom_in", "entry_effect_code": 3345, "duration": 0.9, "apply_to_all": false },
+      "preview": { "initial": { "scale": 0.5, "opacity": 0 }, "animate": { "scale": 1, "opacity": 1 }, "transition": { "duration": 0.9, "ease": [0.22, 1, 0.36, 1] } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.3, "max": 2.0, "step": 0.1, "default": 0.9 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_gallery_3d",
+      "name": "Chuyển cảnh: Trưng bày 3D (Gallery)",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "3d", "gallery", "portfolio"],
+      "description": "Xoay nghiêng 3D chuyển qua lại như phòng triển lãm tranh, tuyệt đẹp cho portfolio và báo cáo sáng tạo.",
+      "transition": { "effect_key": "gallery_left", "entry_effect_code": 3880, "duration": 1.2, "apply_to_all": false },
+      "preview": { "initial": { "rotateY": -35, "x": 16, "opacity": 0.5 }, "animate": { "rotateY": 0, "x": 0, "opacity": 1 }, "transition": { "duration": 1.0, "ease": "easeOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1.2 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_cube_3d",
+      "name": "Chuyển cảnh: Xoay khối 3D (Cube)",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "3d", "cube", "dynamic"],
+      "description": "Xoay mặt khối lập phương 3D đầy năng lượng, tạo điểm nhấn rõ rệt khi chuyển sang chương mới.",
+      "transition": { "effect_key": "cube_left", "entry_effect_code": 3914, "duration": 1.1, "apply_to_all": false },
+      "preview": { "initial": { "rotateY": 70, "scale": 0.85 }, "animate": { "rotateY": 0, "scale": 1 }, "transition": { "duration": 1.0, "ease": "easeInOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.5, "max": 2.5, "step": 0.1, "default": 1.1 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
+    },
+    {
+      "id": "trn_reveal_smooth",
+      "name": "Chuyển cảnh: Hé mở sáng mượt",
+      "category": "transition",
+      "engine_type": "transition",
+      "tags": ["transition", "reveal", "minimal", "editorial"],
+      "description": "Mờ sáng rồi hé mở nhẹ nhàng sang slide tiếp theo, tạo cảm giác cao cấp như bài thuyết trình Keynote.",
+      "transition": { "effect_key": "reveal_left", "entry_effect_code": 3894, "duration": 1.1, "apply_to_all": false },
+      "preview": { "initial": { "x": 12, "opacity": 0 }, "animate": { "x": 0, "opacity": 1 }, "transition": { "duration": 1.0, "ease": "easeOut" } },
+      "editable_params": [
+        { "key": "duration", "label": "Thời lượng (s)", "type": "slider", "min": 0.4, "max": 2.5, "step": 0.1, "default": 1.1 },
+        { "key": "apply_to_all", "label": "Áp dụng cho tất cả các Slide", "type": "toggle", "default": false }
+      ]
     }
   ]
 }

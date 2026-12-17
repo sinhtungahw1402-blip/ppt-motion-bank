@@ -7,6 +7,7 @@ project_root = Path(SPECPATH).resolve()
 datas = [
     (str(project_root / "frontend" / "dist"), "frontend/dist"),
     (str(project_root / "backend" / "presets" / "default_bank.json"), "backend/presets"),
+    (str(project_root / "backend" / "assets" / "images"), "backend/assets/images"),
 ]
 datas += collect_data_files("webview")
 

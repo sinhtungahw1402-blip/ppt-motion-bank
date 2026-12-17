@@ -19,11 +19,15 @@ from backend.engine.template_composer import (
     PP_LAYOUT_BLANK,
     THEMES,
     _add_box,
+    _add_picture_frame,
     _add_textbox,
     _apply_plan_to_roles,
+    _fill_shape_with_image,
+    _rgb,
     _set_bg,
     _style_text,
 )
+from backend.engine.transition_engine import TRANSITION_EFFECT_CODES
 
 # 6 Hệ thống Bài thuyết trình nhiều Slide hoàn chỉnh (học từ @Bi_kip_slide & @9Slide)
 DECK_TEMPLATES: List[Dict[str, Any]] = [
@@ -159,6 +163,91 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
             "author": "Trình bày bởi: Studio Sáng Tạo",
         },
     },
+    {
+        "id": "deck_teacher_measure_pro",
+        "name": "Báo Cáo Biện Pháp Giáo Viên Giỏi Pro (6 Slide · Có Ảnh 3D)",
+        "category": "education",
+        "slide_count": 6,
+        "theme": "clean_light",
+        "inspiration": "Bí Kíp Slide — 4 Video Báo Cáo Biện Pháp GV Giỏi (Morph Bước Trượt)",
+        "description": "Tích hợp ảnh minh họa Giáo dục 3D, Mục lục 4 thẻ dọc số La Mã (I–IV), thanh bước số 01–04 trượt ngang bằng Morph và sơ đồ 4 thẻ quanh ảnh trung tâm.",
+        "slides_outline": [
+            "1. Bìa Báo Cáo Biện Pháp + Ảnh Giáo dục 3D",
+            "2. Mục Lục 4 Phần Số La Mã (I, II, III, IV)",
+            "3. Bước 01: Lý Do Chọn Đề Tài (Thanh bước Morph)",
+            "4. Bước 02: 4 Biện Pháp Quanh Ảnh 3D Trung Tâm",
+            "5. Bước 03: Kết Quả Đạt Được (Trước vs Sau)",
+            "6. Cảm Ơn Ban Giám Khảo & Đồng Nghiệp",
+        ],
+        "default_meta": {
+            "deck_title": "BÁO CÁO BIỆN PHÁP GIÁO VIÊN GIỎI",
+            "subtitle": "Nâng cao Chất lượng Dạy học Tích cực & Phát huy Năng lực Học sinh",
+            "author": "Giáo viên thực hiện: Thầy / Cô ...  |  Năm học 2026–2027",
+        },
+    },
+    {
+        "id": "deck_vietnam_heritage",
+        "name": "Di Sản Văn Hóa & Làng Nghề Việt Nam (5 Slide · Có Ảnh Di Sản)",
+        "category": "culture",
+        "slide_count": 5,
+        "theme": "editorial_warm",
+        "inspiration": "Bí Kíp Slide — Thánh Địa Mỹ Sơn / Văn Hóa Ứng Xử / Chuyên Mỹ",
+        "description": "Phong cách giấy cổ & sen vàng kèm ảnh Di sản Việt Nam, khung viền vàng kim, chuyển cảnh Cuộn Đẩy Lên mượt (Push Up) kết hợp Morph.",
+        "slides_outline": [
+            "1. Bìa Di Sản Văn Hóa + Tranh Sen & Mây Cổ",
+            "2. Giá Trị Lịch Sử & Khung Ảnh Di Sản",
+            "3. 3 Nét Đặc Sắc Kiến Trúc & Nghệ Thuật",
+            "4. Bảo Tồn & Phát Huy Trong Thời Đại Mới",
+            "5. Tổng Kết & Lời Cảm Ơn",
+        ],
+        "default_meta": {
+            "deck_title": "DI SẢN VĂN HÓA TRUYỀN THỐNG VIỆT NAM",
+            "subtitle": "Hành trình Lưu giữ Tinh hoa Nghìn năm Văn hiến",
+            "author": "Trình bày: Nhóm Nghiên cứu Văn hóa",
+        },
+    },
+    {
+        "id": "deck_philosophy_academic",
+        "name": "Triết Học & Học Thuật Cổ Điển + Filmstrip (5 Slide · Có Ảnh)",
+        "category": "academic",
+        "slide_count": 5,
+        "theme": "crimson_drama",
+        "inspiration": "Bí Kíp Slide — Triết Học Mác–Lênin (Khung Tròn Vàng & Filmstrip)",
+        "description": "Tông nâu cổ điển & vàng kim kèm ảnh Triết học, khung ảnh tròn nối nhãn pill, dải Filmstrip ảnh dưới đáy và chuyển cảnh Lướt Máy Quay (Pan).",
+        "slides_outline": [
+            "1. Bìa Chuyên Đề Triết Học & Học Thuật",
+            "2. Khái Niệm & Mối Quan Hệ Biện Chứng",
+            "3. Ví Dụ Minh Họa (Khung Tròn Viền Vàng)",
+            "4. Trích Dẫn Kinh Điển & Dải Ảnh Filmstrip",
+            "5. Kết Luận & Ý Nghĩa Phương Pháp Luận",
+        ],
+        "default_meta": {
+            "deck_title": "CẶP PHẠM TRÙ CÁI CHUNG VÀ CÁI RIÊNG",
+            "subtitle": "Phân tích Triết học & Vận dụng Phương pháp luận vào Thực tiễn",
+            "author": "Học phần: Triết học Mác – Lênin",
+        },
+    },
+    {
+        "id": "deck_isometric_yearend",
+        "name": "Tổng Kết Cuối Năm Isometric 3D Tech (5 Slide · Morph Tháp 3D)",
+        "category": "business",
+        "slide_count": 5,
+        "theme": "clean_light",
+        "inspiration": "Bí Kíp Slide — Báo Cáo Tổng Kết Cuối Năm Isometric 3D",
+        "description": "Thanh tiêu đề xanh cobalt cố định + ảnh Tháp Dữ Liệu 3D Isometric tự động Morph trượt từ trung tâm (4 nhánh 2×2) sang bên phải để mở khung phân tích chi tiết!",
+        "slides_outline": [
+            "1. Bìa Tổng Kết Cuối Năm + Đồ Họa Isometric 3D",
+            "2. Toàn Cảnh 4 Mũi Nhọn (Tháp 3D Ở Giữa)",
+            "3. Phân Tích Chuyên Sâu (Morph Tháp 3D Sang Phải)",
+            "4. 3 Chỉ Số Thành Tựu Nổi Bật (KPI)",
+            "5. Định Hướng Năm Mới & Cảm Ơn",
+        ],
+        "default_meta": {
+            "deck_title": "BÁO CÁO TỔNG KẾT CUỐI NĂM 2026",
+            "subtitle": "Chuyển đổi Số Toàn diện — Tăng tốc Hiệu suất Vận hành",
+            "author": "Ban Điều hành & Chuyển đổi Số",
+        },
+    },
 ]
 
 
@@ -220,12 +309,50 @@ def _add_anchored_chrome(
     _ = footer
 
 
-def _enable_morph(slide: Any, duration: float = 0.9) -> None:
+def _enable_morph(slide: Any, duration: float = 0.9, effect_code: int = 3954) -> None:
     try:
-        slide.SlideShowTransition.EntryEffect = MORPH_MODE_CODES["object"]
+        slide.SlideShowTransition.EntryEffect = effect_code
         slide.SlideShowTransition.Duration = duration
     except pywintypes.com_error:
         pass
+
+
+def _add_step_bar_morph(
+    slide: Any,
+    slide_w: float,
+    slide_h: float,
+    theme: Dict[str, int],
+    active_step: int,
+    step_label: str,
+) -> None:
+    """Thanh bước số 01..04 trượt ngang bằng Morph chuẩn video 04jWZJDjOQU của Bí Kíp Slide."""
+    pill = _add_box(
+        slide, "!!active_step_pill",
+        slide_w * 0.05, slide_h * 0.045, slide_w * 0.42, slide_h * 0.06,
+        theme["accent"]
+    )
+    _style_text(pill, f"0{active_step}  ·  {step_label}", 11.5, theme["on_accent"], bold=True, align=1, margin_lr=14, margin_tb=3)
+
+    # 4 vòng tròn bước 01..04 tự dịch chuyển vị trí khi đổi bước qua Morph
+    d = 30.0
+    base_right = slide_w * 0.95
+    for num in range(1, 5):
+        offset_from_right = (4 - num) * 38.0
+        x = base_right - d - offset_from_right
+        is_act = num == active_step
+        circle = _add_box(
+            slide, f"!!step_dot_0{num}",
+            x, slide_h * 0.048, d, d,
+            theme["accent"] if is_act else theme["card_alt"],
+            border_rgb=theme["accent"] if is_act else theme["border"],
+            border_weight=1.5,
+            shape_type=MSO_SHAPE_OVAL,
+        )
+        _style_text(
+            circle, f"0{num}", 9.5,
+            theme["on_accent"] if is_act else theme["body"],
+            bold=True, align=2, margin_lr=1, margin_tb=1
+        )
 
 
 def _build_cover_slide(
@@ -613,11 +740,15 @@ def _build_wheel_member_slide(
         pass
 
     hub_d = 140.0
-    hub = _add_box(
-        slide, "!!wheel_hub", slide_w * 0.16, cy - hub_d / 2.0, hub_d, hub_d,
-        theme["accent"], border_rgb=theme["bg"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL
+    hub = _add_picture_frame(
+        slide, "!!wheel_hub", "team_avatar_creative.jpg",
+        slide_w * 0.16, cy - hub_d / 2.0, hub_d, hub_d,
+        border_rgb=theme["accent"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL
     )
-    _style_text(hub, f"{member['num']}\n{member['role_short']}", 15, theme["on_accent"], bold=True, align=2)
+    badge_num = _add_box(
+        slide, "!!wheel_num", slide_w * 0.19, cy + hub_d / 2.0 - 16.0, 84.0, 28.0, theme["accent"]
+    )
+    _style_text(badge_num, f"{member['num']} · {member['role_short']}", 9.5, theme["on_accent"], bold=True, align=2, margin_lr=4, margin_tb=2)
 
     # Hồ sơ thành viên bên phải
     rx, rw = slide_w * 0.36, slide_w * 0.58
@@ -1034,20 +1165,258 @@ def generate_deck_system(
                     5, total_slides, preset_map
                 )
 
+            elif did == "deck_teacher_measure_pro":
+                # Slide 1: Bìa kèm ảnh Giáo dục 3D
+                s1 = _new_slide(False)
+                _set_bg(s1, theme["bg"])
+                _add_picture_frame(
+                    s1, "!!edu_hero", "education_3d_hero.jpg",
+                    slide_w * 0.56, slide_h * 0.15, slide_w * 0.39, slide_h * 0.70,
+                    border_rgb=theme["accent"], border_weight=2.0
+                )
+                b1 = _add_box(s1, "EduBadge", slide_w * 0.06, slide_h * 0.18, slide_w * 0.28, slide_h * 0.058, theme["accent"])
+                _style_text(b1, "THI GIÁO VIÊN GIỎI", 11, theme["on_accent"], bold=True, align=2)
+                t1 = _add_textbox(s1, "EduTitle", slide_w * 0.06, slide_h * 0.27, slide_w * 0.47, slide_h * 0.26, merged_meta["deck_title"], 32, theme["title"], bold=True)
+                s1_sub = _add_textbox(s1, "EduSub", slide_w * 0.06, slide_h * 0.55, slide_w * 0.47, slide_h * 0.14, merged_meta["subtitle"], 14.5, theme["body"])
+                s1_au = _add_textbox(s1, "EduAu", slide_w * 0.06, slide_h * 0.75, slide_w * 0.47, slide_h * 0.08, merged_meta["author"], 11.5, theme["accent2"], bold=True)
+                total_effects += _apply_plan_to_roles(
+                    s1, {"badge": [b1], "title": [t1], "cards": [s1_sub, s1_au]},
+                    [{"role": "badge", "preset_id": "ent_drop_from_top"}, {"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "cards", "preset_id": "ent_slide_left_fade"}],
+                    preset_map, click_mode="auto_all", items_per_click=1
+                )
+
+                # Slide 2: Mục lục 4 thẻ dọc số La Mã (I, II, III, IV) chuẩn _-fsaLzdIXE
+                total_effects += _build_agenda_or_stepped_slide(
+                    _new_slide(), slide_w, slide_h, theme, "NỘI DUNG CHÍNH BÁO CÁO",
+                    [
+                        {"num": "I", "title": "Mở đầu & Lý do", "desc": "Thực trạng lớp học và yêu cầu đổi mới"},
+                        {"num": "II", "title": "Các Biện pháp", "desc": "4 giải pháp trọng tâm đã áp dụng hiệu quả"},
+                        {"num": "III", "title": "Kết quả Thực tế", "desc": "So sánh số liệu trước & sau thực nghiệm"},
+                        {"num": "IV", "title": "Kết luận & Kiến nghị", "desc": "Bài học kinh nghiệm & khả năng nhân rộng"},
+                    ],
+                    True, 2, total_slides, preset_map, click_mode, items_per_click
+                )
+
+                # Slide 3: Bước 01 (Thanh bước Morph 01..04)
+                s3 = _new_slide()
+                _set_bg(s3, theme["bg"])
+                _add_step_bar_morph(s3, slide_w, slide_h, theme, 1, "LÝ DO CHỌN BIỆN PHÁP")
+                total_effects += _build_kpi_or_cards_slide(
+                    s3, slide_w, slide_h, theme, "", "Thực trạng & Tính Cấp thiết của Đề tài",
+                    [
+                        {"metric": "01", "heading": "Học sinh còn thụ động", "body": "Cần phương pháp trực quan giúp các em hứng thú tham gia bài học."},
+                        {"metric": "02", "heading": "Yêu cầu Chương trình mới", "body": "Chuyển từ truyền thụ kiến thức sang phát triển phẩm chất, năng lực."},
+                        {"metric": "03", "heading": "Ứng dụng Công nghệ số", "body": "Tận dụng học liệu tương tác để rút ngắn thời gian tiếp thu."},
+                    ],
+                    3, total_slides, preset_map, click_mode, items_per_click
+                )
+
+                # Slide 4: Bước 02 — 4 Biện pháp quanh ảnh 3D ở giữa chuẩn S4Vf3Ags2lc!
+                s4 = _new_slide()
+                _set_bg(s4, theme["bg"])
+                _add_step_bar_morph(s4, slide_w, slide_h, theme, 2, "NỘI DUNG CÁC BIỆN PHÁP")
+                t4 = _add_textbox(s4, "S4Title", slide_w * 0.05, slide_h * 0.13, slide_w * 0.90, slide_h * 0.09, "4 Biện pháp Cốt lõi Đã Triển khai", 26, theme["title"], bold=True, align=2)
+                center_img = _add_picture_frame(
+                    s4, "!!edu_hero", "education_3d_hero.jpg",
+                    slide_w * 0.37, slide_h * 0.32, slide_w * 0.26, slide_h * 0.46,
+                    border_rgb=theme["accent"], border_weight=2.5, shape_type=MSO_SHAPE_OVAL
+                )
+                coords = [
+                    (slide_w * 0.04, slide_h * 0.27, "BP 01: Khởi động Trò chơi", "Tạo không khí hào hứng đầu giờ trong 3 phút."),
+                    (slide_w * 0.04, slide_h * 0.58, "BP 02: Học nhóm Hợp tác", "Phân vai rõ ràng giúp mọi học sinh cùng tiến bộ."),
+                    (slide_w * 0.66, slide_h * 0.27, "BP 03: Trực quan Hóa bài giảng", "Kết hợp sơ đồ tư duy & hiệu ứng chuyển động."),
+                    (slide_w * 0.66, slide_h * 0.58, "BP 04: Đánh giá Khích lệ", "Ghi nhận tiến bộ hằng tuần tạo động lực tự học."),
+                ]
+                s4_cards = []
+                for i, (cx, cy, chd, cbd) in enumerate(coords):
+                    c = _add_box(s4, f"EduBP_{i+1}", cx, cy, slide_w * 0.30, slide_h * 0.25, theme["card"], border_rgb=theme["accent"], border_weight=1.5)
+                    _style_text(c, f"{chd}\n\n{cbd}", 12.5, theme["title"], align=1)
+                    s4_cards.append(c)
+                total_effects += _apply_plan_to_roles(
+                    s4, {"title": [t4], "hero": [center_img], "cards": s4_cards},
+                    [{"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "hero", "preset_id": "ent_elastic_pop"}, {"role": "cards", "preset_id": "ent_faded_zoom_soft", "stagger_delay": 0.14}],
+                    preset_map, click_mode=click_mode, items_per_click=items_per_click
+                )
+
+                # Slide 5: Bước 03 — Kết quả Trước vs Sau
+                s5 = _new_slide()
+                _set_bg(s5, theme["bg"])
+                _add_step_bar_morph(s5, slide_w, slide_h, theme, 3, "KẾT QUẢ ĐẠT ĐƯỢC")
+                total_effects += _build_compare_slide(
+                    s5, slide_w, slide_h, theme, "", "Hiệu quả Trước & Sau Khi Áp dụng Biện pháp",
+                    {"metric": "TRƯỚC KHI ÁP DỤNG", "heading": "Khảo sát Đầu năm", "body": "• Hứng thú tích cực: 58%\n• Tự tin phát biểu: 45%\n• Tỷ lệ Khá – Giỏi: 64%"},
+                    {"metric": "SAU KHI ÁP DỤNG", "heading": "Chuyển biến Rõ rệt", "body": "• Hứng thú tích cực: 94% (+36%)\n• Tự tin phát biểu: 86% (+41%)\n• Tỷ lệ Khá – Giỏi: 91% (+27%)"},
+                    5, total_slides, preset_map, click_mode, items_per_click
+                )
+
+                total_effects += _build_closing_slide(
+                    _new_slide(), slide_w, slide_h, theme, "TRÂN TRỌNG CẢM ƠN!",
+                    "Kính chúc Ban Giám khảo & Quý Thầy Cô Sức khỏe, Hạnh phúc!", merged_meta["author"],
+                    6, total_slides, preset_map
+                )
+
+            elif did == "deck_vietnam_heritage":
+                # Di sản văn hóa + Push Up scroll + ảnh heritage_lotus.jpg
+                s1 = _new_slide(False)
+                _set_bg(s1, theme["bg"])
+                _add_picture_frame(s1, "!!her_art", "heritage_lotus.jpg", slide_w * 0.04, slide_h * 0.07, slide_w * 0.92, slide_h * 0.86, border_rgb=theme["accent"], border_weight=2.0)
+                overlay = _add_box(s1, "HerCoverBox", slide_w * 0.09, slide_h * 0.24, slide_w * 0.54, slide_h * 0.50, theme["card"], border_rgb=theme["accent"], border_weight=2.0)
+                _style_text(overlay, f"DI SẢN VIỆT NAM\n\n{merged_meta['deck_title']}\n\n{merged_meta['subtitle']}\n\n{merged_meta['author']}", 15, theme["title"], bold=True, align=1, margin_lr=22, margin_tb=18)
+                total_effects += _apply_plan_to_roles(s1, {"cards": [overlay]}, [{"role": "cards", "preset_id": "ent_editorial_slide_fade"}], preset_map, click_mode="auto_all")
+
+                for idx_s, (pill_lbl, head_lbl, body_cards) in enumerate([
+                    ("01 · GIÁ TRỊ LỊCH SỬ", "Dấu ấn Kiến trúc & Lịch sử Nghìn năm", [
+                        {"metric": "THẾ KỶ IV", "heading": "Nguồn gốc Hình thành", "body": "Khởi dựng từ thời kỳ hưng thịnh với kỹ thuật chạm khắc tinh xảo."},
+                        {"metric": "UNESCO", "heading": "Di sản Thế giới", "body": "Được công nhận giá trị nổi bật toàn cầu về văn hóa & nghệ thuật."},
+                        {"metric": "BIỂU TƯỢNG", "heading": "Bản sắc Dân tộc", "body": "Kết tinh trí tuệ, tâm hồn và bàn tay tài hoa của cha ông."},
+                    ]),
+                    ("02 · NGHỆ THUẬT ĐẶC SẮC", "Tinh hoa Hoa văn, Chất liệu & Không gian", [
+                        {"metric": "01", "heading": "Họa tiết Mây & Sen", "body": "Đường nét mềm mại mang ý nghĩa thanh cao và trường tồn."},
+                        {"metric": "02", "heading": "Kỹ thuật Thủ công", "body": "Bí quyết truyền đời tạo nên độ bền hàng trăm năm."},
+                        {"metric": "03", "heading": "Cảnh quan Hài hòa", "body": "Gắn kết chặt chẽ giữa công trình và thiên nhiên bản địa."},
+                    ]),
+                ]):
+                    s = _new_slide(False)
+                    _enable_morph(s, duration=0.95, effect_code=TRANSITION_EFFECT_CODES["push_up"])
+                    total_effects += _build_kpi_or_cards_slide(
+                        s, slide_w, slide_h, theme, pill_lbl, head_lbl, body_cards,
+                        idx_s + 2, total_slides, preset_map, click_mode, items_per_click
+                    )
+
+                s4 = _new_slide(False)
+                _enable_morph(s4, duration=0.95, effect_code=TRANSITION_EFFECT_CODES["push_up"])
+                total_effects += _build_grid_2x2_slide(
+                    s4, slide_w, slide_h, theme, "03 · BẢO TỒN & PHÁT HUY", "4 Hướng Bảo tồn Di sản Trong Thời Đại Số",
+                    [
+                        {"metric": "01", "heading": "Số hóa 3D Di tích", "body": "Lưu trữ nguyên bản kiến trúc và hiện vật quý."},
+                        {"metric": "02", "heading": "Du lịch Văn hóa", "body": "Kết hợp trải nghiệm làng nghề và kể chuyện di sản."},
+                        {"metric": "03", "heading": "Giáo dục Thế hệ trẻ", "body": "Đưa di sản vào hoạt động ngoại khóa sinh động."},
+                        {"metric": "04", "heading": "Quảng bá Quốc tế", "body": "Lan tỏa hình ảnh Việt Nam qua truyền thông số."},
+                    ],
+                    4, total_slides, preset_map, click_mode, items_per_click
+                )
+                s5 = _new_slide()
+                total_effects += _build_closing_slide(s5, slide_w, slide_h, theme, "TRÂN TRỌNG CẢM ƠN!", "Chung tay Gìn giữ & Lan tỏa Di sản Văn hóa Việt Nam", merged_meta["author"], 5, total_slides, preset_map)
+
+            elif did == "deck_philosophy_academic":
+                # Triết học cổ điển + Pan Camera + Khung tròn viền vàng + Dải Filmstrip (HpWX_f3Iuq0)
+                s1 = _new_slide(False)
+                _set_bg(s1, theme["bg"])
+                _add_picture_frame(s1, "!!phil_art", "philosophy_classical.jpg", slide_w * 0.56, slide_h * 0.12, slide_w * 0.38, slide_h * 0.76, border_rgb=theme["accent"], border_weight=2.5)
+                t1 = _add_textbox(s1, "PhilT", slide_w * 0.06, slide_h * 0.24, slide_w * 0.47, slide_h * 0.28, merged_meta["deck_title"], 32, theme["accent"], bold=True)
+                s1_sub = _add_textbox(s1, "PhilS", slide_w * 0.06, slide_h * 0.54, slide_w * 0.47, slide_h * 0.14, merged_meta["subtitle"], 14.5, theme["title"])
+                s1_au = _add_textbox(s1, "PhilA", slide_w * 0.06, slide_h * 0.75, slide_w * 0.47, slide_h * 0.08, merged_meta["author"], 12, theme["body"])
+                total_effects += _apply_plan_to_roles(s1, {"title": [t1], "cards": [s1_sub, s1_au]}, [{"role": "title", "preset_id": "ent_expand_title"}, {"role": "cards", "preset_id": "ent_editorial_slide_fade"}], preset_map, click_mode="auto_all")
+
+                s2 = _new_slide(False)
+                _enable_morph(s2, duration=1.0, effect_code=TRANSITION_EFFECT_CODES["pan_left"])
+                total_effects += _build_compare_slide(
+                    s2, slide_w, slide_h, theme, "01 · KHÁI NIỆM", "Phân biệt Cái Chung & Cái Riêng",
+                    {"metric": "CÁI RIÊNG", "heading": "Sự vật, Hiện tượng Đơn lẻ", "body": "• Tồn tại trọn vẹn, phong phú và độc lập\n• Bao hàm cả cái chung lẫn cái đơn nhất\n• Không bao giờ lặp lại hoàn toàn"},
+                    {"metric": "CÁI CHUNG", "heading": "Thuộc tính Lặp lại Ở Nhiều Sự vật", "body": "• Chỉ tồn tại trong cái riêng, thông qua cái riêng\n• Phản ánh bản chất sâu sắc và quy luật\n• Có thể chuyển hóa cùng cái đơn nhất"},
+                    2, total_slides, preset_map, click_mode, items_per_click
+                )
+
+                # Slide 3: Ví dụ khung tròn viền vàng + đường nối pill
+                s3 = _new_slide()
+                _set_bg(s3, theme["bg"])
+                _add_anchored_chrome(s3, slide_w, slide_h, theme, "02 · VÍ DỤ MINH HỌA", 3, total_slides)
+                t3 = _add_textbox(s3, "P3T", slide_w * 0.05, slide_h * 0.13, slide_w * 0.90, slide_h * 0.09, "Minh họa Quan hệ Biện chứng Trong Thực tiễn", 26, theme["title"], bold=True)
+                c_img = _add_picture_frame(s3, "!!phil_art", "philosophy_classical.jpg", slide_w * 0.08, slide_h * 0.28, 220, 220, border_rgb=theme["accent"], border_weight=3.5, shape_type=MSO_SHAPE_OVAL)
+                p3_cards = []
+                for idx_v, txt in enumerate([
+                    "VÍ DỤ 1 · Tự nhiên: Mỗi chiếc lá có hình dáng riêng (Cái riêng) nhưng đều có diệp lục quang hợp (Cái chung).",
+                    "VÍ DỤ 2 · Xã hội: Mỗi doanh nghiệp có mô hình riêng nhưng đều chịu quy luật cung – cầu của thị trường.",
+                    "VÍ DỤ 3 · Học tập: Áp dụng quy luật chung nhưng cần phương pháp học phù hợp với từng cá nhân.",
+                ]):
+                    card = _add_box(s3, f"PhilEx_{idx_v+1}", slide_w * 0.36, slide_h * (0.28 + idx_v * 0.20), slide_w * 0.58, slide_h * 0.16, theme["card"], border_rgb=theme["accent"], border_weight=1.25)
+                    _style_text(card, txt, 13, theme["title"], align=1)
+                    p3_cards.append(card)
+                total_effects += _apply_plan_to_roles(s3, {"title": [t3], "hero": [c_img], "cards": p3_cards}, [{"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "hero", "preset_id": "ent_wheel_clock"}, {"role": "cards", "preset_id": "ent_slide_right_fade", "stagger_delay": 0.14}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
+
+                # Slide 4: Trích dẫn + Dải Filmstrip ảnh cổ điển ở 1/3 dưới!
+                s4 = _new_slide(False)
+                _enable_morph(s4, duration=1.0, effect_code=TRANSITION_EFFECT_CODES["pan_left"])
+                _set_bg(s4, theme["bg"])
+                _add_anchored_chrome(s4, slide_w, slide_h, theme, "03 · TRÍCH DẪN KINH ĐIỂN", 4, total_slides)
+                q4 = _add_box(s4, "PhilQuote", slide_w * 0.08, slide_h * 0.18, slide_w * 0.84, slide_h * 0.36, theme["card"], border_rgb=theme["accent"], border_weight=1.75)
+                _style_text(q4, "“Cái riêng chỉ tồn tại trong mối liên hệ đưa tới cái chung.\nCái chung chỉ tồn tại trong cái riêng, thông qua cái riêng.”\n\n— V.I. Lênin (Bút ký Triết học)", 18, theme["title"], bold=True, align=2)
+                # Dải Filmstrip 4 khung ảnh ở dưới cùng
+                film_strip = _add_box(s4, "FilmStripBg", 0.0, slide_h * 0.62, slide_w, slide_h * 0.26, _rgb(18, 12, 10), shape_type=MSO_SHAPE_RECTANGLE)
+                film_frames = []
+                fw = slide_w * 0.21
+                fgap = slide_w * 0.03
+                fx0 = slide_w * 0.035
+                for f_i in range(4):
+                    ff = _add_picture_frame(s4, f"FilmFrame_{f_i+1}", "philosophy_classical.jpg" if f_i % 2 == 0 else "heritage_lotus.jpg", fx0 + f_i * (fw + fgap), slide_h * 0.65, fw, slide_h * 0.20, border_rgb=theme["accent"], border_weight=1.5, shape_type=MSO_SHAPE_RECTANGLE)
+                    film_frames.append(ff)
+                total_effects += _apply_plan_to_roles(s4, {"title": [q4], "badge": [film_strip], "cards": film_frames}, [{"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "badge", "preset_id": "ent_progress_bar_wipe"}, {"role": "cards", "preset_id": "ent_faded_zoom_soft", "stagger_delay": 0.1}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
+
+                total_effects += _build_closing_slide(_new_slide(), slide_w, slide_h, theme, "CẢM ƠN ĐÃ THEO DÕI!", "Ý nghĩa phương pháp luận: Kết hợp hài hòa giữa quy luật chung & đặc thù riêng", merged_meta["author"], 5, total_slides, preset_map)
+
+            elif did == "deck_isometric_yearend":
+                # Báo cáo cuối năm Isometric 3D Tech + Morph Tháp Dữ Liệu (g3x0_bBLzIU)
+                s1 = _new_slide(False)
+                _set_bg(s1, theme["bg"])
+                _add_box(s1, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.14, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+                _add_picture_frame(s1, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.56, slide_h * 0.20, slide_w * 0.38, slide_h * 0.68, border_rgb=theme["border"], border_weight=1.5)
+                t1 = _add_textbox(s1, "IsoT1", slide_w * 0.06, slide_h * 0.26, slide_w * 0.46, slide_h * 0.24, merged_meta["deck_title"], 32, theme["title"], bold=True)
+                s1_sub = _add_textbox(s1, "IsoS1", slide_w * 0.06, slide_h * 0.52, slide_w * 0.46, slide_h * 0.14, merged_meta["subtitle"], 14.5, theme["body"])
+                s1_au = _add_textbox(s1, "IsoA1", slide_w * 0.06, slide_h * 0.74, slide_w * 0.46, slide_h * 0.08, merged_meta["author"], 12, theme["accent"], bold=True)
+                total_effects += _apply_plan_to_roles(s1, {"title": [t1], "cards": [s1_sub, s1_au]}, [{"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "cards", "preset_id": "ent_slide_left_fade"}], preset_map, click_mode="auto_all")
+
+                # Slide 2: Tháp 3D Isometric ở chính giữa + 4 thẻ chú thích 2×2 bao quanh!
+                s2 = _new_slide()
+                _set_bg(s2, theme["bg"])
+                hdr2 = _add_box(s2, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.12, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+                _style_text(hdr2, "   01 · TOÀN CẢNH 4 MŨI NHỌN TỔNG KẾT NĂM", 18, theme["on_accent"], bold=True, align=1)
+                _add_picture_frame(s2, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.36, slide_h * 0.24, slide_w * 0.28, slide_h * 0.60, border_rgb=theme["accent"], border_weight=2.0)
+                iso_cards = []
+                for i, (ix, iy, ih, ib) in enumerate([
+                    (slide_w * 0.04, slide_h * 0.22, "01 · Tăng trưởng Doanh thu", "Đạt 118% kế hoạch năm nhờ kênh số."),
+                    (slide_w * 0.04, slide_h * 0.58, "02 · Tự động hóa Quy trình", "Giảm 42% thời gian xử lý hồ sơ."),
+                    (slide_w * 0.68, slide_h * 0.22, "03 · Trải nghiệm Khách hàng", "Chỉ số NPS tăng lên mức kỷ lục 76."),
+                    (slide_w * 0.68, slide_h * 0.58, "04 · Phát triển Đội ngũ", "100% nhân sự hoàn thành đào tạo AI."),
+                ]):
+                    c = _add_box(s2, f"IsoCallout_{i+1}", ix, iy, slide_w * 0.28, slide_h * 0.26, theme["card"], border_rgb=theme["accent"], border_weight=1.5)
+                    _style_text(c, f"{ih}\n\n{ib}", 13, theme["title"], align=1)
+                    iso_cards.append(c)
+                total_effects += _apply_plan_to_roles(s2, {"cards": iso_cards}, [{"role": "cards", "preset_id": "ent_faded_zoom_soft", "stagger_delay": 0.14}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
+
+                # Slide 3: Morph Tháp 3D Isometric trượt sang phải + Thẻ phân tích lớn bên trái!
+                s3 = _new_slide()
+                _set_bg(s3, theme["bg"])
+                hdr3 = _add_box(s3, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.12, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+                _style_text(hdr3, "   02 · PHÂN TÍCH CHUYÊN SÂU & BỨT PHÁ", 18, theme["on_accent"], bold=True, align=1)
+                _add_picture_frame(s3, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.62, slide_h * 0.20, slide_w * 0.33, slide_h * 0.68, border_rgb=theme["accent"], border_weight=2.0)
+                detail_card = _add_box(s3, "IsoDetailCard", slide_w * 0.05, slide_h * 0.20, slide_w * 0.53, slide_h * 0.68, theme["card"], border_rgb=theme["border"], border_weight=1.75)
+                _style_text(detail_card, "ĐIỂM NHẤN CHUYỂN ĐỔI SỐ 2026\n\n• Hệ thống dữ liệu thời gian thực giúp ra quyết định nhanh hơn 3 lần.\n\n• Tự động hóa quy trình báo cáo tiết kiệm hơn 1.200 giờ công/năm.\n\n• Sẵn sàng hạ tầng mở rộng cho các sản phẩm chiến lược năm 2027.", 15, theme["title"], align=1, margin_lr=22, margin_tb=20)
+                total_effects += _apply_plan_to_roles(s3, {"cards": [detail_card]}, [{"role": "cards", "preset_id": "ent_slide_left_fade"}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
+
+                total_effects += _build_kpi_or_cards_slide(
+                    _new_slide(), slide_w, slide_h, theme, "03 · THÀNH TỰU", "3 Con số Biết nói Của Năm 2026",
+                    [
+                        {"metric": "+118%", "heading": "Hoàn thành Chỉ tiêu", "body": "Vượt kế hoạch doanh thu và lợi nhuận đề ra."},
+                        {"metric": "1.200h", "heading": "Giờ công Tiết kiệm", "body": "Nhờ tự động hóa quy trình và báo cáo."},
+                        {"metric": "99.9%", "heading": "Độ Ổn định Hệ thống", "body": "Vận hành liên tục, an toàn và bảo mật cao."},
+                    ],
+                    4, total_slides, preset_map, click_mode, items_per_click
+                )
+                total_effects += _build_closing_slide(_new_slide(), slide_w, slide_h, theme, "CẢM ƠN & HẸN GẶP LẠI!", "Cùng nhau Chinh phục Những Cột mốc Mới trong Năm 2027", merged_meta["author"], 5, total_slides, preset_map)
+
             else:
-                # deck_creative_story_5 (5 Slide + Focus Ring Morph + 3-Slice Pill)
+                # deck_creative_story_5 (5 Slide + Focus Ring Morph + 3-Slice Pill + Ảnh eco_architecture.jpg)
                 total_effects += _build_cover_slide(
                     _new_slide(False), slide_w, slide_h, theme, merged_meta, preset_map, click_mode, items_per_click, with_focus_ring=True
                 )
-                # Slide 2: Focus Ring phóng to & chuyển sang trái bằng Morph!
+                # Slide 2: Focus Ring phóng to & chuyển sang trái bằng Morph + ảnh eco_architecture.jpg!
                 s2 = _new_slide()
                 _set_bg(s2, theme["bg"])
                 _add_anchored_chrome(s2, slide_w, slide_h, theme, "01 · Ý TƯỞNG CỐT LÕI", 2, total_slides)
-                ring2 = _add_box(
-                    s2, "!!focus_ring", slide_w * 0.06, slide_h * 0.20, 290, 290,
-                    theme["card_alt"], border_rgb=theme["accent"], border_weight=6.0, shape_type=MSO_SHAPE_OVAL
+                ring2 = _add_picture_frame(
+                    s2, "!!focus_ring", "eco_architecture.jpg", slide_w * 0.06, slide_h * 0.20, 290, 290,
+                    border_rgb=theme["accent"], border_weight=6.0, shape_type=MSO_SHAPE_OVAL
                 )
-                _style_text(ring2, "KHUNG ẢNH\nTRỌNG TÂM\n\n(Fill Picture)", 14, theme["accent"], bold=True, align=2)
                 t2 = _add_textbox(s2, "S2Title", slide_w * 0.44, slide_h * 0.22, slide_w * 0.50, slide_h * 0.12, "Khởi nguồn Cảm hứng Sáng tạo", 28, theme["title"], bold=True)
                 c2 = _add_box(s2, "S2Card", slide_w * 0.44, slide_h * 0.37, slide_w * 0.50, slide_h * 0.42, theme["card"], border_rgb=theme["border"], border_weight=1.5)
                 _style_text(c2, "Vòng tròn bên trái tự động trượt và phóng to từ Trang Bìa sang nhờ hiệu ứng Morph Transition.\n\nBạn chỉ cần nhấp đúp vào khung này để thay câu chuyện của mình!", 14, theme["title"], align=1)

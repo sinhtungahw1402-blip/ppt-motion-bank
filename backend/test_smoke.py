@@ -38,20 +38,22 @@ def test_default_bank_schema_15_presets():
     data = json.loads(bank_path.read_text(encoding="utf-8"))
     assert data["schema_version"] == "1.0.0"
     presets = data["presets"]
-    assert len(presets) == 40
+    assert len(presets) == 50
 
     ids = set()
     for p in presets:
         assert p["id"] not in ids
         ids.add(p["id"])
         assert p["name"]
-        assert p["engine_type"] in ("animation", "morph")
+        assert p["engine_type"] in ("animation", "morph", "transition")
         assert "preview" in p
         assert "editable_params" in p
         if p["engine_type"] == "animation":
             assert p["animation"]["layers"]
-        else:
+        elif p["engine_type"] == "morph":
             assert p["morph"]["entry_effect_code"] in (3954, 3955, 3956)
+        else:
+            assert p["transition"]["entry_effect_code"] > 0
 
 
 def test_scale_vml_path():
@@ -62,7 +64,7 @@ def test_scale_vml_path():
 def test_presets_crud_export_import(isolated_client: TestClient):
     res = isolated_client.get("/api/presets")
     assert res.status_code == 200
-    assert res.json()["count"] == 40
+    assert res.json()["count"] == 50
 
     # Create custom preset
     new_preset = {
@@ -405,7 +407,7 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 6
+    assert len(decks) == 10
 
     fake_ppt = MagicMock()
     fake_win = MagicMock()
@@ -451,7 +453,31 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 6
+        assert fake_ppt.StartNewUndoEntry.call_count == 10
+
+
+def test_transition_preset_apply_mocked_com(isolated_client: TestClient):
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_slide = MagicMock()
+    fake_slide.SlideIndex = 1
+    fake_win.View.Slide = fake_slide
+    fake_ppt.ActivePresentation.Slides.Count = 3
+    fake_ppt.ActivePresentation.Slides.Item.return_value = fake_slide
+
+    with patch(
+        "backend.engine.transition_engine.get_active_powerpoint",
+        return_value=(fake_ppt, fake_win),
+    ):
+        res = isolated_client.post(
+            "/api/apply/trn_push_up_scroll",
+            json={"overrides": {"duration": 1.0, "apply_to_all": True}},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["status"] == "ok"
+        assert body["slides_affected"] == 3
+        fake_ppt.StartNewUndoEntry.assert_called_once()
 
 
 if __name__ == "__main__":

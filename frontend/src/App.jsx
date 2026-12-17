@@ -25,6 +25,7 @@ const FILTER_TABS = [
   { id: "entrance", label: "Xuất hiện" },
   { id: "emphasis", label: "Nhấn mạnh" },
   { id: "exit", label: "Biến mất" },
+  { id: "transition", label: "Chuyển cảnh" },
   { id: "morph", label: "Morph" },
   { id: "morph_text", label: "Morph Chữ" },
   { id: "custom", label: "Của tôi" },
@@ -181,6 +182,8 @@ export default function App() {
           "success",
           `Đã tạo Slide #${res.new_slide_index} Morph (${res.mode}) cho ${res.morphed_shapes_count} đối tượng!`
         );
+      } else if (preset.engine_type === "transition") {
+        showToast("success", res.message || `Đã áp dụng chuyển cảnh "${preset.name}"!`);
       } else if (preset.engine_type === "bundle") {
         showToast("success", res.message || "Đã tạo Slide từ chùm hiệu ứng!");
       } else {

@@ -15,6 +15,7 @@ from backend.engine.deck_composer import generate_deck_system, list_deck_templat
 from backend.engine.morph_engine import PowerPointMorphError, apply_morph_preset
 from backend.engine.ppt_connector import PowerPointError, get_ppt_status
 from backend.engine.template_composer import generate_composed_slide, list_slide_templates
+from backend.engine.transition_engine import apply_transition_preset
 from backend.engine.video_analyzer import analyze_video_telemetry
 from backend.preset_store import PresetStore, get_resource_base_dir
 from backend.updater import check_for_updates, download_and_launch_update
@@ -181,6 +182,8 @@ def api_apply_preset(preset_id: str, body: Optional[ApplyRequest] = None) -> Dic
     try:
         if engine_type == "morph":
             return apply_morph_preset(preset, overrides=overrides)
+        if engine_type == "transition":
+            return apply_transition_preset(preset, overrides=overrides)
         if engine_type == "bundle":
             bundle_cfg = preset.get("bundle", {})
             preset_map = {p["id"]: p for p in store.list_presets()}

@@ -13,6 +13,7 @@ from backend.engine.ppt_connector import (
     com_session,
     get_active_powerpoint,
 )
+from backend.preset_store import get_resource_base_dir
 
 # PowerPoint AutoShape constants
 MSO_SHAPE_RECTANGLE = 1
@@ -421,6 +422,61 @@ def _style_text(
         tr.ParagraphFormat.Alignment = align
     except pywintypes.com_error:
         pass
+
+
+def get_asset_image_path(filename: str) -> Optional[str]:
+    """Trả về đường dẫn tuyệt đối tới ảnh minh họa trong backend/assets/images/ (hỗ trợ cả PyInstaller)."""
+    candidates = [
+        get_resource_base_dir() / "backend" / "assets" / "images" / filename,
+        get_resource_base_dir().parent / "backend" / "assets" / "images" / filename,
+    ]
+    for p in candidates:
+        if p.exists():
+            return str(p.resolve())
+    return None
+
+
+def _fill_shape_with_image(shape: Any, filename: str) -> bool:
+    """Đổ ảnh trực tiếp vào Shape (hình tròn, pill-capsule, khung bo góc...) bằng Fill.UserPicture."""
+    img_path = get_asset_image_path(filename)
+    if not img_path:
+        return False
+    try:
+        shape.Fill.UserPicture(img_path)
+        return True
+    except pywintypes.com_error:
+        return False
+
+
+def _add_picture_frame(
+    slide: Any,
+    name: str,
+    filename: str,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    border_rgb: Optional[int] = None,
+    border_weight: float = 2.0,
+    shape_type: int = MSO_SHAPE_ROUNDED_RECTANGLE,
+    roundness: Optional[float] = None,
+) -> Any:
+    """Tạo khung hình có sẵn ảnh minh họa chất lượng cao (người dùng chỉ cần chuột phải -> Change Picture nếu muốn đổi)."""
+    shp = _add_box(
+        slide,
+        name,
+        left,
+        top,
+        width,
+        height,
+        None,
+        border_rgb=border_rgb,
+        border_weight=border_weight,
+        shape_type=shape_type,
+        roundness=roundness,
+    )
+    _fill_shape_with_image(shp, filename)
+    return shp
 
 
 def _set_bg(slide: Any, color_rgb: int) -> None:
@@ -1037,15 +1093,10 @@ def generate_composed_slide(
                     cx - (d + 24) / 2.0, cy - (d + 24) / 2.0, d + 24, d + 24,
                     None, border_rgb=theme["accent"], border_weight=3.0, shape_type=MSO_SHAPE_OVAL
                 )
-                photo_circle = _add_box(
-                    target_slide, "PhotoFrame",
+                photo_circle = _add_picture_frame(
+                    target_slide, "PhotoFrame", "eco_architecture.jpg",
                     cx - d / 2.0, cy - d / 2.0, d, d,
-                    theme["card_alt"], border_rgb=theme["accent2"], border_weight=1.5, shape_type=MSO_SHAPE_OVAL
-                )
-                _style_text(
-                    photo_circle,
-                    "KHUNG ẢNH TRÒN\n\n(Chuột phải -> Fill -> Picture\nđể chèn ảnh của bạn)",
-                    13, theme["body"], bold=True, align=2
+                    border_rgb=theme["accent2"], border_weight=2.0, shape_type=MSO_SHAPE_OVAL
                 )
 
                 # Cột phải: Nhãn + Tiêu đề + Đường kẻ + 3 khung văn bản có thanh màu bên trái
@@ -1191,12 +1242,11 @@ def generate_composed_slide(
                     theme["card"], border_rgb=theme["border"], border_weight=1.5
                 )
                 av_d = 128.0
-                avatar = _add_box(
-                    target_slide, "CVAvatar",
+                avatar = _add_picture_frame(
+                    target_slide, "CVAvatar", "team_avatar_creative.jpg",
                     slide_w * 0.05 + (slide_w * 0.32 - av_d) / 2.0, slide_h * 0.14, av_d, av_d,
-                    theme["accent"], border_rgb=theme["accent2"], border_weight=3.0, shape_type=MSO_SHAPE_OVAL
+                    border_rgb=theme["accent2"], border_weight=3.0, shape_type=MSO_SHAPE_OVAL
                 )
-                _style_text(avatar, "ẢNH\nĐẠI DIỆN", 13, theme["on_accent"], bold=True, align=2)
 
                 info_tb = _add_textbox(
                     target_slide, "CVBio", slide_w * 0.075, slide_h * 0.44, slide_w * 0.27, slide_h * 0.42,
