@@ -401,5 +401,58 @@ def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):
         assert body["latest_version"] == "1.2.0"
 
 
+def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
+    res_list = isolated_client.get("/api/decks")
+    assert res_list.status_code == 200
+    decks = res_list.json()["decks"]
+    assert len(decks) == 6
+
+    fake_ppt = MagicMock()
+    fake_win = MagicMock()
+    fake_pres = MagicMock()
+    fake_pres.PageSetup.SlideWidth = 960.0
+    fake_pres.PageSetup.SlideHeight = 540.0
+    fake_pres.Slides.Count = 1
+
+    slide_counter = {"n": 1}
+
+    def _add_slide(pos, layout):
+        slide_counter["n"] += 1
+        s = MagicMock()
+        s.SlideIndex = slide_counter["n"]
+        s.TimeLine.MainSequence.Count = 0
+        eff = MagicMock()
+        eff.Behaviors.Count = 1
+        s.TimeLine.MainSequence.AddEffect.return_value = eff
+        s.Shapes.AddShape.side_effect = lambda *a, **k: MagicMock(Id=10)
+        s.Shapes.AddTextbox.side_effect = lambda *a, **k: MagicMock(Id=11)
+        return s
+
+    fake_pres.Slides.Add.side_effect = _add_slide
+    fake_ppt.ActivePresentation = fake_pres
+    fake_win.View.Slide.SlideIndex = 1
+
+    with patch(
+        "backend.engine.deck_composer.get_active_powerpoint",
+        return_value=(fake_ppt, fake_win),
+    ):
+        for d in decks:
+            res = isolated_client.post(
+                "/api/decks/compose",
+                json={
+                    "deck_id": d["id"],
+                    "click_mode": "by_item",
+                    "enable_morph_transitions": True,
+                },
+            )
+            assert res.status_code == 200
+            body = res.json()
+            assert body["status"] == "ok"
+            assert body["slides_count"] == d["slide_count"]
+            assert body["effects_added"] > 0
+
+        assert fake_ppt.StartNewUndoEntry.call_count == 6
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

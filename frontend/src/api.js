@@ -58,6 +58,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getDecks: () => request("/api/decks"),
+  composeDeck: (payload) =>
+    request("/api/decks/compose", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   analyzeVideo: (payload) =>
     request("/api/video/analyze", {
       method: "POST",

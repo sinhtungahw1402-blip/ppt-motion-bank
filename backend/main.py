@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from backend.engine.animation_engine import apply_animation_preset
 from backend.engine.capture_engine import capture_from_slide
+from backend.engine.deck_composer import generate_deck_system, list_deck_templates
 from backend.engine.morph_engine import PowerPointMorphError, apply_morph_preset
 from backend.engine.ppt_connector import PowerPointError, get_ppt_status
 from backend.engine.template_composer import generate_composed_slide, list_slide_templates
@@ -66,6 +67,15 @@ class ComposeSlideRequest(BaseModel):
     apply_background: bool = True
     click_mode: str = "by_item"
     items_per_click: int = 1
+
+
+class ComposeDeckRequest(BaseModel):
+    deck_id: str = "deck_ceremonial_report"
+    theme: Optional[str] = None
+    meta: Optional[Dict[str, str]] = None
+    click_mode: str = "by_item"
+    items_per_click: int = 1
+    enable_morph_transitions: bool = True
 
 
 class VideoAnalyzeRequest(BaseModel):
@@ -222,6 +232,28 @@ def api_compose_slide(body: ComposeSlideRequest) -> Dict[str, Any]:
             apply_background=body.apply_background,
             click_mode=body.click_mode,
             items_per_click=body.items_per_click,
+        )
+    except PowerPointError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/decks")
+def api_list_decks() -> Dict[str, Any]:
+    return {"status": "ok", "decks": list_deck_templates()}
+
+
+@app.post("/api/decks/compose")
+def api_compose_deck(body: ComposeDeckRequest) -> Dict[str, Any]:
+    preset_map = {p["id"]: p for p in store.list_presets()}
+    try:
+        return generate_deck_system(
+            preset_map=preset_map,
+            deck_id=body.deck_id,
+            theme_name=body.theme,
+            meta=body.meta,
+            click_mode=body.click_mode,
+            items_per_click=body.items_per_click,
+            enable_morph_transitions=body.enable_morph_transitions,
         )
     except PowerPointError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

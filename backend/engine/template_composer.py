@@ -95,6 +95,17 @@ THEMES: Dict[str, Dict[str, int]] = {
         "border": _rgb(112, 41, 63),
         "on_accent": _rgb(36, 11, 19),
     },
+    "ceremonial_red": {
+        "bg": _rgb(127, 29, 29),        # Đỏ cờ trang trọng (Bí Kíp Slide Hội Nghị / Đại Hội)
+        "card": _rgb(153, 27, 27),
+        "card_alt": _rgb(185, 28, 28),
+        "accent": _rgb(250, 204, 21),   # Vàng sao kim
+        "accent2": _rgb(254, 240, 138), # Vàng nhạt sang trọng
+        "title": _rgb(255, 255, 255),
+        "body": _rgb(254, 243, 199),
+        "border": _rgb(217, 119, 6),
+        "on_accent": _rgb(127, 29, 29),
+    },
 }
 
 

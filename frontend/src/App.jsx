@@ -40,6 +40,7 @@ export default function App() {
   });
   const [presets, setPresets] = useState([]);
   const [templates, setTemplates] = useState([]);
+  const [decks, setDecks] = useState([]);
   const [settings, setSettings] = useState({ always_on_top: true });
 
   const [mainTab, setMainTab] = useState("bank"); // bank | composer | video
@@ -71,13 +72,15 @@ export default function App() {
 
   const loadInitialData = useCallback(async () => {
     try {
-      const [pRes, tRes, sRes] = await Promise.all([
+      const [pRes, tRes, dRes, sRes] = await Promise.all([
         api.getPresets(),
         api.getTemplates(),
+        api.getDecks(),
         api.getSettings(),
       ]);
       setPresets(pRes.presets || []);
       setTemplates(tRes.templates || []);
+      setDecks(dRes.decks || []);
       setSettings(sRes || { always_on_top: true });
       if (sRes?.auto_check_updates !== false) {
         api
@@ -262,6 +265,18 @@ export default function App() {
     try {
       const res = await api.composeSlide(payload);
       showToast("success", res.message || "Đã tạo Slide mẫu trong PowerPoint!");
+    } catch (err) {
+      showToast("error", err.message);
+    } finally {
+      setComposing(false);
+    }
+  };
+
+  const handleComposeDeck = async (payload) => {
+    setComposing(true);
+    try {
+      const res = await api.composeDeck(payload);
+      showToast("success", res.message || "Đã chèn trọn bộ bài thuyết trình!");
     } catch (err) {
       showToast("error", err.message);
     } finally {
@@ -576,9 +591,11 @@ export default function App() {
         {mainTab === "composer" && (
           <SlideComposerTab
             templates={templates}
+            decks={decks}
             presets={presets}
             composing={composing}
             onCompose={handleComposeSlide}
+            onComposeDeck={handleComposeDeck}
           />
         )}
 
