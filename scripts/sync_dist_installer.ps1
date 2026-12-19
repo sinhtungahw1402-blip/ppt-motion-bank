@@ -1,7 +1,9 @@
 param(
     # Thư mục nhận file cài đặt. Mặc định là dist_installer trong thư mục gốc
     # của dự án (ví dụ D:\ppt-motion-bank\dist_installer khi chạy tại máy thầy).
-    [string]$Destination = ""
+    [string]$Destination = "",
+    # Phiên bản muốn tải. Mặc định lấy từ backend/version.py.
+    [string]$Version = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -12,47 +14,47 @@ if (-not $Destination) {
 }
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 
+if (-not $Version) {
+    $VersionPy = Get-Content (Join-Path $RootDir "backend\version.py") -Raw
+    if ($VersionPy -match 'APP_VERSION\s*=\s*"([^"]+)"') {
+        $Version = $Matches[1]
+    } else {
+        throw "Khong doc duoc APP_VERSION trong backend/version.py"
+    }
+}
+
+# Tải thẳng từ địa chỉ Release, không gọi GitHub API, để tránh giới hạn
+# số lượt gọi API của địa chỉ IP dùng chung.
 $Repo = "sinhtungahw1402-blip/ppt-motion-bank"
-$Headers = @{
-    "User-Agent" = "PPTMotionBank-Sync"
-    "Accept"     = "application/vnd.github+json"
-}
-
-Write-Host "Dang kiem tra ban phat hanh moi nhat tren GitHub..." -ForegroundColor Cyan
-$Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers $Headers
-$Version = ([string]$Release.tag_name).TrimStart("v", "V")
-Write-Host "Ban moi nhat: v$Version" -ForegroundColor Yellow
-
+$BaseUrl = "https://github.com/$Repo/releases/download/v$Version"
 $SetupName = "PPTMotionBank_Setup_$Version.exe"
-$SetupAsset = $Release.assets | Where-Object { $_.name -eq $SetupName } | Select-Object -First 1
-if (-not $SetupAsset) {
-    throw "Release v$Version khong co file $SetupName"
-}
-$ManifestAsset = $Release.assets | Where-Object { $_.name -eq "latest.json" } | Select-Object -First 1
+$Headers = @{ "User-Agent" = "PPTMotionBank-Sync" }
 
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) "PPTMotionBank_Sync"
 New-Item -ItemType Directory -Force -Path $TempDir | Out-Null
 
-function Download-Asset {
-    param($Asset, [string]$TargetPath)
-    $TempPath = Join-Path $TempDir $Asset.name
-    Invoke-WebRequest -Uri $Asset.browser_download_url -Headers $Headers -OutFile $TempPath
-    if ($Asset.digest -and $Asset.digest -like "sha256:*") {
-        $Expected = $Asset.digest.Substring(7).ToLower()
-        $Actual = (Get-FileHash -Path $TempPath -Algorithm SHA256).Hash.ToLower()
-        if ($Actual -ne $Expected) {
-            Remove-Item $TempPath -Force
-            throw "Ma SHA-256 cua $($Asset.name) khong khop. Da huy, khong ghi de file cu."
-        }
-        Write-Host "OK SHA-256: $($Asset.name)" -ForegroundColor Green
-    }
-    Move-Item -Path $TempPath -Destination $TargetPath -Force
-    Write-Host "Da luu: $TargetPath" -ForegroundColor Green
+Write-Host "Dang tai PPT Motion Bank v$Version tu GitHub Release..." -ForegroundColor Cyan
+
+$ManifestTemp = Join-Path $TempDir "latest.json"
+Invoke-WebRequest -Uri "$BaseUrl/latest.json" -Headers $Headers -OutFile $ManifestTemp
+$Manifest = Get-Content $ManifestTemp -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($Manifest.version -ne $Version) {
+    throw "latest.json ghi phien ban $($Manifest.version), khong khop $Version"
 }
 
-Download-Asset -Asset $SetupAsset -TargetPath (Join-Path $Destination $SetupName)
-if ($ManifestAsset) {
-    Download-Asset -Asset $ManifestAsset -TargetPath (Join-Path $Destination "latest.json")
+$SetupTemp = Join-Path $TempDir $SetupName
+Invoke-WebRequest -Uri "$BaseUrl/$SetupName" -Headers $Headers -OutFile $SetupTemp
+
+if ($Manifest.sha256) {
+    $Actual = (Get-FileHash -Path $SetupTemp -Algorithm SHA256).Hash.ToLower()
+    if ($Actual -ne ([string]$Manifest.sha256).ToLower()) {
+        Remove-Item $SetupTemp -Force
+        throw "Ma SHA-256 cua $SetupName khong khop. Da huy, khong ghi de file cu."
+    }
+    Write-Host "OK SHA-256: $SetupName" -ForegroundColor Green
 }
+
+Move-Item -Path $SetupTemp -Destination (Join-Path $Destination $SetupName) -Force
+Move-Item -Path $ManifestTemp -Destination (Join-Path $Destination "latest.json") -Force
 
 Write-Host "HOAN TAT! File cai dat v$Version da nam trong $Destination" -ForegroundColor Green
