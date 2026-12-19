@@ -39,19 +39,34 @@ def _normalize_manifest(raw: Dict[str, Any]) -> Dict[str, Any]:
     if "tag_name" in raw and "version" not in raw:
         version = str(raw.get("tag_name", "")).lstrip("vV")
         assets = raw.get("assets", []) or []
-        download_url = ""
+        expected_name = f"pptmotionbank_setup_{version}.exe"
+        selected = None
         for asset in assets:
-            name = str(asset.get("name", "")).lower()
-            if name.endswith(".exe") and ("setup" in name or "motionbank" in name):
-                download_url = str(asset.get("browser_download_url", ""))
+            if str(asset.get("name", "")).lower() == expected_name:
+                selected = asset
                 break
-        if not download_url and assets:
-            download_url = str(assets[0].get("browser_download_url", ""))
+        if selected is None:
+            for asset in assets:
+                name = str(asset.get("name", "")).lower()
+                if name.endswith(".exe") and ("setup" in name or "motionbank" in name):
+                    selected = asset
+                    break
+        download_url = ""
+        sha256 = None
+        if selected is not None:
+            download_url = str(selected.get("browser_download_url", ""))
+            digest = str(selected.get("digest", "") or "").strip().lower()
+            if digest.startswith("sha256:"):
+                candidate = digest.removeprefix("sha256:")
+                if len(candidate) == 64 and all(
+                    ch in "0123456789abcdef" for ch in candidate
+                ):
+                    sha256 = candidate
         return {
             "version": version,
             "changelog": str(raw.get("body", "") or ""),
             "download_url": download_url,
-            "sha256": None,
+            "sha256": sha256,
             "published_at": str(raw.get("published_at", "") or ""),
             "release_page": str(raw.get("html_url", "") or ""),
         }

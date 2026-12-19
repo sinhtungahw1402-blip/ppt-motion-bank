@@ -12,6 +12,7 @@ app_version = m.group(1) if m else "1.0.1"
 
 datas = [
     (str(payload_dir / "MotionBank.zip"), "payload"),
+    (str(project_root / "backend" / "version.py"), "payload"),
 ]
 ppam_file = payload_dir / "MotionBank.ppam"
 if ppam_file.exists():

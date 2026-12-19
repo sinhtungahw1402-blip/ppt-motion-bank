@@ -1,3 +1,9 @@
+param(
+    # Buộc dùng Standalone Setup Wizard (GitHub Actions dùng lựa chọn này
+    # để không phụ thuộc Inno Setup trên máy build).
+    [switch]$StandaloneInstaller
+)
+
 $ErrorActionPreference = "Stop"
 
 $RootDir = Split-Path -Parent $PSScriptRoot
@@ -18,19 +24,35 @@ if ($LASTEXITCODE -ne 0) { throw "Frontend build failed!" }
 Pop-Location
 
 Write-Host "=== [2/5] Dong goi PyInstaller -> release\MotionBank\MotionBank.exe ===" -ForegroundColor Cyan
-$PyInstaller = Join-Path $RootDir ".venv\Scripts\pyinstaller.exe"
-if (-not (Test-Path $PyInstaller)) {
-    throw "Khong tim thay pyinstaller.exe trong .venv\Scripts\. Hay cai dat dependencies truoc."
+$VenvPyInstaller = Join-Path $RootDir ".venv\Scripts\pyinstaller.exe"
+if (Test-Path $VenvPyInstaller) {
+    $PyInstallerCmd = @($VenvPyInstaller)
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+    # Máy build CI: dùng PyInstaller của Python đang hoạt động
+    # (đã cài bằng: pip install -r requirements-build.txt).
+    $PyInstallerCmd = @("python", "-m", "PyInstaller")
+} else {
+    throw "Khong tim thay PyInstaller. Hay chay: pip install -r requirements-build.txt"
 }
 
-& $PyInstaller `
-    --noconfirm `
-    --clean `
-    --distpath "$RootDir\release" `
-    --workpath "$RootDir\build" `
-    "$RootDir\build_app.spec"
+function Invoke-PyInstaller {
+    param([string[]]$PyInstallerArgs)
+    $Exe = $PyInstallerCmd[0]
+    $PrefixArgs = @()
+    if ($PyInstallerCmd.Count -gt 1) {
+        $PrefixArgs = $PyInstallerCmd[1..($PyInstallerCmd.Count - 1)]
+    }
+    & $Exe @PrefixArgs @PyInstallerArgs
+    if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed!" }
+}
 
-if ($LASTEXITCODE -ne 0) { throw "PyInstaller build failed!" }
+Invoke-PyInstaller @(
+    "--noconfirm",
+    "--clean",
+    "--distpath", "$RootDir\release",
+    "--workpath", "$RootDir\build",
+    "$RootDir\build_app.spec"
+)
 
 $ExePath = Join-Path $RootDir "release\MotionBank\MotionBank.exe"
 if (-not (Test-Path $ExePath)) {
@@ -59,9 +81,9 @@ $IsccCandidates = @(
 ) | Where-Object { $_ -and (Test-Path $_) }
 $IsccExe = $IsccCandidates | Select-Object -First 1
 
-if ($IsccExe -and $HasPpam) {
+if (-not $StandaloneInstaller -and $IsccExe -and $HasPpam) {
     Write-Host "Bien dich bo cai bang Inno Setup 6..." -ForegroundColor Cyan
-    & $IsccExe "$RootDir\installer\setup.iss"
+    & $IsccExe "/DMyAppVersion=$AppVersion" "$RootDir\installer\setup.iss"
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup build failed!" }
 } else {
     Write-Host "Dong goi bo cai 1 file tu chua (Standalone Setup Wizard .exe)..." -ForegroundColor Cyan
@@ -79,14 +101,13 @@ if ($IsccExe -and $HasPpam) {
         Remove-Item $PayloadPpam -Force
     }
 
-    & $PyInstaller `
-        --noconfirm `
-        --clean `
-        --distpath "$DistInstallerDir" `
-        --workpath "$RootDir\build\installer" `
+    Invoke-PyInstaller @(
+        "--noconfirm",
+        "--clean",
+        "--distpath", "$DistInstallerDir",
+        "--workpath", "$RootDir\build\installer",
         "$RootDir\installer\setup_installer.spec"
-
-    if ($LASTEXITCODE -ne 0) { throw "Standalone Setup Wizard build failed!" }
+    )
 }
 
 $SetupExe = Join-Path $DistInstallerDir "PPTMotionBank_Setup_$AppVersion.exe"
@@ -97,10 +118,17 @@ if (-not (Test-Path $SetupExe)) {
 Write-Host "=== [5/5] Tao tep manifest cap nhat Online (dist_installer\latest.json) ===" -ForegroundColor Cyan
 $Sha256 = (Get-FileHash -Path $SetupExe -Algorithm SHA256).Hash.ToLower()
 $LatestJsonPath = Join-Path $DistInstallerDir "latest.json"
+$ReleaseNotesPath = Join-Path $RootDir "RELEASE_NOTES.md"
+if (Test-Path $ReleaseNotesPath) {
+    $Changelog = (Get-Content $ReleaseNotesPath -Raw -Encoding UTF8).Trim()
+    Copy-Item $ReleaseNotesPath (Join-Path $DistInstallerDir "release-notes.md") -Force
+} else {
+    $Changelog = "PPT Motion Bank v$AppVersion"
+}
 $ManifestObj = [ordered]@{
     version      = $AppVersion
     published_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    changelog    = "- Ngan hang 15 hieu ung Animation & Morph chuyen nghiep`n- Tu dong phoi hop tao Slide mau co the nhap noi dung`n- Phan tich Video mau -> Tong hop chum hieu ung`n- Reverse-Capture hoc hieu ung tu Slide & Cap nhat Online 1 cham"
+    changelog    = $Changelog
     download_url = "https://github.com/sinhtungahw1402-blip/ppt-motion-bank/releases/download/v$AppVersion/PPTMotionBank_Setup_$AppVersion.exe"
     sha256       = $Sha256
     file_size_mb = [math]::Round((Get-Item $SetupExe).Length / 1MB, 2)

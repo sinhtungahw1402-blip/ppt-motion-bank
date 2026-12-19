@@ -379,12 +379,37 @@ def test_template_composer_mocked_com_calls_undo(isolated_client: TestClient):
 
 
 def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):
-    from backend.updater import is_newer_version, parse_version
+    from backend.updater import _normalize_manifest, is_newer_version, parse_version
 
     assert parse_version("v1.2.3") == (1, 2, 3)
     assert is_newer_version("1.1.0", "1.0.0") is True
     assert is_newer_version("1.0.0", "1.0.0") is False
     assert is_newer_version("0.9.9", "1.0.0") is False
+
+    digest = "a" * 64
+    release = _normalize_manifest(
+        {
+            "tag_name": "v1.6.0",
+            "body": "- Bản mới",
+            "html_url": "https://github.com/example/releases/tag/v1.6.0",
+            "published_at": "2026-12-20T00:00:00Z",
+            "assets": [
+                {
+                    "name": "latest.json",
+                    "browser_download_url": "https://example.com/latest.json",
+                    "digest": f"sha256:{'b' * 64}",
+                },
+                {
+                    "name": "PPTMotionBank_Setup_1.6.0.exe",
+                    "browser_download_url": "https://example.com/PPTMotionBank_Setup_1.6.0.exe",
+                    "digest": f"sha256:{digest}",
+                },
+            ],
+        }
+    )
+    assert release["version"] == "1.6.0"
+    assert release["download_url"].endswith("PPTMotionBank_Setup_1.6.0.exe")
+    assert release["sha256"] == digest
 
     fake_remote = {
         "status": "ok",

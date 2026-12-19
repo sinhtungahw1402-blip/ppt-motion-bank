@@ -8,6 +8,7 @@ Trình cài đặt 1 tệp duy nhất (Standalone Windows Setup Wizard) cho PPT 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,6 @@ from pathlib import Path
 from typing import Callable, Optional
 
 APP_NAME = "PPT Motion Bank"
-APP_VERSION = "1.5.0"
 APP_PUBLISHER = "PPT Motion Bank Studio"
 EXE_NAME = "MotionBank.exe"
 
@@ -33,6 +33,28 @@ def get_payload_dir() -> Path:
     if getattr(sys, "frozen", False):
         return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "payload"
     return Path(__file__).resolve().parent / "payload"
+
+
+def _load_app_version() -> str:
+    """Đọc phiên bản từ backend/version.py (nguồn duy nhất), kể cả khi đã đóng gói."""
+    candidates = [
+        get_payload_dir() / "version.py",
+        Path(__file__).resolve().parent.parent / "backend" / "version.py",
+    ]
+    for candidate in candidates:
+        try:
+            match = re.search(
+                r'APP_VERSION\s*=\s*"([^"]+)"',
+                candidate.read_text(encoding="utf-8"),
+            )
+        except OSError:
+            continue
+        if match:
+            return match.group(1)
+    return "0.0.0"
+
+
+APP_VERSION = _load_app_version()
 
 
 def _stop_running_app() -> None:

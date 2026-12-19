@@ -2,7 +2,11 @@
 ; Cài đặt không cần quyền Administrator, tự tích hợp nút Ribbon vào PowerPoint
 
 #define MyAppName "PPT Motion Bank"
-#define MyAppVersion "1.0.0"
+; Phiên bản thật do scripts/build_release.ps1 truyền vào từ backend/version.py
+; qua tham số /DMyAppVersion=x.y.z khi gọi ISCC.
+#ifndef MyAppVersion
+  #define MyAppVersion "0.0.0"
+#endif
 #define MyAppPublisher "PPT Motion Bank Studio"
 #define MyAppExeName "MotionBank.exe"
 
