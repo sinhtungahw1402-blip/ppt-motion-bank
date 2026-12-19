@@ -29,3 +29,13 @@ powershell -ExecutionPolicy Bypass -File scripts\build_release.ps1 -StandaloneIn
 ```
 
 File cài đặt và `latest.json` nằm trong `dist_installer\`.
+
+## Lưu trữ bản cài đặt trên máy cá nhân
+
+Thư mục dự án trên máy cá nhân (ví dụ `D:\ppt-motion-bank`) nên là bản sao làm việc đồng bộ với GitHub, còn `dist_installer\` là nơi lưu trữ các file Setup đã phát hành. Sau mỗi lần GitHub phát hành bản mới, chạy lệnh sau tại thư mục dự án để tự tải file Setup + `latest.json` mới nhất về đúng `dist_installer\` (có kiểm tra SHA-256, không ghi đè nếu file tải về lỗi):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sync_dist_installer.ps1
+```
+
+Các thư mục sinh ra khi build (`.venv`, `frontend\node_modules`, `frontend\dist`, `build`, `release`, `installer\payload`) không cần lưu trữ hay sao lưu vì tạo lại được từ mã nguồn.
