@@ -67,7 +67,7 @@ jobs:
             }
             $shouldBuild = $true
             $shouldRelease = $true
-            $reason = "Đẩy tag $tag: build và phát hành."
+            $reason = "Đẩy tag ${tag}: build và phát hành."
           } elseif ($force) {
             $shouldBuild = $true
             $shouldRelease = $true
