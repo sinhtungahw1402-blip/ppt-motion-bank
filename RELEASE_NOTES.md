@@ -1,3 +1,9 @@
+## PPT Motion Bank v1.9.0
+
+- Phân tích khung hình 9 video mẫu và dựng 9 bộ slide Morph xuyên suốt mới (di sản kem cam, triết học parchment, biện pháp AI xanh công nghệ, văn hóa ứng xử đỏ be, biện pháp Toán hồng mây, chủ nhiệm giỏi xanh nhạt, biện pháp Lịch sử vàng, làng nghề parchment, giới thiệu thành viên mảnh ghép), cùng bộ isometric xanh thành ngân hàng 10 bộ Morph thay thế các bộ cũ chuyển động rời rạc.
+- Mọi bộ: Morph thật ở mọi slide, đối tượng dùng chung liên tục giữa từng cặp slide, số mục lục phóng to thành số chia phần, cảm ơn Morph khép vòng về bìa; test tự động kiểm tra tính liên tục Morph cho từng bộ.
+- Cải thiện chức năng học video: nhận diện video Morph xuyên suốt (điểm Morph), ước lượng số cảnh/slide và mốc cắt cảnh, trích bảng màu từ khung hình, gợi ý bộ mẫu Morph gần nhất, xuất kế hoạch Morph (đối tượng dùng chung, quy tắc liên tục, sơ đồ slide) và bỏ hiệu ứng nhấn mạnh vàng khỏi kết quả học.
+
 ## PPT Motion Bank v1.8.1
 
 - Xóa sạch loạt hiệu ứng nhấn mạnh màu vàng ở cuối mỗi slide (hiệu ứng phình to/pulse thẻ đầu tiên) khỏi toàn bộ ngân hàng bộ slide mẫu và mẫu preset, theo yêu cầu của thầy. Các hiệu ứng nhấn mạnh vẫn còn trong ngân hàng hiệu ứng để chèn thủ công khi cần.

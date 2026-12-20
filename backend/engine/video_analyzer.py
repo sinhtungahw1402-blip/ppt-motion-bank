@@ -71,7 +71,7 @@ def analyze_video_telemetry(
     beats = beats[:5]  # Tối đa 5 tầng hiệu ứng để slide luôn tinh tế, không rối
 
     # 2. Ánh xạ từng beat sang Preset phù hợp trong Motion Bank
-    roles_order = ["badge", "title", "divider", "cards", "highlight_card"]
+    roles_order = ["badge", "title", "divider", "cards", "hub"]
     synthesized_steps: List[Dict[str, Any]] = []
     detected_morph = False
 
@@ -111,6 +111,55 @@ def analyze_video_telemetry(
         style_label = "Smooth Editorial Motion (Mượt mà)"
         recommended_template = "tpl_editorial_kpi"
 
+    # --- Nhận diện Morph xuyên suốt như các bộ mẫu học từ video ---
+    # Morph thật có dấu hiệu: chuyển động mượt kéo dài, trọng tâm dịch chuyển
+    # liên tục kèm thay đổi kích thước, ít khoảng đứng yên tuyệt đối.
+    moving = [f for f in frames if float(f.get("energy", 0.0)) > 0.04]
+    motion_ratio = len(moving) / max(1, len(frames))
+    travel = sum(abs(float(f.get("dx", 0.0))) + abs(float(f.get("dy", 0.0))) for f in frames)
+    scaling = sum(abs(float(f.get("scale_delta", 0.0))) for f in frames)
+    morph_score = round(min(1.0, motion_ratio * 0.55 + min(travel, 1.2) * 0.25
+                            + min(scaling, 0.8) * 0.25), 3)
+    is_morph_video = morph_score >= 0.42
+    if is_morph_video:
+        detected_morph = True
+        style_label = "Morph Xuyên Suốt (học từ video mẫu)"
+    # Ước lượng số cảnh/slide: đỉnh năng lượng tách bởi khoảng lặng
+    scene_cuts = []
+    prev_e = 0.0
+    for f in frames:
+        e = float(f.get("energy", 0.0))
+        if e > max(0.16, avg_energy * 1.7) and prev_e <= max(0.16, avg_energy * 1.7):
+            scene_cuts.append(round(float(f.get("t", 0.0)), 2))
+        prev_e = e
+    est_slides = max(3, min(24, len(scene_cuts) + 1))
+    # Bảng màu trung bình + gợi ý bộ mẫu Morph gần nhất
+    palette = _dominant_palette(frames)
+    suggested_deck = _suggest_morph_deck(palette)
+    morph_plan = {
+        "is_morph_video": is_morph_video,
+        "morph_score": morph_score,
+        "transition": "morph_object",
+        "transition_duration": 1.0,
+        "estimated_slides": est_slides,
+        "scene_cut_timestamps": scene_cuts[:24],
+        "shared_objects": ["!!bg_panel", "!!motif_a", "!!motif_b", "!!hero_art",
+                           "!!title_main", "!!pill_sub", "!!glass_panel",
+                           "!!header_bar", "!!section_title", "!!num01"],
+        "continuity_rules": [
+            "Mỗi cặp slide liên tiếp chia sẻ ít nhất 2 đối tượng !! dùng chung",
+            "Số mục lục phóng to thành số chia phần",
+            "Tranh chủ đạo di chuyển/thu phóng thay vì xuất hiện lại từ đầu",
+            "Slide cảm ơn Morph khép vòng về bố cục bìa",
+            "Không gắn hiệu ứng nhấn mạnh vàng cuối slide",
+        ],
+        "slide_blueprint": ["Bìa", "Nội dung chính", "Chia phần 01", "Nội dung ảnh + chữ",
+                            "Nội dung thẻ", "Chia phần 02", "Số liệu", "Tiến trình",
+                            "Chia phần 03", "So sánh", "Tổng kết", "Xin cảm ơn"],
+        "palette": palette,
+        "suggested_deck_id": suggested_deck,
+    }
+
     # Tạo Preset dạng Bundle để có thể lưu thẳng vào User Bank
     bundle_preset = {
         "id": f"video_bundle_{uuid.uuid4().hex[:6]}",
@@ -124,6 +173,7 @@ def analyze_video_telemetry(
             "style": style_label,
             "recommended_template": recommended_template,
             "steps": synthesized_steps,
+            "morph_plan": morph_plan,
         },
         "preview": {
             "initial": {"opacity": 0, "y": 16, "scale": 0.94},
@@ -152,6 +202,7 @@ def analyze_video_telemetry(
         "beats_detected": len(synthesized_steps),
         "steps": synthesized_steps,
         "bundle_preset": bundle_preset,
+        "morph_plan": morph_plan,
     }
 
 
@@ -188,24 +239,6 @@ def _classify_beat_to_preset(beat: Dict[str, Any], idx: int, role: str) -> Dict[
     scale = beat["scale_delta"]
     energy = beat["peak_energy"]
     sweep = beat["edge_sweep"]
-
-    # Nhịp cuối cho highlight_card -> ưu tiên hiệu ứng nhấn mạnh
-    if role == "highlight_card":
-        if energy > 0.35:
-            return {
-                "preset_id": "emp_kpi_pulse",
-                "preset_name": "Nhịp đập nổi bật KPI",
-                "engine_type": "animation",
-                "reason": "Phát hiện nhịp nhấn biên độ cao ở cuối đoạn video.",
-                "overrides": {"duration": round(min(0.6, max(0.25, dur * 0.5)), 2), "scale_x": 1.16},
-            }
-        return {
-            "preset_id": "emp_spotlight_scale",
-            "preset_name": "Phóng to nhấn mạnh",
-            "engine_type": "animation",
-            "reason": "Phát hiện tiêu điểm phóng nhẹ ở cuối cảnh.",
-            "overrides": {"duration": round(min(0.8, dur), 2), "scale_x": 1.12},
-        }
 
     # Đường kẻ / dải quét -> Clean Line Wipe
     if role == "divider" or sweep in ("from_left", "from_right", "from_top", "from_bottom"):
@@ -265,7 +298,7 @@ def _role_label(role: str) -> str:
         "title": "Tiêu đề chính (Title)",
         "divider": "Đường dẫn / Thanh quét",
         "cards": "Nhóm thẻ nội dung",
-        "highlight_card": "Điểm nhấn KPI",
+        "hub": "Đối tượng trung tâm (Hub)",
     }.get(role, role)
 
 
@@ -289,3 +322,42 @@ def _synthesize_fallback_frames(seed_text: str, duration: float) -> List[Dict[st
             }
         )
     return frames
+
+
+_MORPH_DECK_PALETTES = {
+    "deck_morph_heritage": (234, 88, 12),
+    "deck_morph_philosophy": (153, 27, 27),
+    "deck_morph_ai_measure": (2, 132, 199),
+    "deck_morph_culture": (185, 28, 28),
+    "deck_morph_pink_math": (236, 72, 153),
+    "deck_morph_homeroom": (56, 189, 248),
+    "deck_morph_yellow_history": (245, 158, 11),
+    "deck_morph_craft_village": (194, 65, 12),
+    "deck_morph_member_intro": (37, 99, 235),
+    "deck_iso_report_morph": (0, 110, 240),
+}
+
+
+def _dominant_palette(frames: List[Dict[str, Any]]) -> List[str]:
+    """Bảng màu đại diện từ màu trung bình các khung hình (nếu frontend gửi)."""
+    colors = [f.get("avg_color") for f in frames
+              if isinstance(f.get("avg_color"), (list, tuple)) and len(f["avg_color"]) == 3]
+    if not colors:
+        return []
+    buckets: Dict[tuple, List[int]] = {}
+    for r, g, b in colors:
+        key = (int(r) // 32, int(g) // 32, int(b) // 32)
+        buckets.setdefault(key, []).append(1)
+    ranked = sorted(buckets.items(), key=lambda kv: -len(kv[1]))[:4]
+    return ["#%02X%02X%02X" % (k[0] * 32 + 16, k[1] * 32 + 16, k[2] * 32 + 16)
+            for k, _ in ranked]
+
+
+def _suggest_morph_deck(palette: List[str]) -> str:
+    """Gợi ý bộ mẫu Morph có màu chủ đạo gần bảng màu video nhất."""
+    if not palette:
+        return "deck_iso_report_morph"
+    h = palette[0].lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return min(_MORPH_DECK_PALETTES,
+               key=lambda k: sum((a - c) ** 2 for a, c in zip(_MORPH_DECK_PALETTES[k], (r, g, b))))

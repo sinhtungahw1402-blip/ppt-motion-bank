@@ -47,6 +47,7 @@ async function extractVideoTelemetry(videoEl, onProgress) {
     const gray = new Float32Array(w * h);
 
     let lumaSum = 0;
+    let rSum = 0, gSum = 0, bSum = 0;
     for (let p = 0; p < w * h; p++) {
       const r = img[p * 4];
       const g = img[p * 4 + 1];
@@ -54,6 +55,7 @@ async function extractVideoTelemetry(videoEl, onProgress) {
       const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       gray[p] = l;
       lumaSum += l;
+      rSum += r; gSum += g; bSum += b;
     }
     const avgLuma = lumaSum / (w * h);
 
@@ -116,6 +118,7 @@ async function extractVideoTelemetry(videoEl, onProgress) {
         scale_delta: Number(scaleDelta.toFixed(3)),
         luma_delta: Number(lumaDelta.toFixed(3)),
         edge_sweep: edgeSweep,
+        avg_color: [Math.round(rSum / (w * h)), Math.round(gSum / (w * h)), Math.round(bSum / (w * h))],
       });
 
       prevCentroid = { x: cx, y: cy };

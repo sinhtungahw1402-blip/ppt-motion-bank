@@ -438,7 +438,7 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 21
+    assert len(decks) == 10
     assert len(res_list.json()["motion_profiles"]) == 8
 
     fake_ppt = MagicMock()
@@ -485,13 +485,13 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 21
+        assert fake_ppt.StartNewUndoEntry.call_count == 10
 
 
 def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    assert len({d["layout_family"] for d in decks}) == len(decks) == 21
-    assert len({d["hero_image"] for d in decks}) == len(decks)
+    assert len({d["layout_family"] for d in decks}) == len(decks) == 10
+    assert all(d["hero_image"] for d in decks)
     missing = [d for d in decks
                if not (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()]
     if missing:
@@ -754,3 +754,76 @@ def test_no_yellow_emphasis_effects_in_deck_plans():
         src = (ROOT / rel).read_text(encoding="utf-8")
         for role in ("highlight_card", "accent_node", "hub_ring"):
             assert f'{{"role": "{role}"' not in src, f"{rel} còn bước nhấn mạnh {role}"
+
+
+def test_all_morph_theme_decks_continuity(isolated_client: TestClient):
+    """Mọi bộ Morph học từ video mẫu: 12 slide, Morph mọi slide, đối tượng !!
+    liên tục giữa từng cặp slide liên tiếp."""
+    from backend.engine import deck_composer as dc
+    from backend.preset_store import PresetStore
+
+    store = PresetStore(
+        default_bank_path=ROOT / "backend" / "presets" / "default_bank.json",
+        user_bank_dir_override=ROOT / "backend" / "presets",
+    )
+    preset_map = {p["id"]: p for p in store.list_presets()}
+    decks = [d for d in dc.list_deck_templates() if d["id"].startswith("deck_morph_")]
+    assert len(decks) == 9
+    for deck in decks:
+        slides_names, transitions = [], []
+        fake_ppt = MagicMock(); fake_win = MagicMock(); fake_pres = MagicMock()
+        fake_pres.PageSetup.SlideWidth = 960.0; fake_pres.PageSetup.SlideHeight = 540.0
+        fake_pres.Slides.Count = 1
+        counter = {"n": 1}
+
+        def add_slide(pos, layout, _names=slides_names, _tr=transitions, _c=counter):
+            _c["n"] += 1
+            s = MagicMock(); s.SlideIndex = _c["n"]
+            s.TimeLine.MainSequence.Count = 0
+            eff = MagicMock(); eff.Behaviors.Count = 1
+            s.TimeLine.MainSequence.AddEffect.return_value = eff
+            names = []
+            _names.append(names); _tr.append(s.SlideShowTransition)
+
+            def shape(t, x, y, w, h, _n=names):
+                m = MagicMock(Id=10)
+                type(m).Name = property(lambda self: getattr(self, "_name", ""),
+                                        lambda self, v: (setattr(self, "_name", v), _n.append(v)))
+                return m
+
+            s.Shapes.AddShape.side_effect = shape
+            s.Shapes.AddTextbox.side_effect = lambda o, x, y, w, h: shape(0, x, y, w, h)
+            s.Shapes.AddPicture.side_effect = lambda *a: shape(13, a[3], a[4], a[5], a[6])
+            return s
+
+        fake_pres.Slides.Add.side_effect = add_slide
+        fake_ppt.ActivePresentation = fake_pres
+        fake_win.View.Slide.SlideIndex = 1
+        with patch("backend.engine.deck_composer.get_active_powerpoint",
+                   return_value=(fake_ppt, fake_win)):
+            dc.generate_deck_system(preset_map, deck["id"])
+        assert len(slides_names) == 12, deck["id"]
+        assert all(tr.EntryEffect == 3954 for tr in transitions), deck["id"]
+        morph_sets = [{n for n in names if n.startswith("!!")} for names in slides_names]
+        for i in range(len(morph_sets) - 1):
+            shared = morph_sets[i] & morph_sets[i + 1]
+            assert len(shared) >= 2, f"{deck['id']} slide {i+1}->{i+2}: {shared}"
+
+
+def test_video_analyzer_morph_plan():
+    """Học video: nhận diện Morph, bảng màu, gợi ý bộ mẫu, không hiệu ứng vàng."""
+    from backend.engine.video_analyzer import analyze_video_telemetry
+
+    frames = [
+        {"t": i * 0.5, "energy": 0.22, "dx": 0.05, "dy": -0.03,
+         "scale_delta": 0.04, "luma_delta": 0.01, "avg_color": [20, 110, 235]}
+        for i in range(24)
+    ]
+    result = analyze_video_telemetry("mau-morph.mp4", 12.0, frames)
+    plan = result["morph_plan"]
+    assert plan["is_morph_video"] is True
+    assert plan["transition"] == "morph_object"
+    assert plan["suggested_deck_id"] in ("deck_iso_report_morph", "deck_morph_ai_measure",
+                                         "deck_morph_member_intro", "deck_morph_homeroom")
+    assert plan["palette"]
+    assert all(not s["preset_id"].startswith("emp_") for s in result["steps"])

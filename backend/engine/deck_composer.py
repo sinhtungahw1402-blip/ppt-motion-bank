@@ -28,6 +28,7 @@ from backend.engine.template_composer import (
     _style_text,
 )
 from backend.engine.deck_iso_report import build_iso_report
+from backend.engine.deck_morph_themes import MORPH_THEMES, build_morph_theme_deck
 from backend.engine.deck_scenes import (
     AGENDA_SCENES,
     COMPARE_SCENES,
@@ -641,6 +642,46 @@ MSO_SHAPE_RIGHT_ARROW = 33
 MSO_SHAPE_PENTAGON = 51
 MSO_SHAPE_CHEVRON = 52
 
+# Ngân hàng bộ mẫu Morph xuyên suốt học từ video mẫu (thay các bộ cũ chuyển động rời rạc)
+_MORPH_DECK_DEFS = [
+    ("deck_morph_heritage", "heritage", "Di Sản Văn Hóa — Kem Cam Morph (12 Slide)",
+     "DI SẢN VĂN HÓA", "Thánh địa & trống đồng", "Bài thuyết trình lịch sử · địa phương"),
+    ("deck_morph_philosophy", "philosophy", "Triết Học Bảo Tàng — Parchment Morph (12 Slide)",
+     "TRIẾT HỌC", "Cặp phạm trù cơ bản", "Học phần Triết học Mác – Lênin"),
+    ("deck_morph_ai_measure", "ai_measure", "Báo Cáo Biện Pháp AI — Xanh Công Nghệ Morph (12 Slide)",
+     "BÁO CÁO BIỆN PHÁP", "Ứng dụng trí tuệ nhân tạo trong dạy học", "Hội thi giáo viên dạy giỏi"),
+    ("deck_morph_culture", "culture", "Văn Hóa Ứng Xử Truyền Thống — Đỏ Be Morph (12 Slide)",
+     "VĂN HÓA ỨNG XỬ", "Giao tiếp truyền thống Việt Nam", "Trình bày: Nhóm học tập"),
+    ("deck_morph_pink_math", "pink_math", "Biện Pháp Toán Học — Hồng Mây Morph (12 Slide)",
+     "BIỆN PHÁP NÂNG CAO CHẤT LƯỢNG", "Dạy học chủ đề Toán học", "Báo cáo biện pháp giáo dục"),
+    ("deck_morph_homeroom", "homeroom", "Giáo Viên Chủ Nhiệm Giỏi — Xanh Nhạt Morph (12 Slide)",
+     "GIÁO VIÊN CHỦ NHIỆM GIỎI", "Biện pháp trong công tác chủ nhiệm", "Hội thi giáo viên chủ nhiệm giỏi"),
+    ("deck_morph_yellow_history", "yellow_history", "Biện Pháp Lịch Sử — Vàng Nắng Morph (12 Slide)",
+     "BÁO CÁO BIỆN PHÁP", "Phương pháp dạy học Lịch sử", "Hội thi giáo viên dạy giỏi"),
+    ("deck_morph_craft_village", "craft_village", "Làng Nghề Truyền Thống — Parchment Morph (12 Slide)",
+     "LÀNG NGHỀ TRUYỀN THỐNG", "Hành trình từ truyền thống đến hiện đại", "Báo cáo chuyên đề địa phương"),
+    ("deck_morph_member_intro", "member_intro", "Giới Thiệu Thành Viên — Mảnh Ghép Morph (12 Slide)",
+     "GIỚI THIỆU THÀNH VIÊN", "Đội nhóm của chúng ta", "Thuyết trình nhóm"),
+]
+
+DECK_TEMPLATES = [
+    {
+        "id": deck_id,
+        "name": name,
+        "category": "morph",
+        "motion_profile": "isometric_tech",
+        "slide_count": 12,
+        "theme": "clean_light",
+        "inspiration": "Video mẫu thầy gửi — Morph thật xuyên suốt mọi slide",
+        "description": "Bộ mẫu Morph xuyên suốt: đối tượng dùng chung di chuyển/biến hình mượt giữa từng slide liên tiếp, số mục lục phóng to thành số chia phần, cảm ơn Morph khép vòng về bìa.",
+        "slides_outline": ["1. Bìa", "2. Nội dung chính", "3-11. Ba phần: chia phần + nội dung", "12. Xin cảm ơn"],
+        "default_meta": {"deck_title": title, "subtitle": subtitle, "author": author},
+        "morph_theme": theme_key,
+    }
+    for deck_id, theme_key, name, title, subtitle, author in _MORPH_DECK_DEFS
+] + [d for d in DECK_TEMPLATES if d["id"] == "deck_iso_report_morph"]
+
+
 LAYOUT_FAMILIES: Dict[str, str] = {
     "stage_symmetry": "Sân khấu đối xứng · khung viền kép, huy hiệu giữa",
     "editorial_column": "Biên tập học thuật · cột chữ hẹp, số chương lớn",
@@ -663,6 +704,9 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "ribbon_flag": "Ruy băng đại hội · cờ sao, thẻ quạt mục lục",
     "mosaic_portfolio": "Mosaic portfolio · mảnh ghép ảnh, chữ tối thiểu",
     "iso_morph_report": "Isometric xanh Morph xuyên suốt · sân 3D, tấm kính, số 01-04",
+    **{f"morph_{k}": f"Morph xuyên suốt · {k}" for k in
+       ("heritage", "philosophy", "ai_measure", "culture", "pink_math",
+        "homeroom", "yellow_history", "craft_village", "member_intro")},
 }
 
 DECK_DESIGN: Dict[str, Dict[str, str]] = {
@@ -687,6 +731,8 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_youth_union": {"family": "ribbon_flag", "hero": "deck_youth_union.jpg"},
     "deck_personal_portfolio": {"family": "mosaic_portfolio", "hero": "deck_portfolio.jpg"},
     "deck_iso_report_morph": {"family": "iso_morph_report", "hero": "iso_platform.png"},
+    **{d[0]: {"family": f"morph_{d[1]}", "hero": MORPH_THEMES[d[1]]["hero"]}
+       for d in _MORPH_DECK_DEFS},
 }
 
 # Ngữ cảnh dựng deck hiện tại (profile/family/hero) để mọi builder dùng đúng
@@ -1693,7 +1739,17 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if did == "deck_iso_report_morph":
+            if deck.get("morph_theme"):
+                def _morph_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_morph_theme_deck(
+                    deck["morph_theme"], _morph_slide, slide_w, slide_h,
+                    merged_meta, prof, preset_map, click_mode, items_per_click)
+
+            elif did == "deck_iso_report_morph":
                 # Morph thật ở mọi slide, kể cả bìa, đúng cơ chế video mẫu
                 def _iso_slide() -> Any:
                     s = _new_slide()
