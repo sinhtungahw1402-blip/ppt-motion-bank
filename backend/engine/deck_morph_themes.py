@@ -160,8 +160,18 @@ class MorphDeck:
         return tb
 
     def hero_pic(self, x, y, w, h, shape=MSO_SHAPE_ROUNDED_RECTANGLE):
-        return _add_picture_frame(self.s, "!!hero_art", self.cfg["hero"], x, y, w, h,
-                                  border_rgb=self.accent, border_weight=2.5, shape_type=shape)
+        from backend.engine.template_composer import get_asset_image_path
+        frame = self.box("HeroFrame", x - 6, y - 6, w + 12, h + 12, self.panel,
+                         border=self.accent, bw=2.5, shape=shape)
+        path = get_asset_image_path(self.cfg["hero"])
+        if path:
+            try:
+                pic = self.s.Shapes.AddPicture(path, False, True, x, y, w, h)
+                pic.Name = "!!hero_art"
+                return pic
+            except Exception:
+                pass
+        return frame
 
     def backdrop(self, dark=False):
         """Nền + họa tiết dùng chung Morph (vị trí thay đổi nhẹ từng slide)."""
@@ -213,13 +223,63 @@ class MorphDeck:
 
     def header(self, title: str):
         self.backdrop()
-        bar = self.box("!!header_bar", self.w * 0.06, self.h * 0.055, self.w * 0.88,
-                       self.h * 0.10, self.panel, border=self.accent, bw=1.75)
+        variant = self.cfg.get("variant", "")
+        if variant == "tech":  # tab dọc trái, tiêu đề dọc theo tab
+            bar = self.box("!!header_bar", 0, 0, self.w * 0.16, self.h, self.accent,
+                           shape=MSO_SHAPE_RECTANGLE)
+            self.title = self.text("!!section_title", self.w * 0.02, self.h * 0.30,
+                                   self.w * 0.12, self.h * 0.40, title, 17, _c("#FFFFFF"), align=2)
+            self.divider = self.box("!!glass_panel", self.w * 0.16, 0, 5, self.h,
+                                    self.accent2, shape=MSO_SHAPE_RECTANGLE)
+        elif variant == "museum":  # tiêu đề serif giữa, kẻ vàng hai bên
+            bar = self.box("!!header_bar", self.w * 0.30, self.h * 0.04, self.w * 0.40, 3,
+                           self.accent2, shape=MSO_SHAPE_RECTANGLE)
+            self.title = self.text("!!section_title", self.w * 0.20, self.h * 0.06,
+                                   self.w * 0.60, self.h * 0.09, title, 24, self.ink, align=2)
+            self.divider = self.box("!!glass_panel", self.w * 0.42, self.h * 0.16,
+                                    self.w * 0.16, 3, self.accent, shape=MSO_SHAPE_RECTANGLE)
+        elif variant == "clouds":  # pill mây góc trái
+            bar = self.box("!!header_bar", self.w * 0.05, self.h * 0.04, self.w * 0.52,
+                           self.h * 0.13, self.accent, shape=CLOUD)
+            self.title = self.text("!!section_title", self.w * 0.10, self.h * 0.075,
+                                   self.w * 0.42, self.h * 0.07, title, 18, _c("#FFFFFF"))
+            self.divider = self.box("!!glass_panel", self.w * 0.60, self.h * 0.09,
+                                    self.w * 0.30, 5, self.accent2, shape=MSO_SHAPE_RECTANGLE)
+        elif variant == "blob":  # chấm tiến trình + tiêu đề trái
+            bar = self.box("!!header_bar", self.w * 0.06, self.h * 0.05, self.w * 0.60,
+                           self.h * 0.11, self.panel, border=self.accent, bw=2.5, shape=MSO_SHAPE_OVAL)
+            self.title = self.text("!!section_title", self.w * 0.10, self.h * 0.075,
+                                   self.w * 0.52, self.h * 0.07, title, 19, self.ink)
+            self.divider = self.box("!!glass_panel", self.w * 0.72, self.h * 0.07,
+                                    34, 34, self.accent2, shape=MSO_SHAPE_OVAL)
+        elif variant == "triangles":
+            bar = self.box("!!header_bar", self.w * 0.05, self.h * 0.04, self.w * 0.10,
+                           self.w * 0.10, self.accent, shape=TRIANGLE)
+            self.title = self.text("!!section_title", self.w * 0.17, self.h * 0.06,
+                                   self.w * 0.70, self.h * 0.09, title, 22, self.ink)
+            self.divider = self.box("!!glass_panel", self.w * 0.17, self.h * 0.16,
+                                    self.w * 0.50, 5, self.accent2, shape=MSO_SHAPE_RECTANGLE)
+        elif variant in ("scroll", "parchment"):  # ruy băng tiêu đề tràn ngang
+            bar = self.box("!!header_bar", 0, self.h * 0.05, self.w, self.h * 0.11,
+                           self.accent, shape=MSO_SHAPE_RECTANGLE)
+            self.title = self.text("!!section_title", self.w * 0.08, self.h * 0.075,
+                                   self.w * 0.84, self.h * 0.07, title, 21, _c("#FFFFFF"), align=2)
+            self.divider = self.box("!!glass_panel", self.w * 0.42, self.h * 0.18,
+                                    self.w * 0.16, 4, self.accent2, shape=MSO_SHAPE_RECTANGLE)
+        elif variant == "waves":
+            bar = self.box("!!header_bar", 0, 0, self.w, self.h * 0.14, self.accent, shape=WAVE)
+            self.title = self.text("!!section_title", self.w * 0.08, self.h * 0.04,
+                                   self.w * 0.84, self.h * 0.08, title, 21, _c("#FFFFFF"), align=2)
+            self.divider = self.box("!!glass_panel", self.w * 0.42, self.h * 0.17,
+                                    self.w * 0.16, 4, self.accent2, shape=MSO_SHAPE_RECTANGLE)
+        else:  # frame chứng nhận
+            bar = self.box("!!header_bar", self.w * 0.25, self.h * 0.045, self.w * 0.50,
+                           self.h * 0.10, self.panel, border=self.accent, bw=2.0)
+            self.title = self.text("!!section_title", self.w * 0.28, self.h * 0.07,
+                                   self.w * 0.44, self.h * 0.07, title, 19, self.ink, align=2)
+            self.divider = self.box("!!glass_panel", self.w * 0.42, self.h * 0.17,
+                                    self.w * 0.16, 4, self.accent2, shape=MSO_SHAPE_RECTANGLE)
         self.hub.append(bar)
-        self.title = self.text("!!section_title", self.w * 0.09, self.h * 0.075,
-                               self.w * 0.82, self.h * 0.07, title, 20, self.ink, align=2)
-        self.divider = self.box("!!glass_panel", self.w * 0.42, self.h * 0.17,
-                                self.w * 0.16, 4, self.accent, shape=MSO_SHAPE_RECTANGLE)
 
     def finish(self, preset_map, click_mode, items_per_click) -> int:
         plan = [
@@ -253,35 +313,204 @@ def build_morph_theme_deck(theme_key: str, new_slide: Callable, w: float, h: flo
     def slide() -> MorphDeck:
         return MorphDeck(new_slide(), w, h, cfg, prof)
 
-    # 1 Bìa — hình dạng/vị trí tranh riêng theo từng bộ
-    c = slide(); c.backdrop()
-    _variant = cfg.get("variant", "")
-    _hero_shape = {"museum": MSO_SHAPE_OVAL, "triangles": TRIANGLE,
-                   "tech": PARALLELOGRAM, "blob": MSO_SHAPE_OVAL,
-                   "clouds": CLOUD, "waves": WAVE}.get(_variant, MSO_SHAPE_ROUNDED_RECTANGLE)
-    _hero_x = 0.04 if _variant in ("parchment", "frame") else 0.52
-    c.hero_pic(w * _hero_x, h * 0.14, w * 0.42, h * 0.68, shape=_hero_shape)
-    _title_x = 0.52 if _variant in ("parchment", "frame") else 0.06
-    c.title = c.text("!!title_main", w * _title_x, h * 0.26, w * 0.44, h * 0.24,
-                     meta.get("deck_title", ""), 34, c.ink)
-    pill = c.box("!!pill_sub", w * _title_x, h * 0.52, w * 0.36, h * 0.085, c.accent)
-    _style_text(pill, meta.get("subtitle", ""), 14, _c("#FFFFFF"), bold=True, align=2)
-    author = c.text("CoverAuthor", w * _title_x, h * 0.63, w * 0.42, h * 0.08,
-                    meta.get("author", ""), 13, c.body, bold=False)
-    c.cards = [pill]; c.bars = [[author]]
+    # 1 Bìa — mỗi bộ một bố cục bìa riêng hoàn toàn
+    c = slide(); variant = cfg.get("variant", "")
+    if variant == "museum":  # bìa đỏ bảo tàng, tranh oval giữa, tiêu đề dưới
+        c.backdrop(dark=True)
+        c.hero_pic(w * 0.34, h * 0.08, w * 0.32, h * 0.46, shape=MSO_SHAPE_OVAL)
+        c.title = c.text("!!title_main", w * 0.15, h * 0.58, w * 0.70, h * 0.16,
+                         meta.get("deck_title", ""), 38, _c("#FFFFFF"), align=2)
+        pill = c.box("!!pill_sub", w * 0.32, h * 0.76, w * 0.36, h * 0.08, c.light)
+        _style_text(pill, meta.get("subtitle", ""), 13, c.ink, bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.25, h * 0.87, w * 0.50, h * 0.07,
+                        meta.get("author", ""), 12.5, _c("#FFFFFF"), bold=False, align=2)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "tech":  # chia chéo công nghệ, tiêu đề trên nền xanh đậm trái
+        c.backdrop(dark=True)
+        c.box("CoverDiag", w * 0.42, 0, w * 0.62, h, c.bg, shape=PARALLELOGRAM)
+        c.hero_pic(w * 0.56, h * 0.20, w * 0.38, h * 0.58)
+        c.title = c.text("!!title_main", w * 0.05, h * 0.24, w * 0.40, h * 0.26,
+                         meta.get("deck_title", ""), 34, _c("#FFFFFF"))
+        pill = c.box("!!pill_sub", w * 0.05, h * 0.54, w * 0.34, h * 0.09, c.accent2, shape=CHEVRON)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.05, h * 0.68, w * 0.38, h * 0.08,
+                        meta.get("author", ""), 12.5, c.light, bold=False)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "clouds":  # bong bóng mây tiêu đề, tranh mây phải
+        c.backdrop()
+        bubble = c.box("CoverBubble", w * 0.05, h * 0.16, w * 0.50, h * 0.44, c.panel,
+                       border=c.accent, bw=2.5, shape=CLOUD)
+        c.title = c.text("!!title_main", w * 0.11, h * 0.26, w * 0.38, h * 0.24,
+                         meta.get("deck_title", ""), 30, c.ink, align=2)
+        c.hero_pic(w * 0.58, h * 0.22, w * 0.38, h * 0.56, shape=CLOUD)
+        pill = c.box("!!pill_sub", w * 0.14, h * 0.66, w * 0.34, h * 0.09, c.accent)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.10, h * 0.80, w * 0.42, h * 0.07,
+                        meta.get("author", ""), 12.5, c.body, bold=False, align=2)
+        c.cards = [bubble, pill]; c.bars = [[author]]
+    elif variant == "triangles":  # mosaic tam giác tràn bìa
+        c.backdrop()
+        for i, (x, y, sz) in enumerate([(0.55, 0.05, 0.30), (0.72, 0.42, 0.34), (0.48, 0.58, 0.26)]):
+            c.box(f"CoverTri_{i+1}", w * x, h * y, w * sz, w * sz,
+                  c.accent if i % 2 == 0 else c.accent2, shape=TRIANGLE,
+                  transparency=0.25, rotation=i * 60)
+        c.hero_pic(w * 0.60, h * 0.24, w * 0.32, h * 0.50, shape=TRIANGLE)
+        c.title = c.text("!!title_main", w * 0.06, h * 0.28, w * 0.42, h * 0.22,
+                         meta.get("deck_title", ""), 34, c.ink)
+        pill = c.box("!!pill_sub", w * 0.06, h * 0.54, w * 0.34, h * 0.09, c.accent2, shape=PENTAGON)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.06, h * 0.68, w * 0.40, h * 0.08,
+                        meta.get("author", ""), 12.5, c.body, bold=False)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "blob":  # khối vàng khổng lồ phải, tiêu đề trái dưới
+        c.backdrop()
+        c.box("CoverBlob", w * 0.52, -h * 0.18, w * 0.58, h * 1.05, c.accent,
+              shape=MSO_SHAPE_OVAL, transparency=0.15)
+        c.hero_pic(w * 0.62, h * 0.24, w * 0.32, h * 0.50, shape=MSO_SHAPE_OVAL)
+        c.title = c.text("!!title_main", w * 0.06, h * 0.40, w * 0.44, h * 0.24,
+                         meta.get("deck_title", ""), 34, c.ink)
+        pill = c.box("!!pill_sub", w * 0.06, h * 0.68, w * 0.34, h * 0.09, c.accent2)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.06, h * 0.16, w * 0.40, h * 0.08,
+                        meta.get("author", ""), 13, c.body, bold=False)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "waves":  # ảnh tràn trên, sóng đỏ đáy chứa tiêu đề
+        c.backdrop()
+        c.hero_pic(w * 0.08, h * 0.06, w * 0.84, h * 0.52)
+        c.box("CoverWave", -w * 0.05, h * 0.58, w * 1.1, h * 0.48, c.accent, shape=WAVE)
+        c.title = c.text("!!title_main", w * 0.12, h * 0.72, w * 0.76, h * 0.14,
+                         meta.get("deck_title", ""), 34, _c("#FFFFFF"), align=2)
+        pill = c.box("!!pill_sub", w * 0.32, h * 0.88, w * 0.36, h * 0.075, c.light)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, c.ink, bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.30, h * 0.60, w * 0.40, h * 0.06,
+                        meta.get("author", ""), 12, c.body, bold=False, align=2)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "frame":  # bìa chứng nhận đóng khung, mọi thứ căn giữa
+        c.backdrop()
+        c.hero_pic(w * 0.38, h * 0.10, w * 0.24, h * 0.34, shape=MSO_SHAPE_OVAL)
+        c.title = c.text("!!title_main", w * 0.15, h * 0.48, w * 0.70, h * 0.16,
+                         meta.get("deck_title", ""), 34, c.ink, align=2)
+        pill = c.box("!!pill_sub", w * 0.30, h * 0.66, w * 0.40, h * 0.085, c.accent)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.25, h * 0.78, w * 0.50, h * 0.07,
+                        meta.get("author", ""), 12.5, c.body, bold=False, align=2)
+        c.cards = [pill]; c.bars = [[author]]
+    elif variant == "scroll":  # cuộn thư pháp: tiêu đề giữa trên, tranh tròn trống đồng giữa
+        c.backdrop()
+        c.title = c.text("!!title_main", w * 0.12, h * 0.10, w * 0.76, h * 0.16,
+                         meta.get("deck_title", ""), 38, c.ink, align=2)
+        c.hero_pic(w * 0.35, h * 0.30, w * 0.30, h * 0.44, shape=MSO_SHAPE_OVAL)
+        pill = c.box("!!pill_sub", w * 0.30, h * 0.78, w * 0.40, h * 0.085, c.accent, shape=CHEVRON)
+        _style_text(pill, meta.get("subtitle", ""), 13, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.25, h * 0.89, w * 0.50, h * 0.06,
+                        meta.get("author", ""), 12, c.body, bold=False, align=2)
+        c.cards = [pill]; c.bars = [[author]]
+    else:  # parchment làng nghề: tranh trái tràn mép, thư pháp phải
+        c.backdrop()
+        c.hero_pic(0, 0, w * 0.46, h)
+        c.title = c.text("!!title_main", w * 0.52, h * 0.26, w * 0.42, h * 0.24,
+                         meta.get("deck_title", ""), 34, c.ink)
+        pill = c.box("!!pill_sub", w * 0.52, h * 0.54, w * 0.36, h * 0.09, c.accent)
+        _style_text(pill, meta.get("subtitle", ""), 12.5, _c("#FFFFFF"), bold=True, align=2)
+        author = c.text("CoverAuthor", w * 0.52, h * 0.68, w * 0.42, h * 0.08,
+                        meta.get("author", ""), 12.5, c.body, bold=False)
+        c.cards = [pill]; c.bars = [[author]]
     total += c.finish(preset_map, click_mode, items_per_click)
 
-    # 2 Mục lục: số mục sẽ phóng to ở slide chia phần
+    # 2 Mục lục — mỗi bộ một kiểu mục lục riêng
     c = slide(); c.header("NỘI DUNG CHÍNH")
-    c.hero_pic(w * 0.70, h * 0.30, w * 0.24, h * 0.52, shape=MSO_SHAPE_OVAL)
-    for i, sec in enumerate(sections):
-        y = h * (0.28 + i * 0.21)
-        num = c.text(f"!!num0{i+1}", w * 0.08, y, w * 0.14, h * 0.16, f"0{i+1}", 40, c.accent)
-        row = c.box(f"AgendaRow_{i+1}", w * 0.23, y + h * 0.02, w * 0.42, h * 0.15,
-                    c.panel, border=c.accent, bw=1.5)
-        txt = c.text(f"AgendaTxt_{i+1}", w * 0.26, y + h * 0.05, w * 0.37, h * 0.10,
-                     sec, 16, c.ink)
-        c.cards.append(row); c.bars.append([num, txt])
+    if variant == "museum":  # ba cột khung tranh số La Mã
+        for i, sec in enumerate(sections):
+            x = w * 0.10 + i * w * 0.28
+            frame = c.box(f"AgendaFrame_{i+1}", x, h * 0.30, w * 0.22, h * 0.48,
+                          c.panel, border=c.accent2, bw=3.0, shape=MSO_SHAPE_OVAL)
+            num = c.text(f"!!num0{i+1}", x, h * 0.38, w * 0.22, h * 0.12,
+                         ["I", "II", "III"][i], 36, c.accent, align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x + 10, h * 0.54, w * 0.22 - 20, h * 0.16,
+                         sec, 14, c.ink, align=2)
+            c.cards.append(frame); c.bars.append([num, txt])
+    elif variant == "tech":  # lục giác sóng đi lên
+        for i, sec in enumerate(sections):
+            x = w * 0.22 + i * w * 0.24
+            y = h * (0.58 - i * 0.16)
+            node = c.box(f"AgendaHex_{i+1}", x, y, 92, 92, c.accent, shape=HEXAGON)
+            num = c.text(f"!!num0{i+1}", x, y + 24, 92, 44, f"0{i+1}", 24, _c("#FFFFFF"), align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x - w * 0.04, y + 100, w * 0.20, h * 0.12,
+                         sec, 13.5, c.ink, align=2)
+            c.cards.append(node); c.bars.append([num, txt])
+    elif variant == "clouds":  # quạt thẻ mây xoay
+        for i, sec in enumerate(sections):
+            x = w * 0.12 + i * w * 0.27
+            card = c.box(f"AgendaFan_{i+1}", x, h * 0.34, w * 0.23, h * 0.42,
+                         c.panel, border=c.accent, bw=2.0, shape=CLOUD,
+                         rotation=[-7, 0, 7][i])
+            num = c.text(f"!!num0{i+1}", x, h * 0.42, w * 0.23, h * 0.12,
+                         f"0{i+1}", 34, c.accent, align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x + 12, h * 0.56, w * 0.23 - 24, h * 0.14,
+                         sec, 13.5, c.ink, align=2)
+            c.cards.append(card); c.bars.append([num, txt])
+    elif variant == "blob":  # pill chéo đi xuống
+        for i, sec in enumerate(sections):
+            x = w * 0.14 + i * w * 0.10
+            y = h * (0.28 + i * 0.20)
+            pill_row = c.box(f"AgendaPill_{i+1}", x, y, w * 0.58, h * 0.14,
+                             c.panel, border=c.accent, bw=2.0, shape=MSO_SHAPE_OVAL)
+            num = c.text(f"!!num0{i+1}", x + 18, y + h * 0.03, w * 0.10, h * 0.08,
+                         f"0{i+1}", 24, c.accent2)
+            txt = c.text(f"AgendaTxt_{i+1}", x + w * 0.13, y + h * 0.04, w * 0.42, h * 0.08,
+                         sec, 15, c.ink)
+            c.cards.append(pill_row); c.bars.append([num, txt])
+    elif variant == "triangles":  # thẻ tam giác thành viên
+        for i, sec in enumerate(sections):
+            x = w * 0.12 + i * w * 0.27
+            tri = c.box(f"AgendaTri_{i+1}", x, h * 0.30, w * 0.22, w * 0.22,
+                        c.accent if i % 2 == 0 else c.accent2, shape=TRIANGLE, transparency=0.2)
+            num = c.text(f"!!num0{i+1}", x, h * 0.52, w * 0.22, h * 0.10,
+                         f"0{i+1}", 28, c.ink, align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x - 8, h * 0.64, w * 0.22 + 16, h * 0.10,
+                         sec, 14, c.ink, align=2)
+            c.cards.append(tri); c.bars.append([num, txt])
+    elif variant == "waves":  # vòng sen ngang
+        for i, sec in enumerate(sections):
+            x = w * 0.14 + i * w * 0.26
+            ring = c.box(f"AgendaRing_{i+1}", x, h * 0.34, w * 0.18, w * 0.18,
+                         c.accent if i % 2 == 0 else c.accent2, shape=DONUT)
+            num = c.text(f"!!num0{i+1}", x, h * 0.34 + w * 0.055, w * 0.18, h * 0.09,
+                         f"0{i+1}", 28, c.ink, align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x - w * 0.03, h * 0.34 + w * 0.20,
+                         w * 0.24, h * 0.12, sec, 14, c.ink, align=2)
+            c.cards.append(ring); c.bars.append([num, txt])
+    elif variant == "scroll":  # trục dọc trái, thẻ so le
+        axis = c.box("AgendaAxis", w * 0.18, h * 0.26, 5, h * 0.62, c.accent,
+                     shape=MSO_SHAPE_RECTANGLE)
+        c.hub.append(axis)
+        for i, sec in enumerate(sections):
+            y = h * (0.28 + i * 0.21)
+            node = c.box(f"AgendaNode_{i+1}", w * 0.155, y, 54, 54, c.accent, shape=MSO_SHAPE_OVAL)
+            num = c.text(f"!!num0{i+1}", w * 0.155, y + 10, 54, 34, str(i + 1), 20,
+                         _c("#FFFFFF"), align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", w * 0.26, y + 6, w * 0.60, h * 0.10, sec, 17, c.ink)
+            c.cards.append(node); c.bars.append([num, txt])
+    elif variant == "frame":  # danh sách gáy sách
+        for i, sec in enumerate(sections):
+            y = h * (0.30 + i * 0.19)
+            spine = c.box(f"AgendaSpine_{i+1}", w * 0.22, y, w * 0.56, h * 0.13,
+                          c.accent if i % 2 == 0 else c.accent2, shape=MSO_SHAPE_RECTANGLE)
+            num = c.text(f"!!num0{i+1}", w * 0.25, y + h * 0.03, w * 0.10, h * 0.08,
+                         f"0{i+1}", 20, _c("#FFFFFF"))
+            txt = c.text(f"AgendaTxt_{i+1}", w * 0.36, y + h * 0.035, w * 0.40, h * 0.08,
+                         sec, 15, _c("#FFFFFF"))
+            c.cards.append(spine); c.bars.append([num, txt])
+    else:  # parchment cuộn ngang
+        for i, sec in enumerate(sections):
+            x = w * 0.08 + i * w * 0.29
+            scroll = c.box(f"AgendaScroll_{i+1}", x, h * 0.36, w * 0.25, h * 0.34,
+                           c.panel, border=c.accent, bw=2.0, shape=CHEVRON)
+            num = c.text(f"!!num0{i+1}", x + 16, h * 0.42, w * 0.20, h * 0.10,
+                         f"0{i+1}", 30, c.accent, align=2)
+            txt = c.text(f"AgendaTxt_{i+1}", x + 22, h * 0.54, w * 0.25 - 40, h * 0.12,
+                         sec, 13.5, c.ink, align=2)
+            c.cards.append(scroll); c.bars.append([num, txt])
     total += c.finish(preset_map, click_mode, items_per_click)
 
     contents = [
@@ -302,11 +531,18 @@ def build_morph_theme_deck(theme_key: str, new_slide: Callable, w: float, h: flo
         if kind == "divider":
             c.backdrop(dark=True)
             c.hero_pic(w * 0.04, h * 0.24, w * 0.32, h * 0.54)
-            panel = c.box("!!glass_panel", w * 0.42, h * 0.30, w * 0.52, h * 0.42,
-                          c.panel, transparency=0.08)
-            big = c.text(f"!!num0{sec_idx+1}", w * 0.72, h * 0.14, w * 0.22, h * 0.22,
+            _vx = {"museum": 0.08, "tech": 0.62, "clouds": 0.38, "blob": 0.66,
+                   "triangles": 0.40, "waves": 0.08, "scroll": 0.62,
+                   "frame": 0.38, "parchment": 0.08}.get(variant, 0.42)
+            panel = c.box("!!glass_panel", w * _vx, h * 0.30, w * 0.52, h * 0.42,
+                          c.panel, transparency=0.08,
+                          shape=CLOUD if variant == "clouds" else
+                          MSO_SHAPE_OVAL if variant in ("blob", "museum") else
+                          TRIANGLE if variant == "triangles" else
+                          MSO_SHAPE_ROUNDED_RECTANGLE)
+            big = c.text(f"!!num0{sec_idx+1}", w * (_vx + 0.28), h * 0.12, w * 0.22, h * 0.22,
                          f"0{sec_idx+1}", 84, c.light, align=2)
-            c.title = c.text("!!section_title", w * 0.46, h * 0.42, w * 0.44, h * 0.16,
+            c.title = c.text("!!section_title", w * (_vx + 0.04), h * 0.42, w * 0.44, h * 0.16,
                              sections[sec_idx], 30, c.ink, align=2)
             c.cards = [panel, big]
         elif kind == "photo_text":

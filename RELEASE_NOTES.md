@@ -1,3 +1,9 @@
+## PPT Motion Bank v2.1.0
+
+- Dựng riêng hoàn toàn bìa, mục lục, slide chia phần và đầu trang cho từng bộ mẫu, không còn khung chung: bìa bảo tàng oval giữa, bìa chia chéo công nghệ, bìa bong bóng mây, bìa mosaic tam giác, bìa khối vàng, bìa sóng đỏ, bìa chứng nhận đóng khung, bìa cuộn thư pháp trống đồng, bìa tranh tràn mép làng nghề; mục lục khung tranh La Mã, lục giác sóng, quạt mây xoay, pill chéo, tam giác thành viên, vòng sen, trục dọc, gáy sách, cuộn chevron.
+- Sửa tranh chủ đạo trống: chèn ảnh trực tiếp bằng AddPicture thay cho đổ nền hình, kèm khung viền.
+- Đầu trang riêng từng bộ: tab dọc, serif kẻ vàng, pill mây, oval chấm tiến trình, tam giác, ruy băng tràn ngang, sóng, khung chứng nhận.
+
 ## PPT Motion Bank v2.0.0
 
 - Làm lại 9 bộ slide mẫu khác nhau hoàn toàn, giữ nguyên bộ isometric: mỗi bộ có biến thể bố cục, chuỗi cảnh, khung/ô, chuyển cảnh và hồ sơ hiệu ứng riêng — di sản cuộn dọc Push Up + vòng trống đồng/trích dẫn, triết học Fade + khung tranh oval/cán cân, biện pháp AI Cube + phễu/checklist, văn hóa Drape + mosaic/sóng, biện pháp Toán Zoom bật nảy + bục hạng, chủ nhiệm Pan + bảng/thanh tiến độ, Lịch sử Gallery 3D + lộ trình/vòng số liệu, làng nghề Wipe + dải số liệu/mosaic, thành viên Morph mảnh ghép tam giác.
