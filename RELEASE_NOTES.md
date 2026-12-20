@@ -1,3 +1,10 @@
+## PPT Motion Bank v1.9.1
+
+- Sửa chức năng học video: quét toàn bộ video (trước đây chỉ 12 giây đầu, tối đa 20 khung hình), nay khoảng 2 khung/giây tối đa 180 khung, có chống treo khi tua.
+- Phân loại hiệu ứng đa dạng hơn: hiệu ứng quét chỉ dành cho đường kẻ, tối đa 8 tầng hiệu ứng; bảng màu chọn theo độ bão hòa để không bị màu nền lấn át.
+- Nút tạo từ video học được nay dựng trọn bộ slide Morph 12 slide theo bộ mẫu gợi ý, tiêu đề lấy từ tên video, thay vì 1 slide mẫu mặc định; áp dụng chùm hiệu ứng đã lưu cũng tạo trọn bộ.
+- Giao diện hiển thị số khung hình đã quét, thời lượng, số cảnh ước lượng, điểm Morph và bộ mẫu gợi ý.
+
 ## PPT Motion Bank v1.9.0
 
 - Phân tích khung hình 9 video mẫu và dựng 9 bộ slide Morph xuyên suốt mới (di sản kem cam, triết học parchment, biện pháp AI xanh công nghệ, văn hóa ứng xử đỏ be, biện pháp Toán hồng mây, chủ nhiệm giỏi xanh nhạt, biện pháp Lịch sử vàng, làng nghề parchment, giới thiệu thành viên mảnh ghép), cùng bộ isometric xanh thành ngân hàng 10 bộ Morph thay thế các bộ cũ chuyển động rời rạc.

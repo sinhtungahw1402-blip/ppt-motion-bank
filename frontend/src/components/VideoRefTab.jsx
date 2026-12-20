@@ -15,8 +15,9 @@ import {
  * tính toán năng lượng chuyển động, dịch chuyển trọng tâm (dx, dy), độ thay đổi vùng sáng & quét cạnh.
  */
 async function extractVideoTelemetry(videoEl, onProgress) {
-  const duration = Math.min(12, Math.max(1, videoEl.duration || 4));
-  const sampleCount = Math.min(20, Math.max(10, Math.floor(duration * 3)));
+  const duration = Math.min(300, Math.max(1, videoEl.duration || 4));
+  // Quét toàn bộ video: khoảng 2 khung/giây, tối đa 180 khung
+  const sampleCount = Math.min(180, Math.max(12, Math.ceil(duration * 2)));
 
   const w = 96;
   const h = 54;
@@ -34,7 +35,9 @@ async function extractVideoTelemetry(videoEl, onProgress) {
   for (let i = 0; i < sampleCount; i++) {
     const t = (i / Math.max(1, sampleCount - 1)) * Math.max(0.2, duration - 0.1);
     await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 2000);
       const handler = () => {
+        clearTimeout(timer);
         videoEl.removeEventListener("seeked", handler);
         resolve();
       };
@@ -311,6 +314,15 @@ export default function VideoRefTab({
               <p className="text-[11px] text-teal-300 font-medium mt-0.5">
                 {result.style} · {result.beats_detected} tầng hiệu ứng
               </p>
+              {result.morph_plan && (
+                <p className="text-[11px] text-slate-300 mt-1">
+                  Đã quét {result.morph_plan.frames_analyzed} khung hình trong{" "}
+                  {result.morph_plan.duration_analyzed_sec}s · ước lượng{" "}
+                  {result.morph_plan.estimated_slides} cảnh · điểm Morph{" "}
+                  {result.morph_plan.morph_score} · bộ mẫu gợi ý:{" "}
+                  {result.morph_plan.suggested_deck_id}
+                </p>
+              )}
             </div>
           </div>
 
@@ -352,7 +364,7 @@ export default function VideoRefTab({
               ) : (
                 <Wand2 className="w-3.5 h-3.5" />
               )}
-              Tạo Slide Mẫu từ Chùm hiệu ứng này
+              Tạo trọn bộ slide Morph từ video này
             </button>
 
             <button

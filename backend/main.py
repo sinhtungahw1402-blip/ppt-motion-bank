@@ -195,6 +195,15 @@ def api_apply_preset(preset_id: str, body: Optional[ApplyRequest] = None) -> Dic
         if engine_type == "bundle":
             bundle_cfg = preset.get("bundle", {})
             preset_map = {p["id"]: p for p in store.list_presets()}
+            plan = bundle_cfg.get("morph_plan") or {}
+            if plan.get("suggested_deck_id"):
+                title = (plan.get("content_title") or "").strip()
+                return generate_deck_system(
+                    preset_map=preset_map,
+                    deck_id=plan["suggested_deck_id"],
+                    meta={"deck_title": title.upper()} if title else None,
+                    enable_morph_transitions=True,
+                )
             return generate_composed_slide(
                 preset_map=preset_map,
                 template_id=bundle_cfg.get("recommended_template", "tpl_editorial_kpi"),

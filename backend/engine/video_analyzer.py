@@ -68,7 +68,7 @@ def analyze_video_telemetry(
             if sub:
                 beats.append(_summarize_beat(sub))
 
-    beats = beats[:5]  # Tối đa 5 tầng hiệu ứng để slide luôn tinh tế, không rối
+    beats = beats[:8]  # Tối đa 8 tầng hiệu ứng
 
     # 2. Ánh xạ từng beat sang Preset phù hợp trong Motion Bank
     roles_order = ["badge", "title", "divider", "cards", "hub"]
@@ -158,6 +158,9 @@ def analyze_video_telemetry(
                             "Chia phần 03", "So sánh", "Tổng kết", "Xin cảm ơn"],
         "palette": palette,
         "suggested_deck_id": suggested_deck,
+        "content_title": clean_name,
+        "frames_analyzed": len(frames),
+        "duration_analyzed_sec": round(duration, 2),
     }
 
     # Tạo Preset dạng Bundle để có thể lưu thẳng vào User Bank
@@ -241,7 +244,7 @@ def _classify_beat_to_preset(beat: Dict[str, Any], idx: int, role: str) -> Dict[
     sweep = beat["edge_sweep"]
 
     # Đường kẻ / dải quét -> Clean Line Wipe
-    if role == "divider" or sweep in ("from_left", "from_right", "from_top", "from_bottom"):
+    if role == "divider":
         direction = sweep or ("from_left" if dx >= 0 else "from_right")
         return {
             "preset_id": "ent_clean_wipe_reveal",
@@ -348,7 +351,11 @@ def _dominant_palette(frames: List[Dict[str, Any]]) -> List[str]:
     for r, g, b in colors:
         key = (int(r) // 32, int(g) // 32, int(b) // 32)
         buckets.setdefault(key, []).append(1)
-    ranked = sorted(buckets.items(), key=lambda kv: -len(kv[1]))[:4]
+    def _score(item):
+        (r, g, b), hits = item
+        saturation = max(r, g, b) - min(r, g, b)
+        return -(len(hits) * (1 + saturation))
+    ranked = sorted(buckets.items(), key=_score)[:4]
     return ["#%02X%02X%02X" % (k[0] * 32 + 16, k[1] * 32 + 16, k[2] * 32 + 16)
             for k, _ in ranked]
 

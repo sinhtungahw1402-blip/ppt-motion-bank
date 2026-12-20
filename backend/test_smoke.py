@@ -827,3 +827,22 @@ def test_video_analyzer_morph_plan():
                                          "deck_morph_member_intro", "deck_morph_homeroom")
     assert plan["palette"]
     assert all(not s["preset_id"].startswith("emp_") for s in result["steps"])
+
+
+def test_video_learning_full_duration_diverse_steps():
+    """Video 44s: phân tích toàn bộ thời lượng, hiệu ứng đa dạng không toàn quét."""
+    from backend.engine.video_analyzer import analyze_video_telemetry
+
+    frames = []
+    for i in range(88):
+        frames.append({"t": i * 0.5, "energy": 0.25 if i % 6 == 0 else 0.08,
+                       "dx": 0.04, "dy": -0.02, "scale_delta": 0.05,
+                       "luma_delta": 0.01, "edge_sweep": "from_left",
+                       "avg_color": [240, 180, 90]})
+    result = analyze_video_telemetry("Mẫu Slide Di sản văn hóa - Thánh địa Mỹ Sơn.mp4", 44.0, frames)
+    plan = result["morph_plan"]
+    assert plan["duration_analyzed_sec"] == 44.0
+    assert plan["frames_analyzed"] == 88
+    assert plan["suggested_deck_id"] in ("deck_morph_heritage", "deck_morph_yellow_history", "deck_morph_craft_village")
+    presets = {s["preset_id"] for s in result["steps"]}
+    assert len(presets) >= 2, presets

@@ -331,9 +331,22 @@ export default function App() {
   };
 
   const handleComposeFromBundle = async (analysisResult) => {
+    const plan = analysisResult.morph_plan;
+    if (plan && plan.suggested_deck_id) {
+      const rawTitle = (analysisResult.video_name || "")
+        .replace(/\.[^.]+$/, "")
+        .replace(/^(Mẫu Slide|Mau Slide)\s*/i, "")
+        .trim();
+      await handleComposeDeck({
+        deck_id: plan.suggested_deck_id,
+        enable_morph_transitions: true,
+        meta: rawTitle ? { deck_title: rawTitle.toUpperCase() } : undefined,
+      });
+      return;
+    }
     await handleComposeSlide({
       template_id: analysisResult.recommended_template || "tpl_editorial_kpi",
-      theme: "modern_dark",
+      theme: "clean_light",
       bundle_steps: analysisResult.steps || [],
     });
   };
