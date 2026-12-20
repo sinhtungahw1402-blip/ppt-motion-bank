@@ -408,12 +408,138 @@ def _s20():
     return img
 
 
+
+def _big_font(size):
+    from PIL import ImageFont
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",):
+        try:
+            return ImageFont.truetype(path, size)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+# ---- Tranh isometric trong suốt cho bộ Báo cáo Morph (vẽ gốc bằng hình học) ----
+
+def _iso_diamond(d, cx, cy, rx, ry, fill, outline=None, width=1):
+    d.polygon([(cx, cy - ry), (cx + rx, cy), (cx, cy + ry), (cx - rx, cy)],
+              fill=fill, outline=outline, width=width)
+
+
+def _iso_platform():
+    """Sân isometric: bệ nhiều lớp, laptop biểu đồ, người, chip % và cột số liệu."""
+    img = Image.new("RGBA", (1200, 900), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # bệ 3 lớp
+    for i, (dy, c) in enumerate([(70, (30, 27, 120, 255)), (46, (49, 46, 160, 255)), (22, (67, 56, 202, 255))]):
+        _iso_diamond(d, 600, 640 + dy, 470, 235, c)
+        d.polygon([(130, 640 + dy), (600, 875 + dy - 24), (1070, 640 + dy), (1070, 664 + dy),
+                   (600, 899 + dy - 24), (130, 664 + dy)], fill=c)
+    _iso_diamond(d, 600, 640, 470, 235, (99, 102, 241, 255))
+    _iso_diamond(d, 600, 640, 400, 200, (129, 140, 248, 255))
+    # laptop: đế + màn hình biểu đồ
+    d.polygon([(430, 640), (700, 505), (880, 595), (610, 730)], fill=(226, 232, 255, 255))
+    d.polygon([(430, 640), (610, 730), (610, 752), (430, 662)], fill=(148, 163, 255, 255))
+    d.polygon([(610, 730), (880, 595), (880, 617), (610, 752)], fill=(99, 102, 241, 255))
+    # màn hình dựng đứng (hình bình hành)
+    d.polygon([(700, 505), (880, 595), (880, 300), (700, 210)], fill=(15, 23, 80, 255))
+    d.polygon([(716, 492), (864, 566), (864, 314), (716, 240)], fill=(224, 242, 254, 255))
+    # biểu đồ cột + đường trên màn hình
+    bars = [(0.12, 0.45), (0.32, 0.70), (0.52, 0.55), (0.72, 0.88)]
+    for fx, fh in bars:
+        x0 = 716 + 148 * fx
+        y_base = 492 + 74 * fx
+        d.polygon([(x0, y_base), (x0 + 26, y_base + 13), (x0 + 26, y_base + 13 - 210 * fh),
+                   (x0, y_base - 210 * fh)], fill=(14, 165, 233, 255))
+    pts = [(716 + 148 * fx + 13, 492 + 74 * fx - 210 * fh - 26) for fx, fh in bars]
+    d.line(pts, fill=(37, 99, 235, 255), width=9, joint="curve")
+    for x, y in pts:
+        d.ellipse([x - 11, y - 11, x + 11, y + 11], fill=(255, 255, 255, 255),
+                  outline=(37, 99, 235, 255), width=6)
+    # người đứng chỉ biểu đồ
+    d.ellipse([520, 330, 584, 394], fill=(255, 205, 170, 255))
+    d.pieslice([520, 322, 584, 386], 180, 360, fill=(30, 27, 75, 255))
+    d.polygon([(532, 398), (574, 398), (582, 520), (526, 520)], fill=(37, 99, 235, 255))
+    d.line([(566, 430), (660, 380)], fill=(37, 99, 235, 255), width=26)
+    d.line([(540, 520), (532, 640)], fill=(30, 41, 82, 255), width=30)
+    d.line([(566, 520), (588, 636)], fill=(30, 41, 82, 255), width=30)
+    # chip % bay + thẻ số liệu
+    d.rounded_rectangle([330, 250, 470, 350], 28, fill=(124, 58, 237, 255))
+    d.text((368, 262), "%", fill=(255, 255, 255, 255), font=_big_font(64))
+    d.rounded_rectangle([880, 180, 1040, 300], 24, fill=(8, 145, 178, 255))
+    for i, bh in enumerate([46, 74, 58]):
+        x = 908 + i * 42
+        d.rectangle([x, 278 - bh, x + 26, 278], fill=(207, 250, 254, 255))
+    # cột mũi tên tăng trưởng trái
+    d.polygon([(300, 640), (348, 616), (348, 420), (300, 444)], fill=(56, 189, 248, 255))
+    d.polygon([(300, 444), (348, 420), (372, 452), (324, 478)], fill=(14, 165, 233, 255))
+    d.polygon([(276, 470), (324, 444), (300, 380)], fill=(125, 211, 252, 255))
+    return img
+
+
+def _iso_cylinder():
+    """Trụ tròn isometric có màn hình và biểu đồ trên đỉnh."""
+    img = Image.new("RGBA", (800, 1000), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([150, 330, 650, 920], fill=(37, 99, 235, 255))
+    d.rectangle([150, 330, 330, 920], fill=(59, 130, 246, 255))
+    d.rectangle([520, 330, 650, 920], fill=(29, 78, 216, 255))
+    d.ellipse([150, 800, 650, 1040], fill=(29, 78, 216, 255))
+    d.ellipse([150, 210, 650, 450], fill=(147, 197, 253, 255))
+    d.ellipse([205, 245, 595, 415], fill=(219, 234, 254, 255))
+    for y in (560, 700):
+        d.arc([150, y - 120, 650, y + 120], 0, 180, fill=(147, 197, 253, 160), width=7)
+    # màn hình + cột trên đỉnh
+    d.polygon([(430, 330), (580, 260), (580, 90), (430, 160)], fill=(15, 23, 80, 255))
+    d.polygon([(444, 316), (566, 258), (566, 110), (444, 168)], fill=(224, 242, 254, 255))
+    d.line([(456, 270), (492, 220), (524, 240), (556, 180)], fill=(14, 165, 233, 255), width=10)
+    for i, bh in enumerate([70, 110, 88]):
+        x = 250 + i * 52
+        d.rectangle([x, 330 - bh, x + 34, 330], fill=[(124, 58, 237, 255), (14, 165, 233, 255), (45, 212, 191, 255)][i])
+    d.ellipse([330, 150, 382, 202], fill=(255, 205, 170, 255))
+    d.polygon([(338, 206), (376, 206), (382, 300), (334, 300)], fill=(37, 99, 235, 255))
+    return img
+
+
+def _iso_tower():
+    """Tháp khối isometric có bàn làm việc trên đỉnh."""
+    img = Image.new("RGBA", (800, 1000), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # thân tháp
+    d.polygon([(220, 420), (400, 330), (400, 950), (220, 950)], fill=(37, 99, 235, 255))
+    d.polygon([(400, 330), (580, 420), (580, 950), (400, 950)], fill=(29, 78, 216, 255))
+    for i in range(6):
+        y = 470 + i * 78
+        d.line([(238, y), (382, y - 72)], fill=(147, 197, 253, 170), width=6)
+        d.line([(418, y - 72), (562, y)], fill=(96, 165, 250, 170), width=6)
+    _iso_diamond(d, 400, 420, 210, 105, (67, 56, 202, 255))
+    _iso_diamond(d, 400, 404, 210, 105, (99, 102, 241, 255))
+    # bàn + màn hình + người
+    d.polygon([(330, 400), (470, 330), (540, 366), (400, 436)], fill=(226, 232, 255, 255))
+    d.polygon([(470, 330), (540, 366), (540, 216), (470, 180)], fill=(15, 23, 80, 255))
+    d.polygon([(482, 322), (528, 346), (528, 228), (482, 204)], fill=(165, 243, 252, 255))
+    d.ellipse([352, 252, 404, 304], fill=(255, 205, 170, 255))
+    d.polygon([(360, 308), (398, 308), (404, 396), (356, 396)], fill=(249, 115, 22, 255))
+    d.rounded_rectangle([250, 190, 340, 268], 20, fill=(124, 58, 237, 255))
+    d.text((272, 202), "#", fill=(255, 255, 255, 255), font=_big_font(52))
+    d.rounded_rectangle([560, 150, 650, 228], 20, fill=(8, 145, 178, 255))
+    return img
+
+
+ISO_ART = {"iso_platform": _iso_platform, "iso_cylinder": _iso_cylinder, "iso_tower": _iso_tower}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in SCENES.items():
         img = fn()
         path = OUT / f"{name}.jpg"
         img.save(path, quality=86)
+        print(path.name, path.stat().st_size // 1024, "KB")
+    for name, fn in ISO_ART.items():
+        img = fn()
+        path = OUT / f"{name}.png"
+        img.save(path)
         print(path.name, path.stat().st_size // 1024, "KB")
 
 

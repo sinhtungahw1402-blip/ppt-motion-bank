@@ -438,7 +438,7 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 20
+    assert len(decks) == 21
     assert len(res_list.json()["motion_profiles"]) == 8
 
     fake_ppt = MagicMock()
@@ -485,13 +485,13 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 20
+        assert fake_ppt.StartNewUndoEntry.call_count == 21
 
 
 def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    assert len({d["layout_family"] for d in decks}) == 20
-    assert len({d["hero_image"] for d in decks}) == 20
+    assert len({d["layout_family"] for d in decks}) == len(decks) == 21
+    assert len({d["hero_image"] for d in decks}) == len(decks)
     missing = [d for d in decks
                if not (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()]
     if missing:
@@ -505,7 +505,7 @@ def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient)
 
 def test_extra_decks_geometry_signatures_differ(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    extra_ids = [d["id"] for d in decks]  # cả 20 bộ phải khác nhau về hình học
+    extra_ids = [d["id"] for d in decks if d["id"] != "deck_iso_report_morph"]
     signatures = {}
     for deck_id in extra_ids:
         calls = []
@@ -672,3 +672,75 @@ def test_transition_preset_apply_mocked_com(isolated_client: TestClient):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
+
+
+def test_iso_report_morph_continuity(isolated_client: TestClient):
+    """Bộ isometric xanh: 20 slide, mọi slide Morph, đối tượng !! liên tục
+    giữa các slide liên tiếp để PowerPoint nội suy chuyển động mượt."""
+    from backend.engine import deck_composer as dc
+    from backend.preset_store import PresetStore
+
+    store = PresetStore(
+        default_bank_path=ROOT / "backend" / "presets" / "default_bank.json",
+        user_bank_dir_override=ROOT / "backend" / "presets",
+    )
+    preset_map = {p["id"]: p for p in store.list_presets()}
+    # tranh iso phải tồn tại (sinh khi build; test tự sinh nếu thiếu)
+    if not (ROOT / "backend" / "assets" / "images" / "iso_platform.png").exists():
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import generate_deck_art
+        generate_deck_art.main()
+
+    slides_names = []
+    transitions = []
+    fake_ppt = MagicMock(); fake_win = MagicMock(); fake_pres = MagicMock()
+    fake_pres.PageSetup.SlideWidth = 960.0; fake_pres.PageSetup.SlideHeight = 540.0
+    fake_pres.Slides.Count = 1
+    counter = {"n": 1}
+
+    def add_slide(pos, layout):
+        counter["n"] += 1
+        s = MagicMock(); s.SlideIndex = counter["n"]
+        s.TimeLine.MainSequence.Count = 0
+        eff = MagicMock(); eff.Behaviors.Count = 1
+        s.TimeLine.MainSequence.AddEffect.return_value = eff
+        names = []
+        slides_names.append(names)
+        transitions.append(s.SlideShowTransition)
+
+        def shape(t, x, y, w, h):
+            m = MagicMock(Id=10)
+            type(m).Name = property(lambda self: getattr(self, "_name", ""),
+                                    lambda self, v: (setattr(self, "_name", v), names.append(v)))
+            return m
+
+        def textbox(o, x, y, w, h):
+            return shape(0, x, y, w, h)
+
+        def picture(path, link, save, x, y, w, h):
+            return shape(13, x, y, w, h)
+
+        s.Shapes.AddShape.side_effect = shape
+        s.Shapes.AddTextbox.side_effect = textbox
+        s.Shapes.AddPicture.side_effect = picture
+        return s
+
+    fake_pres.Slides.Add.side_effect = add_slide
+    fake_ppt.ActivePresentation = fake_pres
+    fake_win.View.Slide.SlideIndex = 1
+    with patch("backend.engine.deck_composer.get_active_powerpoint",
+               return_value=(fake_ppt, fake_win)):
+        result = dc.generate_deck_system(preset_map, "deck_iso_report_morph")
+
+    assert len(slides_names) == 20, f"phải có 20 slide, thấy {len(slides_names)}"
+    # mọi slide đều bật Morph (3954)
+    for tr in transitions:
+        assert tr.EntryEffect == 3954
+    # liên tục Morph: mỗi cặp slide liên tiếp chia sẻ ít nhất 2 đối tượng !!
+    morph_sets = [{n for n in names if n.startswith("!!")} for names in slides_names]
+    for i in range(len(morph_sets) - 1):
+        shared = morph_sets[i] & morph_sets[i + 1]
+        assert len(shared) >= 2, f"slide {i+1}->{i+2} chỉ chia sẻ {shared}"
+    # số mục lục phóng to ở slide chia phần
+    assert "!!num01" in morph_sets[2] and "!!num01" in morph_sets[3]
+    assert "!!iso_platform" in morph_sets[0] and "!!iso_platform" in morph_sets[1]

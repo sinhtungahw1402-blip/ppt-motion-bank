@@ -1,3 +1,10 @@
+## PPT Motion Bank v1.8.0
+
+- Thêm bộ mẫu mới "Báo Cáo Tổng Kết Isometric Xanh — Morph Xuyên Suốt" (20 slide), dựng lại kỹ thuật từ video mẫu: nền xanh gradient, vệt sáng chéo, sân isometric, tấm kính, số 01-04 khổ lớn, thanh tiêu đề slide nội dung trắng.
+- Morph thật ở mọi slide: cùng đối tượng (sân isometric, số mục lục, tấm kính, thanh tiêu đề, vệt sáng) di chuyển/biến hình liên tục giữa các slide liên tiếp; số 01-04 ở mục lục phóng to thành số chia phần, slide cảm ơn Morph khép vòng về bố cục bìa.
+- Tranh isometric gốc tự vẽ (sân laptop biểu đồ, trụ tròn, tháp khối) sinh tự động khi build.
+- Test tự động kiểm tra 20 slide, Morph bật ở mọi slide và tính liên tục đối tượng Morph giữa từng cặp slide liên tiếp.
+
 ## PPT Motion Bank v1.7.0
 
 - Sửa lại toàn bộ 20 bộ slide mẫu: bỏ hẳn khuôn thẻ KPI/lưới 2x2 dùng chung khiến bộ nào cũng có slide mấy ô giống nhau.

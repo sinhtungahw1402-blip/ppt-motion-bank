@@ -27,6 +27,7 @@ from backend.engine.template_composer import (
     _set_bg,
     _style_text,
 )
+from backend.engine.deck_iso_report import build_iso_report
 from backend.engine.deck_scenes import (
     AGENDA_SCENES,
     COMPARE_SCENES,
@@ -368,6 +369,33 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
         },
     },
     {
+        "id": "deck_iso_report_morph",
+        "name": "Báo Cáo Tổng Kết Isometric Xanh — Morph Xuyên Suốt (20 Slide)",
+        "category": "business",
+        "motion_profile": "isometric_tech",
+        "slide_count": 20,
+        "theme": "clean_light",
+        "inspiration": "Video mẫu báo cáo tổng kết isometric xanh thầy gửi 20/12/2026 — Morph thật giữa mọi slide",
+        "description": "Dựng lại kỹ thuật của video mẫu: nền xanh gradient + vệt sáng chéo, sân isometric, tấm kính, số 01-04 khổ lớn; cùng đối tượng Morph di chuyển/biến hình xuyên suốt 20 slide (bìa → lời nói đầu → mục lục → 4 phần Đánh giá/Hoàn thành/Thiếu sót/Kế hoạch → cảm ơn).",
+        "slides_outline": [
+            "1. Bìa Mẫu Báo Cáo + Sân Isometric",
+            "2. Lời Nói Đầu (Tấm Kính + Dải Isometric)",
+            "3. Nội Dung 4 Thẻ Kính 01-04",
+            "4. Chia Phần 01 Đánh Giá (Morph Số Phóng To)",
+            "5-10. Nội Dung Nền Trắng: Trụ Giữa, Banner, Danh Sách, 3 Cột, Cung Tròn, Ô Biểu Tượng",
+            "11. Chia Phần 02 Hoàn Thành",
+            "12-15. Thẻ Dọc, Bảng Số Liệu, Ảnh + Kính, Biểu Đồ Cột",
+            "16-17. Chia Phần 03 Thiếu Sót + Bốn Tấm Kính",
+            "18-19. Chia Phần 04 Kế Hoạch + Tháp Trung Tâm",
+            "20. Thank You (Morph Khép Vòng Về Bìa)",
+        ],
+        "default_meta": {
+            "deck_title": "MẪU BÁO CÁO",
+            "subtitle": "TỔNG KẾT CUỐI NĂM",
+            "author": "Đơn vị báo cáo · Năm 2026",
+        },
+    },
+    {
         "id": "deck_startup_pitch",
         "name": "Gọi Vốn Startup / Pitch Deck (6 Slide · Bùng nổ)",
         "category": "business",
@@ -634,6 +662,7 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "fullbleed_nature": "Thiên nhiên tràn viền · ảnh toàn màn, dải chữ kính",
     "ribbon_flag": "Ruy băng đại hội · cờ sao, thẻ quạt mục lục",
     "mosaic_portfolio": "Mosaic portfolio · mảnh ghép ảnh, chữ tối thiểu",
+    "iso_morph_report": "Isometric xanh Morph xuyên suốt · sân 3D, tấm kính, số 01-04",
 }
 
 DECK_DESIGN: Dict[str, Dict[str, str]] = {
@@ -657,6 +686,7 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_environment_green": {"family": "fullbleed_nature", "hero": "deck_environment.jpg"},
     "deck_youth_union": {"family": "ribbon_flag", "hero": "deck_youth_union.jpg"},
     "deck_personal_portfolio": {"family": "mosaic_portfolio", "hero": "deck_portfolio.jpg"},
+    "deck_iso_report_morph": {"family": "iso_morph_report", "hero": "iso_platform.png"},
 }
 
 # Ngữ cảnh dựng deck hiện tại (profile/family/hero) để mọi builder dùng đúng
@@ -1664,7 +1694,18 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if did == "deck_ceremonial_report":
+            if did == "deck_iso_report_morph":
+                # Morph thật ở mọi slide, kể cả bìa, đúng cơ chế video mẫu
+                def _iso_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_iso_report(
+                    _iso_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif did == "deck_ceremonial_report":
                 total_effects += _build_cover_slide(_new_slide(False), slide_w, slide_h, theme, merged_meta, preset_map, click_mode, items_per_click)
                 total_effects += _build_agenda_or_stepped_slide(
                     _new_slide(), slide_w, slide_h, theme, "NỘI DUNG BÁO CÁO TỔNG KẾT",
