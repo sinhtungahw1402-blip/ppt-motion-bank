@@ -1,3 +1,7 @@
+## PPT Motion Bank v2.5.0
+
+- Thêm bộ "Báo Cáo Hồng Toán 8 Đường Tròn — Đường Sách Morph Xuyên Suốt (20 Slide)" học riêng từ video thầy gửi, giữ nguyên nội dung báo cáo trong video: bìa hồng con đường sách trên mây, nội dung chính 4 thẻ I-IV, chia phần thẻ trắng, tính cấp thiết, ghim mục tiêu 4 màu, đối tượng/phương pháp, cơ sở lý luận mũ tốt nghiệp trên sách, thực trạng khảo sát, biện pháp 1-3 pill cam, thực nghiệm, kết luận, ưu/hạn chế, phương hướng, triển khai, tài liệu tham khảo, cảm ơn Morph khép vòng về bìa. Họa tiết vẽ gốc.
+
 ## PPT Motion Bank v2.4.0
 
 - Thêm bộ "Báo Cáo Biện Pháp Vàng — Đám Mây Morph Xuyên Suốt (14 Slide)" học riêng từ video thầy gửi: bìa vàng đám mây trắng với sách/mũ/cặp, mục lục 5 pill + cô giáo, chấm số bay thành thanh tiến trình góc phải, cán cân thuận lợi 6 nội dung, cây khó khăn 5 nhánh, thẻ biện pháp 1-4, chi tiết nền vàng, ghim lộ trình, khung viền, thẻ ruy băng, mũi tên hiệu quả, cột ảnh, bia mục tiêu khuyến nghị, cảm ơn Morph khép vòng về bìa. Họa tiết vẽ gốc.

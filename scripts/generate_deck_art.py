@@ -732,6 +732,85 @@ def _teacher_girl():
 REPORT_ART = {"school_items": _school_items, "teacher_girl": _teacher_girl}
 
 
+def _pink_books():
+    """Con đường sách cong trên mây gốc nền trong suốt."""
+    img = Image.new("RGBA", (900, 620), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.pieslice([-200, 180, 820, 760], 180, 360, fill=(255, 183, 140, 255))
+    d.pieslice([-120, 240, 760, 760], 180, 360, fill=(255, 224, 196, 255))
+    for i, (x, y, wdt, hgt) in enumerate([(120, 300, 150, 230), (330, 240, 130, 200),
+                                          (520, 190, 115, 180), (680, 150, 100, 160)]):
+        d.rounded_rectangle([x, y, x + wdt, y + hgt], 12, fill=(249, 140, 90, 255))
+        d.rectangle([x + wdt - 18, y + 8, x + wdt, y + hgt - 8], fill=(255, 244, 230, 255))
+        d.rounded_rectangle([x + 18, y + 34, x + wdt - 38, y + 92], 8, fill=(186, 230, 253, 255))
+    for x, y, r in [(60, 500, 90), (220, 530, 110), (430, 545, 95), (640, 530, 115), (800, 500, 90)]:
+        d.ellipse([x - r, y - r // 2, x + r, y + r // 2], fill=(255, 255, 255, 255))
+    return img
+
+
+def _boy_student():
+    """Học sinh nam hoạt hình cách điệu gốc nền trong suốt."""
+    img = Image.new("RGBA", (460, 640), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([70, 300, 170, 470], 45, fill=(244, 114, 182, 255))   # cặp
+    d.ellipse([140, 60, 330, 290], fill=(255, 224, 196, 255))                  # mặt
+    d.pieslice([130, 30, 345, 250], 180, 360, fill=(90, 55, 35, 255))          # tóc
+    d.ellipse([185, 165, 215, 205], fill=(30, 30, 30, 255))
+    d.ellipse([260, 165, 290, 205], fill=(30, 30, 30, 255))
+    d.arc([200, 205, 275, 265], 10, 170, fill=(190, 60, 60, 255), width=9)
+    d.ellipse([160, 215, 195, 240], fill=(253, 186, 200, 255))
+    d.ellipse([285, 215, 320, 240], fill=(253, 186, 200, 255))
+    d.polygon([(165, 300), (315, 300), (330, 450), (150, 450)], fill=(250, 204, 21, 255))
+    d.polygon([(225, 300), (255, 300), (240, 380)], fill=(239, 68, 68, 255))
+    d.line([(175, 330), (70, 230)], fill=(255, 224, 196, 255), width=34)
+    d.line([(310, 330), (415, 225)], fill=(255, 224, 196, 255), width=34)
+    d.rectangle([165, 450, 235, 540], fill=(96, 165, 250, 255))
+    d.rectangle([250, 450, 320, 540], fill=(59, 130, 246, 255))
+    d.rectangle([180, 540, 215, 595], fill=(255, 224, 196, 255))
+    d.rectangle([270, 540, 305, 595], fill=(255, 224, 196, 255))
+    d.ellipse([160, 585, 240, 620], fill=(239, 68, 68, 255))
+    d.ellipse([255, 585, 335, 620], fill=(239, 68, 68, 255))
+    return img
+
+
+def _bulb_book():
+    """Sách mở và bóng đèn ý tưởng gốc nền trong suốt."""
+    img = Image.new("RGBA", (640, 520), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(320, 300), (80, 240), (80, 460), (320, 500)], fill=(255, 255, 255, 255))
+    d.polygon([(320, 300), (560, 240), (560, 460), (320, 500)], fill=(254, 243, 199, 255))
+    d.polygon([(320, 300), (60, 235), (60, 475), (320, 515)], outline=(249, 115, 22, 255), width=10)
+    d.polygon([(320, 300), (580, 235), (580, 475), (320, 515)], outline=(249, 115, 22, 255), width=10)
+    d.ellipse([235, 40, 405, 250], fill=(250, 204, 21, 255))
+    d.rectangle([285, 240, 355, 300], fill=(100, 116, 139, 255))
+    for x1, y1, x2, y2 in [(320, 10, 320, 45), (180, 60, 215, 90), (460, 60, 425, 90),
+                           (150, 170, 195, 175), (490, 170, 445, 175)]:
+        d.line([(x1, y1), (x2, y2)], fill=(245, 158, 11, 255), width=12)
+    return img
+
+
+def _alarm_clock():
+    """Đồng hồ báo thức gốc nền trong suốt."""
+    img = Image.new("RGBA", (480, 520), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([60, 40, 190, 150], fill=(250, 204, 21, 255))
+    d.ellipse([290, 40, 420, 150], fill=(250, 204, 21, 255))
+    d.ellipse([70, 110, 410, 450], fill=(244, 114, 182, 255))
+    d.ellipse([105, 145, 375, 415], fill=(255, 255, 255, 255))
+    for x, y in [(240, 165), (240, 380), (125, 280), (340, 280)]:
+        d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=(244, 114, 182, 255))
+    d.line([(240, 280), (240, 195)], fill=(30, 30, 30, 255), width=14)
+    d.line([(240, 280), (310, 310)], fill=(30, 30, 30, 255), width=12)
+    d.ellipse([228, 268, 252, 292], fill=(239, 68, 68, 255))
+    d.line([(140, 440), (110, 500)], fill=(244, 114, 182, 255), width=20)
+    d.line([(340, 440), (370, 500)], fill=(244, 114, 182, 255), width=20)
+    return img
+
+
+PINK_ART = {"pink_books": _pink_books, "boy_student": _boy_student,
+            "bulb_book": _bulb_book, "alarm_clock": _alarm_clock}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in SCENES.items():
@@ -739,7 +818,7 @@ def main():
         path = OUT / f"{name}.jpg"
         img.save(path, quality=86)
         print(path.name, path.stat().st_size // 1024, "KB")
-    for name, fn in {**ISO_ART, **FESTIVAL_ART, **XMAS_ART, **REPORT_ART}.items():
+    for name, fn in {**ISO_ART, **FESTIVAL_ART, **XMAS_ART, **REPORT_ART, **PINK_ART}.items():
         img = fn()
         path = OUT / f"{name}.png"
         img.save(path)

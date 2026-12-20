@@ -29,6 +29,7 @@ from backend.engine.template_composer import (
 )
 from backend.engine.deck_festival import build_festival_deck
 from backend.engine.deck_iso_report import build_iso_report
+from backend.engine.deck_pink import build_pink_deck
 from backend.engine.deck_report import build_report_deck
 from backend.engine.deck_xmas import build_xmas_deck
 from backend.engine.deck_morph_themes import MORPH_THEMES, build_morph_theme_deck
@@ -669,6 +670,22 @@ _MORPH_DECK_DEFS = [
 
 DECK_TEMPLATES = [
     {
+        "id": "deck_pink_math8_morph",
+        "name": "Báo Cáo Hồng Toán 8 Đường Tròn — Đường Sách Morph Xuyên Suốt (20 Slide)",
+        "category": "morph",
+        "motion_profile": "kinetic_bounce",
+        "slide_count": 20,
+        "theme": "clean_light",
+        "inspiration": "Video Báo cáo biện pháp Toán 8 thầy gửi — Morph thật xuyên suốt",
+        "description": "Bộ Morph học riêng từ video: bìa hồng con đường sách trên mây, nội dung chính 4 thẻ I-IV, chia phần thẻ trắng + học sinh/sách bóng đèn, đầu trang hồng mũ tốt nghiệp, ghim mục tiêu 4 màu, mũ tốt nghiệp trên sách, pill cam biện pháp 1-3, cảm ơn khép vòng về bìa.",
+        "slides_outline": ["1. Bìa hồng", "2. Nội dung chính", "3. I. Mở đầu", "4-6. Tính cấp thiết, mục tiêu, đối tượng",
+                           "7. II. Nội dung biện pháp", "8-14. Cơ sở lý luận, thực trạng, biện pháp 1-3, thực nghiệm",
+                           "15. III. Kết luận", "16-18. Ưu/hạn chế, phương hướng, triển khai",
+                           "19. IV. Tài liệu tham khảo", "20. Cảm ơn"],
+        "default_meta": {"deck_title": "NĂNG LỰC TƯ DUY HÌNH HỌC QUA DẠY HỌC CHỦ ĐỀ “ĐƯỜNG TRÒN”",
+                         "subtitle": "BÁO CÁO BIỆN PHÁP TOÁN 8", "author": "Giáo viên: ..."},
+    },
+    {
         "id": "deck_report_measure_morph",
         "name": "Báo Cáo Biện Pháp Vàng — Đám Mây Morph Xuyên Suốt (14 Slide)",
         "category": "morph",
@@ -757,6 +774,7 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "festival_water": "Thổ cẩm Morph xuyên suốt · chiêng đồng, trống đồng, ché rượu cần",
     "xmas_quiz": "Game Giáng Sinh Morph · kệ quà, bảng gỗ thể lệ, đáp án đỏ/xanh",
     "report_measure": "Báo cáo biện pháp Morph · đám mây vàng, chấm tiến trình, cán cân",
+    "pink_math8": "Báo cáo hồng Morph · đường sách trên mây, thẻ I-IV, pill cam",
     **{f"morph_{k}": f"Morph xuyên suốt · {k}" for k in
        ("heritage", "philosophy", "ai_measure", "culture", "pink_math",
         "homeroom", "yellow_history", "craft_village", "member_intro")},
@@ -787,6 +805,7 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_festival_water_morph": {"family": "festival_water", "hero": "festival_gongs.png"},
     "deck_xmas_quiz_morph": {"family": "xmas_quiz", "hero": "xmas_tree.png"},
     "deck_report_measure_morph": {"family": "report_measure", "hero": "school_items.png"},
+    "deck_pink_math8_morph": {"family": "pink_math8", "hero": "pink_books.png"},
     **{d[0]: {"family": f"morph_{d[1]}", "hero": MORPH_THEMES[d[1]]["hero"]}
        for d in _MORPH_DECK_DEFS},
 }
@@ -1795,7 +1814,17 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if did == "deck_report_measure_morph":
+            if did == "deck_pink_math8_morph":
+                def _pink_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_pink_deck(
+                    _pink_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif did == "deck_report_measure_morph":
                 def _report_slide() -> Any:
                     s = _new_slide()
                     if enable_morph_transitions:
