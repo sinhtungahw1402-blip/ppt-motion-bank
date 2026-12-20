@@ -438,7 +438,7 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 14
+    assert len(decks) == 16
     assert len(res_list.json()["motion_profiles"]) == 8
 
     fake_ppt = MagicMock()
@@ -485,12 +485,12 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 14
+        assert fake_ppt.StartNewUndoEntry.call_count == 16
 
 
 def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    assert len({d["layout_family"] for d in decks}) == len(decks) == 14
+    assert len({d["layout_family"] for d in decks}) == len(decks) == 16
     assert all(d["hero_image"] for d in decks)
     missing = [d for d in decks
                if not (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()]

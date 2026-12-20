@@ -1,3 +1,11 @@
+## PPT Motion Bank v2.7.0
+
+- Thêm bộ "Triết Học Cái Chung – Cái Riêng — Bảo Tàng Morph Xuyên Suốt (13 Slide)" học riêng từ video thầy gửi, giữ nguyên nội dung triết học trong video: bìa đỏ vòng trăng vàng, nội dung parchment dấu sáp I-IV, cái riêng/cái chung/cái đơn nhất với ví dụ và khung oval vàng, phòng bảo tàng gỗ, duy vật biện chứng Thứ nhất–Thứ tư, ý nghĩa phương pháp luận vòm cung tượng, trích dẫn Lê-nin dải phim, bài học nhận thức gia đình/nhà trường, cảm ơn đỏ Morph khép vòng về bìa. Họa tiết hiền triết/tượng/bồ câu vẽ gốc.
+
+## PPT Motion Bank v2.6.0
+
+- Thêm bộ "Báo Cáo AI Khung Công Nghệ — Robot Morph Xuyên Suốt (16 Slide)" học riêng từ video thầy gửi, giữ nội dung báo cáo trong video: bìa khung xanh công nghệ, nội dung chính sóng trắng 4 khiên Phần 1-4, thanh bên khiên Morph theo phần đang học, robot trên sách 4 hộp, mục tiêu/ý nghĩa, thuận lợi vòng donut, khó khăn robot trong ống, bảng lớp 4 thẻ 01-04 + bàn học, robot ngồi bàn laptop, hình ảnh thực tế, đường cong AI khảo sát/phân nhóm/gợi ý vị trí, kết quả 3 thẻ, bóng đèn 4 pill, kết luận quạt 5, cảm ơn vòng trống đồng xanh. Họa tiết robot/bóng đèn/bàn isometric vẽ gốc.
+
 ## PPT Motion Bank v2.5.0
 
 - Thêm bộ "Báo Cáo Hồng Toán 8 Đường Tròn — Đường Sách Morph Xuyên Suốt (20 Slide)" học riêng từ video thầy gửi, giữ nguyên nội dung báo cáo trong video: bìa hồng con đường sách trên mây, nội dung chính 4 thẻ I-IV, chia phần thẻ trắng, tính cấp thiết, ghim mục tiêu 4 màu, đối tượng/phương pháp, cơ sở lý luận mũ tốt nghiệp trên sách, thực trạng khảo sát, biện pháp 1-3 pill cam, thực nghiệm, kết luận, ưu/hạn chế, phương hướng, triển khai, tài liệu tham khảo, cảm ơn Morph khép vòng về bìa. Họa tiết vẽ gốc.

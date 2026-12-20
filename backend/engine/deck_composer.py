@@ -29,6 +29,8 @@ from backend.engine.template_composer import (
 )
 from backend.engine.deck_festival import build_festival_deck
 from backend.engine.deck_iso_report import build_iso_report
+from backend.engine.deck_ai import build_ai_deck
+from backend.engine.deck_philo import build_philo_deck
 from backend.engine.deck_pink import build_pink_deck
 from backend.engine.deck_report import build_report_deck
 from backend.engine.deck_xmas import build_xmas_deck
@@ -670,6 +672,36 @@ _MORPH_DECK_DEFS = [
 
 DECK_TEMPLATES = [
     {
+        "id": "deck_philo_morph",
+        "name": "Triết Học Cái Chung – Cái Riêng — Bảo Tàng Morph Xuyên Suốt (13 Slide)",
+        "category": "morph",
+        "motion_profile": "silk_editorial",
+        "slide_count": 13,
+        "theme": "clean_light",
+        "inspiration": "Video Triết học Mác–Lê-nin thầy gửi — Morph thật xuyên suốt",
+        "description": "Bộ Morph học riêng từ video: bìa đỏ vòng trăng vàng bồ câu, nội dung parchment dấu sáp I-IV hiền triết đọc sách, cái riêng polaroid thẻ ví dụ, cái chung/cái đơn nhất khung oval vàng, phòng bảo tàng gỗ tượng hai bên, duy vật biện chứng, Thứ 3/Thứ 4 nền nâu, vòm cung ý nghĩa phương pháp luận, trích dẫn Lê-nin dải phim, bài học nhận thức polaroid, cảm ơn đỏ khép vòng.",
+        "slides_outline": ["1. Bìa đỏ Triết học", "2. Nội dung", "3-5. Khái niệm cái riêng/chung/đơn nhất",
+                           "6-8. Mối quan hệ biện chứng", "9. Ý nghĩa phương pháp luận",
+                           "10. Trích dẫn Lê-nin", "11-12. Bài học nhận thức", "13. Cảm ơn"],
+        "default_meta": {"deck_title": "TRIẾT HỌC", "subtitle": "Cặp phạm trù cái chung và cái riêng",
+                         "author": "Bài thuyết trình Triết học"},
+    },
+    {
+        "id": "deck_ai_measure_morph",
+        "name": "Báo Cáo AI Khung Công Nghệ — Robot Morph Xuyên Suốt (16 Slide)",
+        "category": "morph",
+        "motion_profile": "isometric_tech",
+        "slide_count": 16,
+        "theme": "clean_light",
+        "inspiration": "Video Báo cáo biện pháp AI thầy gửi — Morph thật xuyên suốt",
+        "description": "Bộ Morph học riêng từ video: bìa khung xanh công nghệ robot góc phải, nội dung chính sóng trắng 4 khiên Phần 1-4, thanh bên khiên Morph theo phần đang học, robot trên sách, thuận lợi donut, khó khăn ống robot, bảng lớp 4 thẻ, robot bàn laptop, hình ảnh thực tế, đường cong AI, kết quả 3 thẻ, bóng đèn 4 pill, kết luận quạt 5, cảm ơn vòng trống đồng xanh.",
+        "slides_outline": ["1. Bìa công nghệ", "2. Nội dung chính", "3-6. Phần 1 Lý do chọn đề tài",
+                           "7-12. Phần 2 Nội dung biện pháp", "13-14. Phần 3 Kết quả",
+                           "15. Phần 4 Kết luận", "16. Cảm ơn"],
+        "default_meta": {"deck_title": "ỨNG DỤNG TRÍ TUỆ NHÂN TẠO TRONG THIẾT KẾ TRÒ CHƠI VÀ HÌNH ẢNH SÁNG TẠO TRONG DẠY HỌC GIÚP HỌC SINH HỨNG THÚ HƠN",
+                         "subtitle": "BÁO CÁO BIỆN PHÁP", "author": "GIÁO VIÊN: ...      ĐƠN VỊ: ..."},
+    },
+    {
         "id": "deck_pink_math8_morph",
         "name": "Báo Cáo Hồng Toán 8 Đường Tròn — Đường Sách Morph Xuyên Suốt (20 Slide)",
         "category": "morph",
@@ -775,6 +807,8 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "xmas_quiz": "Game Giáng Sinh Morph · kệ quà, bảng gỗ thể lệ, đáp án đỏ/xanh",
     "report_measure": "Báo cáo biện pháp Morph · đám mây vàng, chấm tiến trình, cán cân",
     "pink_math8": "Báo cáo hồng Morph · đường sách trên mây, thẻ I-IV, pill cam",
+    "ai_measure_tech": "Báo cáo AI Morph · khung công nghệ, khiên phần, robot",
+    "philo_museum": "Triết học Morph · bìa đỏ, parchment dấu sáp, bảo tàng tượng",
     **{f"morph_{k}": f"Morph xuyên suốt · {k}" for k in
        ("heritage", "philosophy", "ai_measure", "culture", "pink_math",
         "homeroom", "yellow_history", "craft_village", "member_intro")},
@@ -806,6 +840,8 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_xmas_quiz_morph": {"family": "xmas_quiz", "hero": "xmas_tree.png"},
     "deck_report_measure_morph": {"family": "report_measure", "hero": "school_items.png"},
     "deck_pink_math8_morph": {"family": "pink_math8", "hero": "pink_books.png"},
+    "deck_ai_measure_morph": {"family": "ai_measure_tech", "hero": "robot_ai.png"},
+    "deck_philo_morph": {"family": "philo_museum", "hero": "sage_statue.png"},
     **{d[0]: {"family": f"morph_{d[1]}", "hero": MORPH_THEMES[d[1]]["hero"]}
        for d in _MORPH_DECK_DEFS},
 }
@@ -1814,7 +1850,27 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if did == "deck_pink_math8_morph":
+            if did == "deck_philo_morph":
+                def _philo_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_philo_deck(
+                    _philo_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif did == "deck_ai_measure_morph":
+                def _ai_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_ai_deck(
+                    _ai_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif did == "deck_pink_math8_morph":
                 def _pink_slide() -> Any:
                     s = _new_slide()
                     if enable_morph_transitions:
