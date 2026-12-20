@@ -118,8 +118,10 @@ def analyze_video_telemetry(
     motion_ratio = len(moving) / max(1, len(frames))
     travel = sum(abs(float(f.get("dx", 0.0))) + abs(float(f.get("dy", 0.0))) for f in frames)
     scaling = sum(abs(float(f.get("scale_delta", 0.0))) for f in frames)
-    morph_score = round(min(1.0, motion_ratio * 0.55 + min(travel, 1.2) * 0.25
-                            + min(scaling, 0.8) * 0.25), 3)
+    # Morph thật: đối tượng vừa dịch chuyển vừa biến đổi kích thước liên tục.
+    # Chỉ cuộn/đẩy một hướng mà không đổi kích thước thì không phải Morph.
+    morph_score = round(min(1.0, motion_ratio * 0.25 + min(travel, 1.2) * 0.20
+                            + min(scaling, 0.8) * 0.55), 3)
     is_morph_video = morph_score >= 0.42
     if is_morph_video:
         detected_morph = True
@@ -135,11 +137,14 @@ def analyze_video_telemetry(
     est_slides = max(3, min(24, len(scene_cuts) + 1))
     # Bảng màu trung bình + gợi ý bộ mẫu Morph gần nhất
     palette = _dominant_palette(frames)
-    suggested_deck = _suggest_morph_deck(palette)
+    # Nhận diện họ hiệu ứng thật trong video từ dấu vết chuyển động,
+    # không mặc định Morph/isometric.
+    signature = _effect_signature(frames, morph_score)
+    suggested_deck = _suggest_deck_by_signature(signature, palette)
     morph_plan = {
         "is_morph_video": is_morph_video,
         "morph_score": morph_score,
-        "transition": "morph_object",
+        "transition": signature["transition"],
         "transition_duration": 1.0,
         "estimated_slides": est_slides,
         "scene_cut_timestamps": scene_cuts[:24],
@@ -159,6 +164,7 @@ def analyze_video_telemetry(
         "palette": palette,
         "suggested_deck_id": suggested_deck,
         "content_title": clean_name,
+        "effect_signature": signature,
         "frames_analyzed": len(frames),
         "duration_analyzed_sec": round(duration, 2),
     }
@@ -368,3 +374,67 @@ def _suggest_morph_deck(palette: List[str]) -> str:
     r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
     return min(_MORPH_DECK_PALETTES,
                key=lambda k: sum((a - c) ** 2 for a, c in zip(_MORPH_DECK_PALETTES[k], (r, g, b))))
+
+
+def _effect_signature(frames: List[Dict[str, Any]], morph_score: float) -> Dict[str, Any]:
+    """Phân loại họ hiệu ứng chủ đạo từ telemetry: Morph, đẩy, quét, mờ dần,
+    thu phóng, bật nảy — kèm bằng chứng số liệu."""
+    n = max(1, len(frames))
+    avg_dx = sum(float(f.get("dx", 0.0)) for f in frames) / n
+    avg_dy = sum(float(f.get("dy", 0.0)) for f in frames) / n
+    avg_scale = sum(float(f.get("scale_delta", 0.0)) for f in frames) / n
+    avg_luma = sum(abs(float(f.get("luma_delta", 0.0))) for f in frames) / n
+    sweeps = sum(1 for f in frames if f.get("edge_sweep")) / n
+    spikes = sum(1 for f in frames if float(f.get("energy", 0.0)) > 0.35) / n
+    scores = {
+        "morph_object": morph_score,
+        "push_left": min(1.0, abs(avg_dx) * 6) if abs(avg_dx) > abs(avg_dy) else 0.0,
+        "push_up": min(1.0, abs(avg_dy) * 6) if abs(avg_dy) >= abs(avg_dx) else 0.0,
+        "wipe_right": min(1.0, sweeps * 1.6),
+        "fade_smooth": min(1.0, avg_luma * 8),
+        "zoom_in": min(1.0, abs(avg_scale) * 10),
+        "bounce_pop": min(1.0, spikes * 2.2),
+    }
+    dominant = max(scores, key=lambda k: scores[k])
+    labels = {
+        "morph_object": "Morph biến hình liên tục",
+        "push_left": "Đẩy ngang (Push)",
+        "push_up": "Cuộn dọc (Push Up)",
+        "wipe_right": "Quét lộ dần (Wipe)",
+        "fade_smooth": "Mờ dần (Fade)",
+        "zoom_in": "Thu phóng tiêu điểm (Zoom)",
+        "bounce_pop": "Bật nảy (Bounce/Pop)",
+    }
+    return {
+        "dominant_effect": dominant,
+        "dominant_label": labels[dominant],
+        "transition": dominant if dominant != "bounce_pop" else "zoom_in",
+        "scores": {k: round(v, 3) for k, v in scores.items()},
+        "evidence": {
+            "avg_dx": round(avg_dx, 4), "avg_dy": round(avg_dy, 4),
+            "avg_scale_delta": round(avg_scale, 4),
+            "avg_luma_delta": round(avg_luma, 4),
+            "sweep_ratio": round(sweeps, 3), "spike_ratio": round(spikes, 3),
+        },
+    }
+
+
+_SIGNATURE_DECKS = {
+    "morph_object": "deck_iso_report_morph",
+    "push_up": "deck_morph_heritage",
+    "push_left": "deck_morph_homeroom",
+    "wipe_right": "deck_morph_craft_village",
+    "fade_smooth": "deck_morph_philosophy",
+    "zoom_in": "deck_morph_pink_math",
+    "bounce_pop": "deck_morph_pink_math",
+}
+
+
+def _suggest_deck_by_signature(signature: Dict[str, Any], palette: List[str]) -> str:
+    """Bộ gợi ý theo họ hiệu ứng thật + màu; chỉ gợi ý isometric khi video
+    thật sự là Morph và màu xanh công nghệ."""
+    by_effect = _SIGNATURE_DECKS.get(signature["dominant_effect"], "deck_morph_heritage")
+    if signature["dominant_effect"] == "morph_object" and palette:
+        by_color = _suggest_morph_deck(palette)
+        return by_color
+    return by_effect

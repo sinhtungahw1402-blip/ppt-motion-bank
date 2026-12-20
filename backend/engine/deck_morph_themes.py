@@ -51,54 +51,72 @@ MORPH_THEMES: Dict[str, Dict[str, Any]] = {
         "accent": "#EA580C", "accent2": "#B45309", "light": "#FDE68A",
         "motif": "ribbon", "hero": "deck_heritage.jpg", "font": "Georgia",
         "sections": ["Địa điểm & lịch sử", "Câu chuyện di sản", "Ý nghĩa & bảo tồn"],
+        "variant": "scroll", "transition_code": 3855, "profile": "scroll_heritage",
+        "scenes": ['divider', 'photo_text', 'rings', 'divider', 'timeline', 'quote', 'divider', 'compare', 'summary'],
     },
     "philosophy": {  # HpWX_f3Iuq0 Triết học Mác–Lênin
         "bg": "#F5EEDD", "panel": "#FFFDF5", "ink": "#7F1D1D", "body": "#44403C",
         "accent": "#991B1B", "accent2": "#B45309", "light": "#FDE68A",
         "motif": "museum", "hero": "deck_philosophy.jpg", "font": "Georgia",
         "sections": ["Khái niệm cơ bản", "Quan hệ biện chứng", "Ý nghĩa phương pháp luận"],
+        "variant": "museum", "transition_code": 3849, "profile": "silk_editorial",
+        "scenes": ['divider', 'frames', 'quote', 'divider', 'balance', 'photo_text', 'divider', 'compare', 'summary'],
     },
     "ai_measure": {  # S4Vf3Ags2lc Báo cáo biện pháp ứng dụng AI
         "bg": "#EFF6FF", "panel": "#FFFFFF", "ink": "#0C2D5A", "body": "#475569",
         "accent": "#0284C7", "accent2": "#06B6D4", "light": "#BAE6FD",
         "motif": "tech", "hero": "deck_isometric.jpg", "font": "Segoe UI",
         "sections": ["Lý do chọn biện pháp", "Nội dung biện pháp", "Kết quả & kết luận"],
+        "variant": "tech", "transition_code": 3914, "profile": "rocket_startup",
+        "scenes": ['divider', 'stats', 'funnel', 'divider', 'checklist', 'cards', 'divider', 'compare', 'summary'],
     },
     "culture": {  # qasDX0ozUGk Văn hóa ứng xử giao tiếp truyền thống
         "bg": "#FDF6E3", "panel": "#FFFFFF", "ink": "#7F1D1D", "body": "#57534E",
         "accent": "#B91C1C", "accent2": "#0F766E", "light": "#FDE68A",
         "motif": "waves", "hero": "deck_literature.jpg", "font": "Georgia",
         "sections": ["Đặc trưng cơ bản", "Ảnh hưởng hiện nay", "Bài học ứng xử"],
+        "variant": "waves", "transition_code": 3936, "profile": "ceremonial_grand",
+        "scenes": ['divider', 'mosaic', 'photo_text', 'divider', 'compare', 'quote', 'divider', 'timeline', 'summary'],
     },
     "pink_math": {  # _-fsaLzdIXE Biện pháp nâng cao chất lượng Toán
         "bg": "#FFF5F7", "panel": "#FFFFFF", "ink": "#9D174D", "body": "#6B7280",
         "accent": "#EC4899", "accent2": "#F59E0B", "light": "#FBCFE8",
         "motif": "clouds", "hero": "deck_teacher.jpg", "font": "Segoe UI",
         "sections": ["Mở đầu", "Nội dung biện pháp", "Kết luận & kiến nghị"],
+        "variant": "clouds", "transition_code": 3345, "profile": "kinetic_bounce",
+        "scenes": ['divider', 'podium', 'cards', 'divider', 'checklist', 'stats', 'divider', 'compare', 'summary'],
     },
     "homeroom": {  # zf2vUlDU_5k Giáo viên chủ nhiệm giỏi
         "bg": "#F0F9FF", "panel": "#FFFFFF", "ink": "#075985", "body": "#475569",
         "accent": "#0284C7", "accent2": "#38BDF8", "light": "#E0F2FE",
         "motif": "frame", "hero": "deck_measure_pro.jpg", "font": "Segoe UI",
         "sections": ["Lý do chọn biện pháp", "Cơ sở thực tiễn", "Các biện pháp thực hiện"],
+        "variant": "frame", "transition_code": 3930, "profile": "cinema_pan_academic",
+        "scenes": ['divider', 'table', 'progress', 'divider', 'photo_text', 'timeline', 'divider', 'compare', 'summary'],
     },
     "yellow_history": {  # 04jWZJDjOQU Biện pháp Lịch sử vàng
         "bg": "#FFFBEB", "panel": "#FFFFFF", "ink": "#92400E", "body": "#78716C",
         "accent": "#F59E0B", "accent2": "#2563EB", "light": "#FDE68A",
         "motif": "blob", "hero": "deck_history.jpg", "font": "Segoe UI",
         "sections": ["Lý do chọn đề tài", "Mô tả biện pháp", "Hiệu quả áp dụng"],
+        "variant": "blob", "transition_code": 3880, "profile": "3d_flip_gallery",
+        "scenes": ['divider', 'roadmap', 'rings', 'divider', 'cards', 'timeline', 'divider', 'compare', 'summary'],
     },
     "craft_village": {  # cGoFxju0iXA Làng nghề truyền thống
         "bg": "#F7ECD2", "panel": "#FFFBEB", "ink": "#7C2D12", "body": "#57534E",
         "accent": "#C2410C", "accent2": "#0369A1", "light": "#FDE68A",
         "motif": "parchment", "hero": "deck_heritage.jpg", "font": "Georgia",
         "sections": ["Lịch sử hình thành", "Hiện trạng làng nghề", "Giải pháp phát triển"],
+        "variant": "parchment", "transition_code": 2819, "profile": "scroll_heritage",
+        "scenes": ['divider', 'bands', 'mosaic', 'divider', 'stats', 'photo_text', 'divider', 'compare', 'summary'],
     },
     "member_intro": {  # MoPyUghh4G8 Giới thiệu thành viên mảnh ghép tam giác
         "bg": "#F8FAFC", "panel": "#FFFFFF", "ink": "#1E3A8A", "body": "#475569",
         "accent": "#2563EB", "accent2": "#EC4899", "light": "#DBEAFE",
         "motif": "triangles", "hero": "deck_team_wheel.jpg", "font": "Segoe UI",
         "sections": ["Thành viên 01", "Thành viên 02", "Thành viên 03"],
+        "variant": "triangles", "transition_code": 3954, "profile": "3d_flip_gallery",
+        "scenes": ['divider', 'spotlight', 'cards', 'divider', 'spotlight', 'compare', 'divider', 'timeline', 'summary'],
     },
 }
 
@@ -235,14 +253,20 @@ def build_morph_theme_deck(theme_key: str, new_slide: Callable, w: float, h: flo
     def slide() -> MorphDeck:
         return MorphDeck(new_slide(), w, h, cfg, prof)
 
-    # 1 Bìa
+    # 1 Bìa — hình dạng/vị trí tranh riêng theo từng bộ
     c = slide(); c.backdrop()
-    c.hero_pic(w * 0.52, h * 0.14, w * 0.42, h * 0.68)
-    c.title = c.text("!!title_main", w * 0.06, h * 0.26, w * 0.44, h * 0.24,
+    _variant = cfg.get("variant", "")
+    _hero_shape = {"museum": MSO_SHAPE_OVAL, "triangles": TRIANGLE,
+                   "tech": PARALLELOGRAM, "blob": MSO_SHAPE_OVAL,
+                   "clouds": CLOUD, "waves": WAVE}.get(_variant, MSO_SHAPE_ROUNDED_RECTANGLE)
+    _hero_x = 0.04 if _variant in ("parchment", "frame") else 0.52
+    c.hero_pic(w * _hero_x, h * 0.14, w * 0.42, h * 0.68, shape=_hero_shape)
+    _title_x = 0.52 if _variant in ("parchment", "frame") else 0.06
+    c.title = c.text("!!title_main", w * _title_x, h * 0.26, w * 0.44, h * 0.24,
                      meta.get("deck_title", ""), 34, c.ink)
-    pill = c.box("!!pill_sub", w * 0.06, h * 0.52, w * 0.36, h * 0.085, c.accent)
+    pill = c.box("!!pill_sub", w * _title_x, h * 0.52, w * 0.36, h * 0.085, c.accent)
     _style_text(pill, meta.get("subtitle", ""), 14, _c("#FFFFFF"), bold=True, align=2)
-    author = c.text("CoverAuthor", w * 0.06, h * 0.63, w * 0.42, h * 0.08,
+    author = c.text("CoverAuthor", w * _title_x, h * 0.63, w * 0.42, h * 0.08,
                     meta.get("author", ""), 13, c.body, bold=False)
     c.cards = [pill]; c.bars = [[author]]
     total += c.finish(preset_map, click_mode, items_per_click)
@@ -268,9 +292,10 @@ def build_morph_theme_deck(theme_key: str, new_slide: Callable, w: float, h: flo
         ("compare", "So sánh hai mặt", "Đối chiếu ưu điểm và hạn chế một cách trực quan."),
         ("summary", "Tổng kết", "Đúc kết ý chính và định hướng tiếp theo."),
     ]
-    plan = [("divider", 0), ("photo_text", 0), ("cards", 0),
-            ("divider", 1), ("stats", 1), ("timeline", 1),
-            ("divider", 2), ("compare", 2), ("summary", 2)]
+    scene_kinds = cfg.get("scenes") or ["divider", "photo_text", "cards",
+                                        "divider", "stats", "timeline",
+                                        "divider", "compare", "summary"]
+    plan = [(kind, min(2, i // 3)) for i, kind in enumerate(scene_kinds)]
 
     for kind, sec_idx in plan:
         c = slide()
@@ -345,6 +370,123 @@ def build_morph_theme_deck(theme_key: str, new_slide: Callable, w: float, h: flo
                 parts = c.item(f"CmpTxt_{i+1}", x + 18, h * 0.34, w * 0.32 - 36,
                                metric, heading, "• Ý thứ nhất\n• Ý thứ hai\n• Ý thứ ba")
                 c.cards.append(card); c.bars.append(parts)
+        elif kind in ("rings", "balance", "funnel", "mosaic", "podium",
+                      "table", "progress", "roadmap", "bands", "frames",
+                      "quote", "checklist", "spotlight"):
+            c.header(sections[sec_idx])
+            if kind == "rings":
+                for i, val in enumerate(["92%", "78%", "64%"]):
+                    x = w * 0.14 + i * w * 0.26
+                    ring = c.box(f"Ring_{i+1}", x, h * 0.32, w * 0.18, w * 0.18,
+                                 c.accent if i % 2 == 0 else c.accent2, shape=DONUT)
+                    txt = c.text(f"RingTxt_{i+1}", x, h * 0.32 + w * 0.055, w * 0.18, h * 0.08,
+                                 val, 26, c.ink, align=2)
+                    lbl = c.text(f"RingLbl_{i+1}", x, h * 0.32 + w * 0.20, w * 0.18, h * 0.07,
+                                 f"Chỉ tiêu {i+1}", 13, c.body, bold=False, align=2)
+                    c.cards.append(ring); c.bars.append([txt, lbl])
+            elif kind == "balance":
+                beam = c.box("BalanceBeam", w * 0.16, h * 0.34, w * 0.68, 8, c.accent,
+                             shape=MSO_SHAPE_RECTANGLE, rotation=-4)
+                c.hub.append(beam)
+                for i, label in enumerate(["Cái chung", "Cái riêng"]):
+                    x = w * 0.14 if i == 0 else w * 0.66
+                    pan = c.box(f"BalancePan_{i+1}", x, h * (0.52 if i == 0 else 0.44),
+                                w * 0.22, h * 0.10, c.light, shape=MSO_SHAPE_OVAL)
+                    txt = c.text(f"BalanceTxt_{i+1}", x, h * (0.64 if i == 0 else 0.56),
+                                 w * 0.22, h * 0.08, label, 16, c.ink, align=2)
+                    c.cards.append(pan); c.bars.append([txt])
+            elif kind == "funnel":
+                widths = [0.62, 0.48, 0.34]
+                for i, fw in enumerate(widths):
+                    x = w * (0.5 - fw / 2)
+                    seg = c.box(f"Funnel_{i+1}", x, h * (0.28 + i * 0.19), w * fw, h * 0.16,
+                                c.accent if i % 2 == 0 else c.accent2, shape=3)
+                    _style_text(seg, f"Giai đoạn {i+1}", 15, _c("#FFFFFF"), bold=True, align=2)
+                    c.cards.append(seg)
+            elif kind == "mosaic":
+                c.hero_pic(w * 0.06, h * 0.26, w * 0.44, h * 0.62)
+                for i in range(3):
+                    card = c.box(f"Mosaic_{i+1}", w * 0.54, h * (0.26 + i * 0.22),
+                                 w * 0.40, h * 0.18, c.panel, border=c.accent, bw=1.5)
+                    txt = c.text(f"MosaicTxt_{i+1}", w * 0.57, h * (0.30 + i * 0.22),
+                                 w * 0.35, h * 0.12, f"Điểm nhấn {i+1}: nhập nội dung.", 13.5, c.ink)
+                    c.cards.append(card); c.bars.append([txt])
+            elif kind == "podium":
+                heights = [0.30, 0.46, 0.22]
+                for i, ph in enumerate(heights):
+                    x = w * 0.18 + i * w * 0.24
+                    step = c.box(f"Podium_{i+1}", x, h * 0.86 - h * ph, w * 0.20, h * ph,
+                                 c.accent if i == 1 else c.light, shape=MSO_SHAPE_RECTANGLE)
+                    txt = c.text(f"PodiumTxt_{i+1}", x, h * 0.86 - h * ph - h * 0.12,
+                                 w * 0.20, h * 0.10, ["Hạng 2", "Hạng 1", "Hạng 3"][i],
+                                 18, c.ink, align=2)
+                    c.cards.append(step); c.bars.append([txt])
+            elif kind == "table":
+                for i in range(4):
+                    y = h * (0.28 + i * 0.15)
+                    row = c.box(f"TableRow_{i+1}", w * 0.10, y, w * 0.80, h * 0.12,
+                                c.light if i % 2 == 0 else c.panel, shape=MSO_SHAPE_RECTANGLE)
+                    txt = c.text(f"TableTxt_{i+1}", w * 0.14, y + h * 0.03, w * 0.72, h * 0.08,
+                                 f"Hạng mục {i+1}    ·    Kết quả    ·    Ghi chú", 14, c.ink)
+                    c.cards.append(row); c.bars.append([txt])
+            elif kind == "progress":
+                for i, frac in enumerate([0.92, 0.78, 0.64]):
+                    y = h * (0.32 + i * 0.20)
+                    track = c.box(f"ProgTrack_{i+1}", w * 0.24, y, w * 0.62, h * 0.07,
+                                  c.light, shape=MSO_SHAPE_ROUNDED_RECTANGLE)
+                    fill = c.box(f"ProgFill_{i+1}", w * 0.24, y, w * 0.62 * frac, h * 0.07,
+                                 c.accent, shape=MSO_SHAPE_ROUNDED_RECTANGLE)
+                    lbl = c.text(f"ProgLbl_{i+1}", w * 0.06, y, w * 0.16, h * 0.07,
+                                 f"Mục {i+1}", 14, c.ink)
+                    c.cards.append(fill); c.bars.append([track, lbl])
+            elif kind == "roadmap":
+                for i in range(4):
+                    x = w * 0.08 + i * w * 0.22
+                    y = h * (0.68 - i * 0.13)
+                    node = c.box(f"RoadNode_{i+1}", x, y, w * 0.18, h * 0.16,
+                                 c.panel, border=c.accent, bw=2.0, shape=CHEVRON)
+                    txt = c.text(f"RoadTxt_{i+1}", x + 14, y + h * 0.04, w * 0.15, h * 0.09,
+                                 f"Bước {i+1}", 14, c.ink, align=2)
+                    c.cards.append(node); c.bars.append([txt])
+            elif kind == "bands":
+                for i, val in enumerate(["12+", "08", "100%"]):
+                    y = h * (0.30 + i * 0.20)
+                    band = c.box(f"Band_{i+1}", w * 0.12, y, w * 0.76, h * 0.15,
+                                 c.accent if i % 2 == 0 else c.accent2, shape=PARALLELOGRAM)
+                    txt = c.text(f"BandTxt_{i+1}", w * 0.20, y + h * 0.035, w * 0.60, h * 0.09,
+                                 f"{val}   Chỉ số {i+1}", 20, _c("#FFFFFF"))
+                    c.cards.append(band); c.bars.append([txt])
+            elif kind == "frames":
+                for i in range(3):
+                    x = w * 0.10 + i * w * 0.28
+                    frame = c.box(f"Frame_{i+1}", x, h * 0.28, w * 0.22, h * 0.50,
+                                  c.panel, border=c.accent2, bw=3.0, shape=MSO_SHAPE_OVAL)
+                    txt = c.text(f"FrameTxt_{i+1}", x + 12, h * 0.46, w * 0.22 - 24, h * 0.16,
+                                 f"Khái niệm {i+1}", 15, c.ink, align=2)
+                    c.cards.append(frame); c.bars.append([txt])
+            elif kind == "quote":
+                mark = c.text("QuoteMark", w * 0.10, h * 0.26, w * 0.14, h * 0.18,
+                              "“", 72, c.accent, align=2)
+                txt = c.text("QuoteTxt", w * 0.24, h * 0.36, w * 0.62, h * 0.30,
+                             "Trích dẫn hoặc ý đúc kết quan trọng nhất của phần này.",
+                             26, c.ink, align=2)
+                c.cards = [mark]; c.bars = [[txt]]
+            elif kind == "checklist":
+                c.hero_pic(w * 0.72, h * 0.28, w * 0.22, h * 0.54, shape=MSO_SHAPE_OVAL)
+                for i in range(4):
+                    y = h * (0.28 + i * 0.16)
+                    tick = c.box(f"Tick_{i+1}", w * 0.10, y, 44, 44, c.accent, shape=MSO_SHAPE_OVAL)
+                    _style_text(tick, "✓", 18, _c("#FFFFFF"), bold=True, align=2, margin_lr=2, margin_tb=6)
+                    txt = c.text(f"TickTxt_{i+1}", w * 0.17, y + 4, w * 0.50, h * 0.09,
+                                 f"Nội dung đã thực hiện {i+1}", 15, c.ink)
+                    c.cards.append(tick); c.bars.append([txt])
+            else:  # spotlight thành viên
+                c.hero_pic(w * 0.38, h * 0.26, w * 0.24, h * 0.44, shape=TRIANGLE)
+                name = c.text("SpotName", w * 0.30, h * 0.74, w * 0.40, h * 0.09,
+                              sections[sec_idx], 22, c.ink, align=2)
+                role = c.text("SpotRole", w * 0.30, h * 0.83, w * 0.40, h * 0.07,
+                              "Vai trò · Nhiệm vụ chính", 13.5, c.body, bold=False, align=2)
+                c.cards = [name]; c.bars = [[role]]
         else:  # summary
             c.header("TỔNG KẾT")
             c.hero_pic(w * 0.06, h * 0.28, w * 0.28, h * 0.52, shape=MSO_SHAPE_OVAL)

@@ -803,7 +803,7 @@ def test_all_morph_theme_decks_continuity(isolated_client: TestClient):
                    return_value=(fake_ppt, fake_win)):
             dc.generate_deck_system(preset_map, deck["id"])
         assert len(slides_names) == 12, deck["id"]
-        assert all(tr.EntryEffect == 3954 for tr in transitions), deck["id"]
+        assert len({tr.EntryEffect for tr in transitions}) == 1, deck["id"]
         morph_sets = [{n for n in names if n.startswith("!!")} for names in slides_names]
         for i in range(len(morph_sets) - 1):
             shared = morph_sets[i] & morph_sets[i + 1]
@@ -846,3 +846,38 @@ def test_video_learning_full_duration_diverse_steps():
     assert plan["suggested_deck_id"] in ("deck_morph_heritage", "deck_morph_yellow_history", "deck_morph_craft_village")
     presets = {s["preset_id"] for s in result["steps"]}
     assert len(presets) >= 2, presets
+
+
+def test_morph_decks_distinct_effects_and_scenes():
+    """9 bộ mẫu phải khác nhau hoàn toàn: chuyển cảnh, hồ sơ hiệu ứng, chuỗi cảnh."""
+    from backend.engine.deck_morph_themes import MORPH_THEMES
+
+    themes = list(MORPH_THEMES.values())
+    assert len({t["variant"] for t in themes}) == 9
+    assert len({tuple(t["scenes"]) for t in themes}) == 9
+    assert len({t["transition_code"] for t in themes}) >= 8
+    assert len({t["profile"] for t in themes}) >= 6
+    # Chỉ bộ thành viên dùng Morph như isometric; các bộ còn lại hiệu ứng riêng
+    morph_themes = [k for k, t in MORPH_THEMES.items() if t["transition_code"] == 3954]
+    assert morph_themes == ["member_intro"]
+
+
+def test_video_analyzer_effect_signature_not_default_isometric():
+    """Video cuộn dọc/mờ dần phải nhận diện đúng họ hiệu ứng, không mặc định isometric."""
+    from backend.engine.video_analyzer import analyze_video_telemetry
+
+    scroll = [{"t": i * 0.5, "energy": 0.10, "dx": 0.0, "dy": -0.09,
+               "scale_delta": 0.0, "luma_delta": 0.0, "avg_color": [240, 180, 90]}
+              for i in range(40)]
+    result = analyze_video_telemetry("di-san.mp4", 20.0, scroll)
+    sig = result["morph_plan"]["effect_signature"]
+    assert sig["dominant_effect"] == "push_up", sig
+    assert result["morph_plan"]["suggested_deck_id"] == "deck_morph_heritage"
+    assert result["morph_plan"]["transition"] == "push_up"
+
+    fade = [{"t": i * 0.5, "energy": 0.05, "dx": 0.0, "dy": 0.0,
+             "scale_delta": 0.0, "luma_delta": 0.06, "avg_color": [150, 40, 40]}
+            for i in range(40)]
+    result2 = analyze_video_telemetry("triet-hoc.mp4", 20.0, fade)
+    assert result2["morph_plan"]["effect_signature"]["dominant_effect"] == "fade_smooth"
+    assert result2["morph_plan"]["suggested_deck_id"] == "deck_morph_philosophy"

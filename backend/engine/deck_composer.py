@@ -669,7 +669,7 @@ DECK_TEMPLATES = [
         "id": deck_id,
         "name": name,
         "category": "morph",
-        "motion_profile": "isometric_tech",
+        "motion_profile": MORPH_THEMES[theme_key].get("profile", "isometric_tech"),
         "slide_count": 12,
         "theme": "clean_light",
         "inspiration": "Video mẫu thầy gửi — Morph thật xuyên suốt mọi slide",
@@ -1740,10 +1740,11 @@ def generate_deck_system(
             did = deck["id"]
 
             if deck.get("morph_theme"):
+                _trans_code = MORPH_THEMES[deck["morph_theme"]].get("transition_code", 3954)
                 def _morph_slide() -> Any:
                     s = _new_slide()
                     if enable_morph_transitions:
-                        _enable_morph(s, duration=1.0, effect_code=3954)
+                        _enable_morph(s, duration=1.0, effect_code=_trans_code)
                     return s
                 total_effects += build_morph_theme_deck(
                     deck["morph_theme"], _morph_slide, slide_w, slide_h,

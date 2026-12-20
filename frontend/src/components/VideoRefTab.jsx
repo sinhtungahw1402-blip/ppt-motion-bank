@@ -321,6 +321,9 @@ export default function VideoRefTab({
                   {result.morph_plan.estimated_slides} cảnh · điểm Morph{" "}
                   {result.morph_plan.morph_score} · bộ mẫu gợi ý:{" "}
                   {result.morph_plan.suggested_deck_id}
+                  {result.morph_plan.effect_signature && (
+                    <> · hiệu ứng chủ đạo: {result.morph_plan.effect_signature.dominant_label}</>
+                  )}
                 </p>
               )}
             </div>

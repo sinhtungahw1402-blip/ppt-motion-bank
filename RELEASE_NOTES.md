@@ -1,3 +1,9 @@
+## PPT Motion Bank v2.0.0
+
+- Làm lại 9 bộ slide mẫu khác nhau hoàn toàn, giữ nguyên bộ isometric: mỗi bộ có biến thể bố cục, chuỗi cảnh, khung/ô, chuyển cảnh và hồ sơ hiệu ứng riêng — di sản cuộn dọc Push Up + vòng trống đồng/trích dẫn, triết học Fade + khung tranh oval/cán cân, biện pháp AI Cube + phễu/checklist, văn hóa Drape + mosaic/sóng, biện pháp Toán Zoom bật nảy + bục hạng, chủ nhiệm Pan + bảng/thanh tiến độ, Lịch sử Gallery 3D + lộ trình/vòng số liệu, làng nghề Wipe + dải số liệu/mosaic, thành viên Morph mảnh ghép tam giác.
+- Test tự động khẳng định 9 bộ khác nhau về biến thể, chuỗi cảnh, chuyển cảnh và hồ sơ hiệu ứng; chỉ bộ thành viên dùng Morph như isometric.
+- Học video phân tích họ hiệu ứng thật từ dấu vết chuyển động (Morph, đẩy ngang, cuộn dọc, quét, mờ dần, thu phóng, bật nảy) kèm bằng chứng số liệu, gợi ý bộ mẫu theo hiệu ứng + màu, không mặc định isometric; tiêu chí Morph siết chặt: phải vừa dịch chuyển vừa biến đổi kích thước.
+
 ## PPT Motion Bank v1.9.1
 
 - Sửa chức năng học video: quét toàn bộ video (trước đây chỉ 12 giây đầu, tối đa 20 khung hình), nay khoảng 2 khung/giây tối đa 180 khung, có chống treo khi tua.
