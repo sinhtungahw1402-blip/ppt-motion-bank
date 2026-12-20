@@ -1,6 +1,7 @@
-## PPT Motion Bank v1.5.1
+## PPT Motion Bank v1.6.0 — Ngân hàng slide mẫu thiết kế lại
 
-- Tự động build file cài đặt trên GitHub Actions và phát hành qua GitHub Releases khi tăng phiên bản.
-- Ứng dụng đã cài tự kiểm tra bản mới, tải file Setup và kiểm tra mã SHA-256 trước khi cài đặt.
-- Đồng bộ số phiên bản từ một nguồn duy nhất (`backend/version.py`) cho ứng dụng và trình cài đặt.
-- Bổ sung danh sách thư viện cần thiết để máy build tự cài đúng môi trường.
+- Mỗi bộ trong 20 bộ slide mẫu nay có **họ bố cục riêng** (sân khấu đối xứng, biên tập học thuật, bảng điều khiển dữ liệu, lớp học sinh động, bánh xe quỹ đạo, ảnh tràn viền, hành trình bước, cuộn di sản, bảo tàng khung tranh, khối isometric, chia chéo tăng tốc, tài chính cột đá, chuông vàng, trích dẫn hoa sen, dòng thời gian trống đồng, trưng bày sản phẩm, mosaic truyền thông, thiên nhiên tràn viền, ruy băng đại hội, mosaic portfolio) thay vì dùng chung một khuôn thẻ.
+- Thêm **20 tranh minh họa gốc** riêng cho từng bộ (vẽ bằng hình học, không dùng hình của bên thứ ba), chèn vào bìa, slide nội dung và trang kết; giao diện hiển thị ảnh xem trước + tên bố cục của từng bộ.
+- Thêm scene **dòng thời gian trục mốc so le**, **hub trung tâm tỏa nhánh**, **số liệu khổng lồ**, **mosaic bất đối xứng**, **thẻ xoay nhẹ**, **so sánh chia chéo**; chrome nhận diện đổi theo họ (cột dọc, dải header, chấm trang, chevron).
+- Sửa lỗi hồ sơ hiệu ứng của từng bộ không được truyền tới các slide dựng riêng.
+- Thêm test khẳng định 20 bộ khác nhau về họ bố cục, ảnh bìa và chữ ký hình học.

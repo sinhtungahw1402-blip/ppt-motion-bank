@@ -251,6 +251,19 @@ export default function SlideComposerTab({
                         {d.slide_count} Slide
                       </span>
                     </div>
+                    {d.hero_image && (
+                      <img
+                        src={`/api/assets/images/${d.hero_image}`}
+                        alt=""
+                        className="mt-1.5 h-20 w-full rounded-lg object-cover border border-slate-700/70"
+                        loading="lazy"
+                      />
+                    )}
+                    {d.layout_label && (
+                      <div className="text-[10px] text-amber-300 mt-1 font-semibold">
+                        🎨 Bố cục riêng: {d.layout_label}
+                      </div>
+                    )}
                     {d.motion_label && (
                       <div className="text-[10px] text-emerald-300 mt-0.5 font-medium">
                         ⚡ Hiệu ứng riêng: {d.motion_label}

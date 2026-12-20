@@ -482,6 +482,77 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
         assert fake_ppt.StartNewUndoEntry.call_count == 20
 
 
+def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient):
+    decks = isolated_client.get("/api/decks").json()["decks"]
+    assert len({d["layout_family"] for d in decks}) == 20
+    assert len({d["hero_image"] for d in decks}) == 20
+    missing = [d for d in decks
+               if not (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()]
+    if missing:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import generate_deck_art
+        generate_deck_art.main()
+    for d in decks:
+        assert d["layout_label"]
+        assert (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()
+
+
+def test_extra_decks_geometry_signatures_differ(isolated_client: TestClient):
+    decks = isolated_client.get("/api/decks").json()["decks"]
+    extra_ids = [d["id"] for d in decks if d["id"] in {
+        "deck_startup_pitch", "deck_bank_finance", "deck_vn_literature",
+        "deck_history_timeline", "deck_product_launch", "deck_marketing_plan",
+        "deck_environment_green", "deck_youth_union",
+    }]
+    signatures = {}
+    for deck_id in extra_ids:
+        calls = []
+        fake_ppt = MagicMock()
+        fake_win = MagicMock()
+        fake_pres = MagicMock()
+        fake_pres.PageSetup.SlideWidth = 960.0
+        fake_pres.PageSetup.SlideHeight = 540.0
+        fake_pres.Slides.Count = 1
+        counter = {"n": 1}
+
+        def _add_slide(pos, layout, calls=calls, counter=counter):
+            counter["n"] += 1
+            s = MagicMock()
+            s.SlideIndex = counter["n"]
+            s.TimeLine.MainSequence.Count = 0
+            eff = MagicMock()
+            eff.Behaviors.Count = 1
+            s.TimeLine.MainSequence.AddEffect.return_value = eff
+
+            def _shape(shape_type, x, y, w, h):
+                calls.append(("shape", shape_type, round(x), round(y), round(w), round(h)))
+                return MagicMock(Id=10)
+
+            def _textbox(_orient, x, y, w, h):
+                calls.append(("text", round(x), round(y), round(w), round(h)))
+                return MagicMock(Id=11)
+
+            s.Shapes.AddShape.side_effect = _shape
+            s.Shapes.AddTextbox.side_effect = _textbox
+            return s
+
+        fake_pres.Slides.Add.side_effect = _add_slide
+        fake_ppt.ActivePresentation = fake_pres
+        fake_win.View.Slide.SlideIndex = 1
+        with patch(
+            "backend.engine.deck_composer.get_active_powerpoint",
+            return_value=(fake_ppt, fake_win),
+        ):
+            res = isolated_client.post(
+                "/api/decks/compose",
+                json={"deck_id": deck_id, "click_mode": "by_item", "enable_morph_transitions": True},
+            )
+            assert res.status_code == 200, deck_id
+        signatures[deck_id] = tuple(calls)
+    # 8 bộ mở rộng trước đây giống hệt hình học; nay chữ ký hình học phải khác nhau hết
+    assert len(set(signatures.values())) == len(extra_ids)
+
+
 def test_background_bank_and_slide_range_parser(isolated_client: TestClient):
     from backend.engine.background_bank import parse_slide_range
 

@@ -20,3 +20,6 @@ installer/ppt_ribbon/MotionBank_raw.ppam
 .DS_Store
 Thumbs.db
 *.log
+
+# Tranh minh họa bộ slide: sinh tự động khi build (scripts/generate_deck_art.py)
+backend/assets/images/deck_*.jpg

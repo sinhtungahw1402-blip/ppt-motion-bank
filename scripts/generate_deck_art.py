@@ -1,0 +1,421 @@
+"""Tạo bộ tranh minh họa gốc (flat illustration) riêng cho từng bộ slide mẫu.
+
+Chạy: python scripts/generate_deck_art.py
+Kết quả: backend/assets/images/deck_<tên>.jpg (1600x1200).
+Tranh vẽ hoàn toàn bằng hình học PIL, không dùng hình ảnh của bên thứ ba.
+"""
+from __future__ import annotations
+
+import math
+import random
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+W, H = 1600, 1200
+OUT = Path(__file__).resolve().parent.parent / "backend" / "assets" / "images"
+
+
+def lerp(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def gradient(top, bottom):
+    img = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        d.line([(0, y), (W, y)], fill=lerp(top, bottom, y / H))
+    return img
+
+
+def glow(img, cx, cy, r, color):
+    layer = Image.new("RGB", (W, H), (0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
+    layer = layer.filter(ImageFilter.GaussianBlur(140))
+    return Image.blend(img, Image.blend(img, layer, 0.55), 0.5)
+
+
+def stars(d, rng, n=90, color=(255, 255, 255)):
+    for _ in range(n):
+        x, y = rng.uniform(0, W), rng.uniform(0, H * 0.75)
+        r = rng.uniform(1.5, 4.5)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=color)
+
+
+def hills(d, colors, base=0.72, amp=90, seed=1):
+    rng = random.Random(seed)
+    for i, c in enumerate(colors):
+        y0 = H * (base + i * 0.09)
+        pts = [(0, H)]
+        for x in range(0, W + 80, 80):
+            pts.append((x, y0 + math.sin(x / 260 + i * 1.7 + seed) * amp * (1 - i * 0.2) + rng.uniform(-14, 14)))
+        pts.append((W, H))
+        d.polygon(pts, fill=c)
+
+
+def sun(d, cx, cy, r, color):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
+
+
+def columns(d, cx, base_y, w, h, color, accent):
+    d.polygon([(cx - w * 0.62, base_y - h), (cx + w * 0.62, base_y - h), (cx, base_y - h - w * 0.34)], fill=accent)
+    d.rectangle([cx - w * 0.58, base_y - h, cx + w * 0.58, base_y - h + 26], fill=color)
+    for i in range(5):
+        x = cx - w * 0.48 + i * w * 0.24
+        d.rounded_rectangle([x - 26, base_y - h + 40, x + 26, base_y - 30], 18, fill=color)
+    d.rectangle([cx - w * 0.6, base_y - 30, cx + w * 0.6, base_y], fill=accent)
+
+
+def bars(d, cx, base_y, heights, colors, bw=110):
+    x = cx - (len(heights) * (bw + 46)) / 2
+    for i, h in enumerate(heights):
+        d.rounded_rectangle([x, base_y - h, x + bw, base_y], 22, fill=colors[i % len(colors)])
+        x += bw + 46
+    pts = []
+    x = cx - (len(heights) * (bw + 46)) / 2 + bw / 2
+    for h in heights:
+        pts.append((x, base_y - h - 70))
+        x += bw + 46
+    d.line(pts, fill=(255, 255, 255), width=14, joint="curve")
+    for p in pts:
+        d.ellipse([p[0] - 20, p[1] - 20, p[0] + 20, p[1] + 20], fill=(255, 255, 255))
+
+
+def book(d, cx, cy, w, h, cover, page, accent):
+    d.rounded_rectangle([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], 36, fill=cover)
+    d.rounded_rectangle([cx - w / 2 + 34, cy - h / 2 + 34, cx - 8, cy + h / 2 - 34], 24, fill=page)
+    d.rounded_rectangle([cx + 8, cy - h / 2 + 34, cx + w / 2 - 34, cy + h / 2 - 34], 24, fill=page)
+    for i in range(5):
+        y = cy - h / 2 + 110 + i * 74
+        d.rounded_rectangle([cx - w / 2 + 80, y, cx - 70, y + 22], 11, fill=accent)
+        d.rounded_rectangle([cx + 70, y, cx + w / 2 - 80, y + 22], 11, fill=accent)
+
+
+def rocket(d, cx, cy, body, accent, flame):
+    d.polygon([(cx - 70, cy + 190), (cx + 70, cy + 190), (cx, cy + 430)], fill=flame)
+    d.polygon([(cx - 70, cy + 190), (cx + 70, cy + 190), (cx, cy + 330)], fill=(255, 214, 90))
+    d.ellipse([cx - 130, cy - 360, cx + 130, cy + 230], fill=body)
+    d.polygon([(cx - 125, cy + 40), (cx - 300, cy + 300), (cx - 110, cy + 210)], fill=accent)
+    d.polygon([(cx + 125, cy + 40), (cx + 300, cy + 300), (cx + 110, cy + 210)], fill=accent)
+    d.ellipse([cx - 72, cy - 190, cx + 72, cy - 46], fill=accent)
+    d.ellipse([cx - 48, cy - 166, cx + 48, cy - 70], fill=(190, 235, 255))
+    d.rectangle([cx - 130, cy + 120, cx + 130, cy + 165], fill=accent)
+
+
+def lotus(d, cx, cy, colors):
+    for ang, scale, c in [(-55, 0.8, colors[1]), (55, 0.8, colors[1]), (-28, 0.95, colors[0]), (28, 0.95, colors[0]), (0, 1.1, colors[2])]:
+        rad = math.radians(ang)
+        tip = (cx + math.sin(rad) * 430 * scale, cy - math.cos(rad) * 470 * scale)
+        left = (cx + math.sin(rad - 0.42) * 300 * scale, cy - math.cos(rad - 0.42) * 240 * scale)
+        right = (cx + math.sin(rad + 0.42) * 300 * scale, cy - math.cos(rad + 0.42) * 240 * scale)
+        d.polygon([(cx, cy), left, tip, right], fill=c)
+    d.ellipse([cx - 430, cy + 30, cx + 430, cy + 190], fill=colors[3])
+
+
+def bell(d, cx, cy, gold, dark):
+    d.rounded_rectangle([cx - 40, cy - 430, cx + 40, cy - 330], 30, fill=dark)
+    d.pieslice([cx - 300, cy - 360, cx + 300, cy + 240], 180, 360, fill=gold)
+    d.rectangle([cx - 300, cy - 60, cx + 300, cy + 190], fill=gold)
+    d.rounded_rectangle([cx - 370, cy + 170, cx + 370, cy + 260], 42, fill=dark)
+    d.ellipse([cx - 70, cy + 260, cx + 70, cy + 400], fill=dark)
+    d.ellipse([cx - 190, cy - 250, cx - 60, cy - 40], fill=(255, 236, 170))
+
+
+def phone(d, cx, cy, body, screen, accent):
+    d.rounded_rectangle([cx - 230, cy - 460, cx + 230, cy + 460], 70, fill=body)
+    d.rounded_rectangle([cx - 190, cy - 400, cx + 190, cy + 380], 46, fill=screen)
+    d.ellipse([cx - 120, cy - 320, cx + 120, cy - 80], fill=accent)
+    for i, w in enumerate([260, 200, 240]):
+        y = cy + 30 + i * 105
+        d.rounded_rectangle([cx - w / 2, y, cx + w / 2, y + 44], 22, fill=accent)
+    d.ellipse([cx - 34, cy + 400, cx + 34, cy + 468], fill=accent)
+
+
+def megaphone(d, cx, cy, c1, c2):
+    d.polygon([(cx - 330, cy - 130), (cx + 330, cy - 360), (cx + 330, cy + 300), (cx - 330, cy + 130)], fill=c1)
+    d.ellipse([cx + 240, cy - 360, cx + 420, cy + 300], fill=c2)
+    d.rounded_rectangle([cx - 430, cy - 150, cx - 300, cy + 150], 50, fill=c2)
+    d.polygon([(cx - 230, cy + 110), (cx - 90, cy + 110), (cx - 40, cy + 430), (cx - 200, cy + 430)], fill=c2)
+    for i, r in enumerate([150, 240, 330]):
+        d.arc([cx + 300 - r, cy - r, cx + 300 + r, cy + r], -55, 55, fill=c1, width=34)
+
+
+def leaf_tree(d, cx, cy, greens, trunk):
+    d.polygon([(cx - 45, cy + 430), (cx + 45, cy + 430), (cx + 18, cy), (cx - 18, cy)], fill=trunk)
+    rng = random.Random(7)
+    for i in range(46):
+        ang = rng.uniform(0, math.tau)
+        rr = rng.uniform(60, 360)
+        x, y = cx + math.cos(ang) * rr, cy - 190 + math.sin(ang) * rr * 0.72
+        r = rng.uniform(70, 150)
+        d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], fill=greens[i % len(greens)])
+
+
+def flag(d, cx, cy, red, gold):
+    d.rectangle([cx - 330, cy - 470, cx - 290, cy + 480], fill=(90, 60, 40))
+    pts = []
+    for x in range(0, 760, 40):
+        pts.append((cx - 290 + x, cy - 470 + math.sin(x / 150) * 46))
+    for x in range(760, -1, -40):
+        pts.append((cx - 290 + x, cy - 40 + math.sin(x / 150) * 46))
+    d.polygon(pts, fill=red)
+    sx, sy, R, r = cx + 90, cy - 255, 130, 52
+    star = []
+    for i in range(10):
+        rad = -math.pi / 2 + i * math.pi / 5
+        rr = R if i % 2 == 0 else r
+        star.append((sx + math.cos(rad) * rr, sy + math.sin(rad) * rr))
+    d.polygon(star, fill=gold)
+
+
+def cap(d, cx, cy, dark, accent):
+    d.polygon([(cx - 480, cy - 60), (cx, cy - 300), (cx + 480, cy - 60), (cx, cy + 180)], fill=dark)
+    d.pieslice([cx - 300, cy - 40, cx + 300, cy + 430], 0, 180, fill=dark)
+    d.line([(cx + 430, cy - 30), (cx + 430, cy + 330)], fill=accent, width=26)
+    d.ellipse([cx + 385, cy + 310, cx + 475, cy + 440], fill=accent)
+    d.ellipse([cx - 55, cy - 115, cx + 55, cy - 5], fill=accent)
+
+
+def cubes(d, cx, cy, colors):
+    def cube(x, y, s, c):
+        top = [(x, y - s), (x + s * 0.87, y - s * 0.5), (x, y), (x - s * 0.87, y - s * 0.5)]
+        left = [(x - s * 0.87, y - s * 0.5), (x, y), (x, y + s), (x - s * 0.87, y + s * 0.5)]
+        right = [(x + s * 0.87, y - s * 0.5), (x, y), (x, y + s), (x + s * 0.87, y + s * 0.5)]
+        d.polygon(top, fill=lerp(c, (255, 255, 255), 0.35))
+        d.polygon(left, fill=lerp(c, (0, 0, 0), 0.18))
+        d.polygon(right, fill=c)
+    cube(cx, cy - 210, 210, colors[0])
+    cube(cx - 330, cy + 90, 190, colors[1])
+    cube(cx + 330, cy + 90, 190, colors[2])
+    cube(cx, cy + 300, 170, colors[3])
+
+
+def gate(d, cx, cy, roof, wall, accent):
+    for i, (w, y) in enumerate([(900, 0), (720, -190), (540, -360)]):
+        d.polygon([(cx - w / 2 - 70, cy + y), (cx + w / 2 + 70, cy + y), (cx + w / 2 - 60, cy + y - 120), (cx - w / 2 + 60, cy + y - 120)], fill=roof)
+        d.rectangle([cx - w / 2, cy + y, cx + w / 2, cy + y + 90], fill=wall)
+    d.rectangle([cx - 390, cy + 90, cx - 300, cy + 480], fill=wall)
+    d.rectangle([cx + 300, cy + 90, cx + 390, cy + 480], fill=wall)
+    d.rounded_rectangle([cx - 170, cy + 130, cx + 170, cy + 480], 80, fill=accent)
+
+
+def wheel(d, cx, cy, colors):
+    for i in range(8):
+        a0 = i * 45 + 4
+        d.pieslice([cx - 430, cy - 430, cx + 430, cy + 430], a0, a0 + 37, fill=colors[i % len(colors)])
+    d.ellipse([cx - 190, cy - 190, cx + 190, cy + 190], fill=(255, 255, 255))
+    d.ellipse([cx - 120, cy - 120, cx + 120, cy + 120], fill=colors[0])
+
+
+def board(d, cx, cy, frame, board_c, chalk):
+    d.rounded_rectangle([cx - 560, cy - 380, cx + 560, cy + 380], 40, fill=frame)
+    d.rounded_rectangle([cx - 500, cy - 320, cx + 500, cy + 300], 26, fill=board_c)
+    rng = random.Random(3)
+    for row in range(4):
+        y = cy - 220 + row * 120
+        x = cx - 420
+        while x < cx + 300:
+            w = rng.uniform(90, 220)
+            d.rounded_rectangle([x, y, min(x + w, cx + 420), y + 30], 15, fill=chalk)
+            x += w + 50
+    d.polygon([(cx + 250, cy + 170), (cx + 420, cy + 170), (cx + 335, cy + 40)], fill=chalk)
+
+
+def drum(d, cx, cy, bronze, dark, accent):
+    d.ellipse([cx - 470, cy - 470, cx + 470, cy + 470], fill=bronze)
+    for r in [400, 320, 235]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=dark, width=16)
+    star = []
+    for i in range(28):
+        rad = i * math.pi / 14
+        rr = 150 if i % 2 == 0 else 62
+        star.append((cx + math.cos(rad) * rr, cy + math.sin(rad) * rr))
+    d.polygon(star, fill=accent)
+    rng = random.Random(11)
+    for i in range(24):
+        rad = i * math.tau / 24
+        x, y = cx + math.cos(rad) * 360, cy + math.sin(rad) * 360
+        d.ellipse([x - 20, y - 20, x + 20, y + 20], fill=dark)
+
+
+def path_scene(d, colors, accent):
+    pts = []
+    for i in range(41):
+        t = i / 40
+        x = 120 + t * (W - 240)
+        y = H * 0.86 - t * H * 0.52 + math.sin(t * 9) * 70
+        pts.append((x, y))
+    d.line(pts, fill=accent, width=46, joint="curve")
+    for i, t in enumerate([0.05, 0.32, 0.58, 0.85]):
+        x = 120 + t * (W - 240)
+        y = H * 0.86 - t * H * 0.52 + math.sin(t * 9) * 70
+        d.ellipse([x - 72, y - 72, x + 72, y + 72], fill=colors[i % len(colors)], outline=(255, 255, 255), width=14)
+
+
+SCENES = {}
+
+
+def scene(name):
+    def deco(fn):
+        SCENES[name] = fn
+        return fn
+    return deco
+
+
+@scene("deck_ceremonial")
+def _s1():
+    img = gradient((88, 16, 24), (150, 28, 34)); d = ImageDraw.Draw(img)
+    sun(d, 800, 430, 300, (245, 197, 66)); columns(d, 800, 1010, 780, 430, (255, 244, 214), (190, 40, 44))
+    hills(d, [(110, 20, 28), (80, 12, 20)], 0.86, 40, 5); return img
+
+
+@scene("deck_thesis")
+def _s2():
+    img = gradient((232, 240, 252), (198, 220, 246)); d = ImageDraw.Draw(img)
+    sun(d, 1280, 250, 150, (250, 204, 21)); cap(d, 800, 560, (30, 58, 138), (245, 158, 11))
+    hills(d, [(147, 197, 253), (96, 165, 250)], 0.82, 60, 2); return img
+
+
+@scene("deck_corporate")
+def _s3():
+    img = gradient((8, 18, 40), (16, 42, 86)); img = glow(img, 800, 520, 430, (20, 90, 160)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(1), 60); bars(d, 800, 980, [300, 460, 620, 820], [(56, 189, 248), (129, 140, 248), (45, 212, 191), (250, 204, 21)])
+    return img
+
+
+@scene("deck_teacher")
+def _s4():
+    img = gradient((255, 243, 214), (255, 224, 178)); d = ImageDraw.Draw(img)
+    sun(d, 240, 220, 120, (251, 191, 36)); board(d, 800, 580, (146, 64, 14), (22, 101, 80), (236, 253, 245))
+    hills(d, [(253, 186, 116), (249, 115, 22)], 0.88, 36, 4); return img
+
+
+@scene("deck_team_wheel")
+def _s5():
+    img = gradient((42, 20, 84), (76, 29, 149)); img = glow(img, 800, 600, 460, (120, 60, 200)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(5), 70); wheel(d, 800, 600, [(250, 204, 21), (192, 132, 252), (56, 189, 248), (244, 114, 182)])
+    return img
+
+
+@scene("deck_creative_story")
+def _s6():
+    img = gradient((224, 242, 254), (186, 230, 253)); d = ImageDraw.Draw(img)
+    sun(d, 800, 330, 170, (251, 191, 36)); path_scene(d, [(249, 115, 22), (16, 185, 129), (59, 130, 246), (168, 85, 247)], (255, 255, 255))
+    hills(d, [(110, 231, 183), (52, 211, 153), (16, 185, 129)], 0.78, 80, 8); return img
+
+
+@scene("deck_measure_pro")
+def _s7():
+    img = gradient((240, 249, 255), (219, 234, 254)); d = ImageDraw.Draw(img)
+    book(d, 800, 600, 980, 680, (37, 99, 235), (255, 255, 255), (147, 197, 253))
+    sun(d, 1330, 230, 110, (250, 204, 21)); return img
+
+
+@scene("deck_heritage")
+def _s8():
+    img = gradient((255, 237, 213), (254, 215, 170)); d = ImageDraw.Draw(img)
+    sun(d, 800, 360, 210, (249, 115, 22)); gate(d, 800, 560, (154, 52, 18), (255, 247, 237), (124, 45, 18))
+    hills(d, [(217, 119, 6), (180, 83, 9)], 0.9, 30, 6); return img
+
+
+@scene("deck_philosophy")
+def _s9():
+    img = gradient((46, 16, 24), (88, 28, 40)); img = glow(img, 800, 500, 420, (150, 70, 40)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(9), 50, (254, 243, 199)); columns(d, 800, 1020, 860, 560, (254, 243, 199), (245, 158, 11))
+    return img
+
+
+@scene("deck_isometric")
+def _s10():
+    img = gradient((238, 242, 255), (224, 231, 255)); d = ImageDraw.Draw(img)
+    cubes(d, 800, 560, [(56, 189, 248), (129, 140, 248), (45, 212, 191), (251, 191, 36)])
+    return img
+
+
+@scene("deck_startup")
+def _s11():
+    img = gradient((24, 16, 64), (76, 29, 149)); img = glow(img, 800, 560, 440, (200, 80, 40)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(12), 110); rocket(d, 800, 560, (248, 250, 252), (249, 115, 22), (239, 68, 68))
+    return img
+
+
+@scene("deck_bank")
+def _s12():
+    img = gradient((6, 32, 64), (10, 64, 110)); img = glow(img, 800, 520, 430, (16, 110, 140)); d = ImageDraw.Draw(img)
+    columns(d, 800, 1000, 900, 520, (224, 242, 254), (250, 204, 21)); return img
+
+
+@scene("deck_rung_chuong")
+def _s13():
+    img = gradient((255, 247, 237), (255, 237, 213)); d = ImageDraw.Draw(img)
+    sun(d, 800, 560, 430, (254, 215, 170)); bell(d, 800, 600, (245, 158, 11), (146, 64, 14))
+    return img
+
+
+@scene("deck_literature")
+def _s14():
+    img = gradient((253, 246, 227), (247, 231, 199)); d = ImageDraw.Draw(img)
+    sun(d, 1240, 260, 140, (234, 88, 12)); lotus(d, 800, 780, [(244, 114, 182), (251, 207, 232), (219, 39, 119), (22, 163, 74)])
+    hills(d, [(187, 247, 208), (134, 239, 172)], 0.88, 34, 3); return img
+
+
+@scene("deck_history")
+def _s15():
+    img = gradient((254, 243, 199), (253, 224, 171)); d = ImageDraw.Draw(img)
+    drum(d, 800, 600, (217, 164, 65), (146, 64, 14), (254, 243, 199)); return img
+
+
+@scene("deck_product")
+def _s16():
+    img = gradient((15, 23, 42), (30, 41, 82)); img = glow(img, 800, 600, 450, (40, 80, 200)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(16), 60); phone(d, 800, 600, (15, 23, 42), (224, 242, 254), (56, 189, 248))
+    return img
+
+
+@scene("deck_marketing")
+def _s17():
+    img = gradient((88, 28, 135), (168, 85, 247)); img = glow(img, 760, 580, 440, (220, 80, 160)); d = ImageDraw.Draw(img)
+    stars(d, random.Random(17), 60); megaphone(d, 760, 580, (250, 204, 21), (255, 255, 255))
+    return img
+
+
+@scene("deck_environment")
+def _s18():
+    img = gradient((224, 242, 254), (220, 252, 231)); d = ImageDraw.Draw(img)
+    sun(d, 270, 240, 130, (251, 191, 36)); leaf_tree(d, 800, 620, [(22, 163, 74), (74, 222, 128), (16, 185, 129), (134, 239, 172)], (120, 72, 40))
+    hills(d, [(134, 239, 172), (74, 222, 128)], 0.86, 55, 9); return img
+
+
+@scene("deck_youth_union")
+def _s19():
+    img = gradient((254, 226, 226), (255, 237, 213)); d = ImageDraw.Draw(img)
+    sun(d, 1280, 240, 140, (251, 191, 36)); flag(d, 760, 600, (220, 38, 38), (250, 204, 21))
+    hills(d, [(252, 165, 165), (248, 113, 113)], 0.9, 34, 10); return img
+
+
+@scene("deck_portfolio")
+def _s20():
+    img = gradient((30, 17, 54), (67, 36, 120)); img = glow(img, 800, 600, 460, (150, 70, 220)); d = ImageDraw.Draw(img)
+    rng = random.Random(20)
+    for i in range(14):
+        x, y = rng.uniform(120, W - 320), rng.uniform(100, H - 300)
+        w, h = rng.uniform(180, 330), rng.uniform(140, 260)
+        c = [(250, 204, 21), (192, 132, 252), (56, 189, 248), (244, 114, 182)][i % 4]
+        d.rounded_rectangle([x, y, x + w, y + h], 34, fill=c)
+    d.ellipse([590, 390, 1010, 810], fill=(255, 255, 255))
+    d.ellipse([680, 480, 920, 720], fill=(250, 204, 21))
+    return img
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, fn in SCENES.items():
+        img = fn()
+        path = OUT / f"{name}.jpg"
+        img.save(path, quality=86)
+        print(path.name, path.stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()

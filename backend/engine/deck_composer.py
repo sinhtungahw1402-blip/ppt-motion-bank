@@ -591,12 +591,93 @@ DECK_TEMPLATES: List[Dict[str, Any]] = [
 ]
 
 
+# --- Họ bố cục riêng cho từng bộ slide (v1.6.0) ---
+# Mỗi bộ có một họ hình học + một tranh minh họa gốc riêng, học kỹ thuật từ
+# các mẫu Bí Kíp Slide / 9Slide (thẻ hai cột có ảnh, khung tranh oval, mảnh
+# ghép thành viên, ảnh tràn viền + lớp phủ, chia chéo, hub quỹ đạo, timeline
+# có mốc, số liệu khổng lồ, mosaic bất đối xứng, thẻ quạt, trích dẫn lớn...).
+MSO_SHAPE_PARALLELOGRAM = 2
+MSO_SHAPE_TRAPEZOID = 3
+MSO_SHAPE_TRIANGLE = 7
+MSO_SHAPE_HEXAGON = 10
+MSO_SHAPE_DONUT = 18
+MSO_SHAPE_RIGHT_ARROW = 33
+MSO_SHAPE_PENTAGON = 51
+MSO_SHAPE_CHEVRON = 52
+
+LAYOUT_FAMILIES: Dict[str, str] = {
+    "stage_symmetry": "Sân khấu đối xứng · khung viền kép, huy hiệu giữa",
+    "editorial_column": "Biên tập học thuật · cột chữ hẹp, số chương lớn",
+    "dashboard_bars": "Bảng điều khiển dữ liệu · cột biểu đồ, số khổng lồ",
+    "playful_scatter": "Lớp học sinh động · thẻ xoay nhẹ, badge tròn chồng góc",
+    "wheel_orbit": "Bánh xe quỹ đạo · vòng xoay Morph, thẻ vệ tinh",
+    "focus_zoom": "Kể chuyện vòng focus · ảnh tràn viền, zoom Morph",
+    "step_journey": "Hành trình bước · thanh bước Morph, đường mốc uốn",
+    "scroll_column": "Cuộn di sản · cột ảnh dọc, thẻ giấy xếp lệch",
+    "museum_frames": "Bảo tàng cổ điển · khung tranh oval viền vàng, serif",
+    "isometric_cubes": "Khối isometric · tháp 3D, thẻ callout hai bên",
+    "diagonal_rocket": "Chia chéo tăng tốc · hình thang chéo, số liệu lớn",
+    "finance_columns": "Tài chính cột đá · header cố định, biểu đồ cột mọc",
+    "bell_stage": "Sân khấu chuông vàng · vòng hào quang, thẻ đáp án lớn",
+    "quote_lotus": "Trích dẫn văn học · hoa sen, chữ serif căn giữa",
+    "timeline_drum": "Dòng thời gian trống đồng · trục mốc so le",
+    "product_showcase": "Trưng bày sản phẩm · ảnh dọc giữa, thông số hai bên",
+    "mosaic_megaphone": "Mosaic truyền thông · ô ảnh bất đối xứng, loa phóng",
+    "fullbleed_nature": "Thiên nhiên tràn viền · ảnh toàn màn, dải chữ kính",
+    "ribbon_flag": "Ruy băng đại hội · cờ sao, thẻ quạt mục lục",
+    "mosaic_portfolio": "Mosaic portfolio · mảnh ghép ảnh, chữ tối thiểu",
+}
+
+DECK_DESIGN: Dict[str, Dict[str, str]] = {
+    "deck_ceremonial_report": {"family": "stage_symmetry", "hero": "deck_ceremonial.jpg"},
+    "deck_thesis_defense": {"family": "editorial_column", "hero": "deck_thesis.jpg"},
+    "deck_corporate_kpi": {"family": "dashboard_bars", "hero": "deck_corporate.jpg"},
+    "deck_teacher_lesson": {"family": "playful_scatter", "hero": "deck_teacher.jpg"},
+    "deck_team_wheel_morph": {"family": "wheel_orbit", "hero": "deck_team_wheel.jpg"},
+    "deck_creative_story_5": {"family": "focus_zoom", "hero": "deck_creative_story.jpg"},
+    "deck_teacher_measure_pro": {"family": "step_journey", "hero": "deck_measure_pro.jpg"},
+    "deck_vietnam_heritage": {"family": "scroll_column", "hero": "deck_heritage.jpg"},
+    "deck_philosophy_academic": {"family": "museum_frames", "hero": "deck_philosophy.jpg"},
+    "deck_isometric_yearend": {"family": "isometric_cubes", "hero": "deck_isometric.jpg"},
+    "deck_startup_pitch": {"family": "diagonal_rocket", "hero": "deck_startup.jpg"},
+    "deck_bank_finance": {"family": "finance_columns", "hero": "deck_bank.jpg"},
+    "deck_rung_chuong_vang": {"family": "bell_stage", "hero": "deck_rung_chuong.jpg"},
+    "deck_vn_literature": {"family": "quote_lotus", "hero": "deck_literature.jpg"},
+    "deck_history_timeline": {"family": "timeline_drum", "hero": "deck_history.jpg"},
+    "deck_product_launch": {"family": "product_showcase", "hero": "deck_product.jpg"},
+    "deck_marketing_plan": {"family": "mosaic_megaphone", "hero": "deck_marketing.jpg"},
+    "deck_environment_green": {"family": "fullbleed_nature", "hero": "deck_environment.jpg"},
+    "deck_youth_union": {"family": "ribbon_flag", "hero": "deck_youth_union.jpg"},
+    "deck_personal_portfolio": {"family": "mosaic_portfolio", "hero": "deck_portfolio.jpg"},
+}
+
+# Ngữ cảnh dựng deck hiện tại (profile/family/hero) để mọi builder dùng đúng
+# hồ sơ hiệu ứng của bộ slide, kể cả các nhánh dựng tay trong generate_deck_system.
+_CTX: Dict[str, Any] = {}
+
+
+def _ctx_profile(profile: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    return profile or _CTX.get("profile") or MOTION_PROFILES["isometric_tech"]
+
+
+def _ctx_family(family: Optional[str]) -> str:
+    return family or _CTX.get("family") or "stage_symmetry"
+
+
+def _ctx_hero(hero_image: Optional[str]) -> Optional[str]:
+    return hero_image or _CTX.get("hero")
+
+
 def list_deck_templates() -> List[Dict[str, Any]]:
     result = []
     for d in DECK_TEMPLATES:
         item = dict(d)
         prof_id = d.get("motion_profile", "isometric_tech")
         item["motion_label"] = MOTION_PROFILES.get(prof_id, {}).get("label", prof_id)
+        design = DECK_DESIGN.get(d["id"], {})
+        item["layout_family"] = design.get("family", "stage_symmetry")
+        item["layout_label"] = LAYOUT_FAMILIES.get(item["layout_family"], item["layout_family"])
+        item["hero_image"] = design.get("hero")
         result.append(item)
     return result
 
@@ -615,8 +696,33 @@ def _add_anchored_chrome(
     total_pages: int,
     brand_label: str = "PPT MOTION BANK",
 ) -> None:
-    """Gắn thanh header định vị góc trên trái (!!section_pill) và bộ đếm trang góc dưới phải chuẩn Bí Kíp Slide."""
-    if section_pill:
+    """Chrome nhận diện theo họ bố cục: pill góc trái / cột dọc trái / dải trên / chấm dưới."""
+    family = _ctx_family(None)
+    if family in ("editorial_column", "scroll_column", "museum_frames", "quote_lotus", "timeline_drum"):
+        rail = _add_box(slide, "!!side_rail", 0, 0, slide_w * 0.028, slide_h, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+        _ = rail
+        if section_pill:
+            tag = _add_textbox(slide, "!!section_pill", slide_w * 0.045, slide_h * 0.045, slide_w * 0.4, slide_h * 0.05,
+                               section_pill, 11, theme["accent"], bold=True)
+            _ = tag
+    elif family in ("dashboard_bars", "finance_columns", "isometric_cubes", "product_showcase"):
+        band = _add_box(slide, "!!top_band", 0, 0, slide_w, slide_h * 0.085, theme["card"], shape_type=MSO_SHAPE_RECTANGLE)
+        _ = band
+        if section_pill:
+            tag = _add_textbox(slide, "!!section_pill", slide_w * 0.05, slide_h * 0.018, slide_w * 0.45, slide_h * 0.055,
+                               section_pill, 12, theme["accent"], bold=True)
+            _ = tag
+    elif family in ("playful_scatter", "bell_stage", "step_journey"):
+        for i in range(total_pages):
+            d = 13.0
+            dot = _add_box(slide, f"!!page_dot_{i+1}", slide_w * 0.05 + i * 24, slide_h * 0.945, d, d,
+                           theme["accent"] if i + 1 == page_num else theme["card_alt"], shape_type=MSO_SHAPE_OVAL)
+            _ = dot
+        if section_pill:
+            pill = _add_box(slide, "!!section_pill", slide_w * 0.05, slide_h * 0.045, slide_w * 0.34, slide_h * 0.055,
+                            theme["accent"], shape_type=MSO_SHAPE_CHEVRON)
+            _style_text(pill, f"  {section_pill}", 10.5, theme["on_accent"], bold=True, align=1, margin_lr=16, margin_tb=3)
+    elif section_pill:
         pill = _add_box(
             slide,
             "!!section_pill",
@@ -705,6 +811,7 @@ def _add_step_bar_morph(
         )
 
 
+
 def _build_cover_slide(
     slide: Any,
     slide_w: float,
@@ -717,56 +824,130 @@ def _build_cover_slide(
     with_focus_ring: bool = False,
     profile: Optional[Dict[str, Any]] = None,
     hero_image: Optional[str] = None,
+    family: Optional[str] = None,
 ) -> int:
-    prof = profile or MOTION_PROFILES["isometric_tech"]
+    """Bìa theo họ bố cục: mỗi bộ một hình học bìa riêng, ảnh riêng."""
+    prof = _ctx_profile(profile)
+    fam = _ctx_family(family)
+    hero = _ctx_hero(hero_image)
     _set_bg(slide, theme["bg"])
-    frame = _add_box(
-        slide, "CoverFrame", slide_w * 0.05, slide_h * 0.08, slide_w * 0.90, slide_h * 0.84,
-        None, border_rgb=theme["accent"], border_weight=2.0
-    )
-    top_bar = _add_box(
-        slide, "!!top_accent_bar", slide_w * 0.05, slide_h * 0.08, slide_w * 0.22, 6.0,
-        theme["accent"], shape_type=MSO_SHAPE_RECTANGLE
-    )
+    shapes: Dict[str, list] = {"badge": [], "title": [], "divider": [], "cards": []}
 
-    ring_shapes = []
-    if with_focus_ring:
-        d = 180.0
-        ring = _add_box(
-            slide, "!!focus_ring", slide_w * 0.72, slide_h * 0.24, d, d,
-            None, border_rgb=theme["accent"], border_weight=6.0, shape_type=MSO_SHAPE_OVAL
-        )
-        ring_shapes.append(ring)
-    elif hero_image:
-        img_box = _add_picture_frame(
-            slide, "CoverHeroImg", hero_image,
-            slide_w * 0.62, slide_h * 0.16, slide_w * 0.29, slide_h * 0.68,
-            border_rgb=theme["accent"], border_weight=2.0
-        )
-        ring_shapes.append(img_box)
+    def img(name, x, y, w, h, shape_type=None):
+        if not hero:
+            return None
+        kw = {}
+        if shape_type:
+            kw["shape_type"] = shape_type
+        box = _add_picture_frame(slide, name, hero, x, y, w, h,
+                                 border_rgb=theme["accent"], border_weight=2.5, **kw)
+        shapes["badge"].append(box)
+        return box
 
-    badge = _add_box(
-        slide, "CoverBadge", slide_w * 0.10, slide_h * 0.22, slide_w * 0.24, slide_h * 0.058, theme["accent"]
-    )
-    _style_text(badge, "BÀI THUYẾT TRÌNH", 11, theme["on_accent"], bold=True, align=2)
+    def badge(x, y, w, text="BÀI THUYẾT TRÌNH", align=2, shape_type=None):
+        kw = {"shape_type": shape_type} if shape_type else {}
+        b = _add_box(slide, "CoverBadge", x, y, w, slide_h * 0.058, theme["accent"], **kw)
+        _style_text(b, text, 11, theme["on_accent"], bold=True, align=align, margin_lr=10)
+        shapes["badge"].append(b)
+        return b
 
-    title_w = slide_w * 0.50 if (with_focus_ring or hero_image) else slide_w * 0.80
-    title = _add_textbox(
-        slide, "CoverTitle", slide_w * 0.10, slide_h * 0.31, title_w, slide_h * 0.24,
-        meta["deck_title"], 34, theme["title"], bold=True, align=1
-    )
-    divider = _add_box(
-        slide, "CoverLine", slide_w * 0.10, slide_h * 0.57, slide_w * 0.28, 4.5,
-        theme["accent"], shape_type=MSO_SHAPE_RECTANGLE
-    )
-    sub = _add_textbox(
-        slide, "CoverSub", slide_w * 0.10, slide_h * 0.61, title_w, slide_h * 0.11,
-        meta["subtitle"], 15.5, theme["body"], align=1
-    )
-    author = _add_textbox(
-        slide, "CoverAuthor", slide_w * 0.10, slide_h * 0.78, slide_w * 0.50 if hero_image else slide_w * 0.78, slide_h * 0.08,
-        meta["author"], 12.5, theme["accent2"], bold=True, align=1
-    )
+    def texts(x, y, w, align=1, title_size=34, color=None):
+        t = _add_textbox(slide, "CoverTitle", x, y, w, slide_h * 0.20,
+                         meta["deck_title"], title_size, color or theme["title"], bold=True, align=align)
+        shapes["title"].append(t)
+        div = _add_box(slide, "CoverLine", x if align == 1 else x + w * 0.36, y + slide_h * 0.21,
+                       w * 0.28, 5.0, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+        shapes["divider"].append(div)
+        sub = _add_textbox(slide, "CoverSub", x, y + slide_h * 0.24, w, slide_h * 0.09,
+                           meta["subtitle"], 15.5, theme["body"], align=align)
+        au = _add_textbox(slide, "CoverAuthor", x, y + slide_h * 0.345, w, slide_h * 0.07,
+                          meta["author"], 12.5, theme["accent2"], bold=True, align=align)
+        shapes["cards"] += [sub, au]
+
+    if fam in ("fullbleed_nature", "focus_zoom", "scroll_column"):
+        # Ảnh tràn toàn màn + dải chữ kính ở đáy (Ken Burns bằng Morph)
+        img("!!hero_full", 0, 0, slide_w, slide_h, shape_type=MSO_SHAPE_RECTANGLE)
+        scrim = _add_box(slide, "CoverScrim", 0, slide_h * 0.58, slide_w, slide_h * 0.42,
+                         theme["bg"], shape_type=MSO_SHAPE_RECTANGLE)
+        try:
+            scrim.Fill.Transparency = 0.22
+        except Exception:
+            pass
+        shapes["badge"].append(scrim)
+        badge(slide_w * 0.06, slide_h * 0.60, slide_w * 0.24)
+        texts(slide_w * 0.06, slide_h * 0.68, slide_w * 0.86, title_size=30)
+    elif fam in ("stage_symmetry", "ribbon_flag", "bell_stage"):
+        # Đối xứng trục giữa, khung viền kép, ảnh tròn huy hiệu trên
+        frame = _add_box(slide, "CoverFrame", slide_w * 0.04, slide_h * 0.05, slide_w * 0.92, slide_h * 0.90,
+                         None, border_rgb=theme["accent"], border_weight=2.5)
+        frame2 = _add_box(slide, "CoverFrame2", slide_w * 0.055, slide_h * 0.075, slide_w * 0.89, slide_h * 0.85,
+                          None, border_rgb=theme["accent2"], border_weight=1.0)
+        shapes["title"] += [frame, frame2]
+        d = slide_h * 0.34
+        img("!!hero_medallion", slide_w / 2 - d / 2, slide_h * 0.10, d, d, shape_type=MSO_SHAPE_OVAL)
+        texts(slide_w * 0.14, slide_h * 0.50, slide_w * 0.72, align=2, title_size=32)
+    elif fam in ("editorial_column", "museum_frames", "quote_lotus", "timeline_drum"):
+        # Cột chữ hẹp trái, ảnh dọc tràn mép phải, số/chữ mờ nền
+        ghost = _add_textbox(slide, "CoverGhost", slide_w * 0.50, slide_h * 0.66, slide_w * 0.14, slide_h * 0.28,
+                             "§", 110, theme["card_alt"], bold=True)
+        shapes["badge"].append(ghost)
+        img("!!hero_column", slide_w * 0.66, 0, slide_w * 0.34, slide_h, shape_type=MSO_SHAPE_RECTANGLE)
+        rail = _add_box(slide, "CoverRail", slide_w * 0.645, 0, 7, slide_h, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+        shapes["divider"].append(rail)
+        badge(slide_w * 0.07, slide_h * 0.16, slide_w * 0.26, align=1)
+        texts(slide_w * 0.07, slide_h * 0.26, slide_w * 0.53, title_size=31)
+    elif fam in ("diagonal_rocket", "mosaic_megaphone"):
+        # Chia chéo: hình thang ảnh phải, chữ trái, mũi tên tăng tốc
+        img("!!hero_diagonal", slide_w * 0.54, slide_h * 0.06, slide_w * 0.42, slide_h * 0.88,
+            shape_type=MSO_SHAPE_PARALLELOGRAM)
+        arrow = _add_box(slide, "CoverArrow", slide_w * 0.07, slide_h * 0.14, slide_w * 0.30, slide_h * 0.07,
+                         theme["accent"], shape_type=MSO_SHAPE_RIGHT_ARROW)
+        _style_text(arrow, "  BÀI THUYẾT TRÌNH", 11, theme["on_accent"], bold=True, align=1, margin_lr=12)
+        shapes["badge"].append(arrow)
+        texts(slide_w * 0.07, slide_h * 0.28, slide_w * 0.46, title_size=32)
+    elif fam in ("dashboard_bars", "finance_columns", "isometric_cubes"):
+        # Header cố định + ảnh thẻ lớn phải + 3 chip số liệu dưới tiêu đề
+        band = _add_box(slide, "CoverBand", 0, 0, slide_w, slide_h * 0.11, theme["card"], shape_type=MSO_SHAPE_RECTANGLE)
+        shapes["badge"].append(band)
+        badge(slide_w * 0.05, slide_h * 0.025, slide_w * 0.26, align=1)
+        img("!!hero_panel", slide_w * 0.60, slide_h * 0.20, slide_w * 0.35, slide_h * 0.62)
+        texts(slide_w * 0.05, slide_h * 0.24, slide_w * 0.52, title_size=32)
+        for i in range(3):
+            chip = _add_box(slide, f"CoverChip_{i+1}", slide_w * (0.05 + i * 0.17), slide_h * 0.86,
+                            slide_w * 0.15, slide_h * 0.07, theme["card_alt"], border_rgb=theme["accent"])
+            _style_text(chip, ["KPI", "MỤC TIÊU", "KẾ HOẠCH"][i], 10.5, theme["accent"], bold=True, align=2)
+            shapes["cards"].append(chip)
+    elif fam in ("playful_scatter", "step_journey"):
+        # Thẻ ảnh xoay nhẹ, badge tròn chồng góc, chữ trái
+        pic = img("!!hero_tilted", slide_w * 0.60, slide_h * 0.14, slide_w * 0.34, slide_h * 0.66)
+        if pic is not None:
+            try:
+                pic.Rotation = 3.0
+            except Exception:
+                pass
+        circ = _add_box(slide, "CoverCircle", slide_w * 0.56, slide_h * 0.08, 92, 92,
+                        theme["accent"], shape_type=MSO_SHAPE_OVAL)
+        _style_text(circ, "★", 30, theme["on_accent"], bold=True, align=2, margin_lr=2, margin_tb=8)
+        shapes["badge"].append(circ)
+        badge(slide_w * 0.07, slide_h * 0.18, slide_w * 0.27, shape_type=MSO_SHAPE_CHEVRON)
+        texts(slide_w * 0.07, slide_h * 0.29, slide_w * 0.50, title_size=32)
+    else:
+        # wheel_orbit / mosaic_portfolio / product_showcase: ảnh tròn lớn phải + vòng quỹ đạo
+        d = slide_h * 0.78
+        ring = _add_box(slide, "!!orbit_ring", slide_w * 0.58, slide_h * 0.11, d, d,
+                        None, border_rgb=theme["accent"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL)
+        shapes["badge"].append(ring)
+        img("!!hero_orbit", slide_w * 0.58 + d * 0.09, slide_h * 0.11 + d * 0.09, d * 0.82, d * 0.82,
+            shape_type=MSO_SHAPE_OVAL)
+        for i in range(4):
+            ang = math.radians(45 + i * 90)
+            x = slide_w * 0.58 + d / 2 + math.cos(ang) * d / 2 - 17
+            y = slide_h * 0.11 + d / 2 + math.sin(ang) * d / 2 - 17
+            node = _add_box(slide, f"CoverNode_{i+1}", x, y, 34, 34,
+                            theme["accent"] if i % 2 == 0 else theme["accent2"], shape_type=MSO_SHAPE_OVAL)
+            shapes["badge"].append(node)
+        badge(slide_w * 0.07, slide_h * 0.20, slide_w * 0.27)
+        texts(slide_w * 0.07, slide_h * 0.31, slide_w * 0.48, title_size=32)
 
     plan = [
         {"role": "badge", "preset_id": prof["badge"], "delay": 0.0},
@@ -775,18 +956,57 @@ def _build_cover_slide(
         {"role": "cards", "preset_id": prof["cards"], "delay": 0.4, "stagger_delay": 0.12},
     ]
     return _apply_plan_to_roles(
-        slide,
-        {
-            "badge": [top_bar, badge] + ring_shapes,
-            "title": [frame, title],
-            "divider": [divider],
-            "cards": [sub, author],
-        },
-        plan,
-        preset_map,
+        slide, shapes, plan, preset_map,
         click_mode="auto_all" if click_mode == "auto_all" else "by_section",
         items_per_click=items_per_click,
     )
+
+
+
+def _build_timeline_slide(slide, slide_w, slide_h, theme, heading, sections, page_num, total_pages,
+                          preset_map, click_mode, items_per_click, profile=None):
+    """Trục thời gian ngang, thẻ so le trên/dưới trục, thanh tiến trình Morph."""
+    prof = _ctx_profile(profile)
+    _set_bg(slide, theme["bg"])
+    _add_anchored_chrome(slide, slide_w, slide_h, theme, "DÒNG THỜI GIAN", page_num, total_pages)
+    title = _add_textbox(slide, "TimelineTitle", slide_w * 0.05, slide_h * 0.13, slide_w * 0.9, slide_h * 0.1,
+                         heading, 27, theme["title"], bold=True)
+    axis_y = slide_h * 0.55
+    axis = _add_box(slide, "!!timeline_axis", slide_w * 0.06, axis_y, slide_w * 0.88, 6,
+                    theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
+    cards, nodes = [], []
+    n = max(len(sections), 1)
+    col_w = slide_w * 0.88 / n
+    for idx, sec in enumerate(sections):
+        cx = slide_w * 0.06 + col_w * (idx + 0.5)
+        above = idx % 2 == 0
+        card_h = slide_h * 0.30
+        y = axis_y - card_h - 34 if above else axis_y + 40
+        card = _add_box(slide, f"TimelineCard_{idx+1}", cx - col_w * 0.44, y, col_w * 0.88, card_h,
+                        theme["card"], border_rgb=theme["accent"] if above else theme["accent2"], border_weight=1.75)
+        _style_text(card, f"{sec['num']}\n{sec['title']}\n{sec['desc']}", 12.5, theme["title"], align=2)
+        try:
+            p1 = card.TextFrame.TextRange.Paragraphs(1)
+            p1.Font.Size = 17; p1.Font.Bold = MSO_TRUE
+            p1.Font.Color.RGB = theme["accent"] if above else theme["accent2"]
+            p2 = card.TextFrame.TextRange.Paragraphs(2)
+            p2.Font.Size = 14; p2.Font.Bold = MSO_TRUE
+        except Exception:
+            pass
+        node = _add_box(slide, f"!!timeline_node_{idx+1}", cx - 24, axis_y - 21, 48, 48,
+                        theme["accent"] if above else theme["accent2"],
+                        border_rgb=theme["bg"], border_weight=3.0, shape_type=MSO_SHAPE_OVAL)
+        _style_text(node, str(idx + 1), 15, theme["on_accent"], bold=True, align=2, margin_lr=2, margin_tb=4)
+        stem = _add_box(slide, f"TimelineStem_{idx+1}", cx - 2, min(y + card_h, axis_y), 4, 34,
+                        theme["border"], shape_type=MSO_SHAPE_RECTANGLE)
+        cards.append(card); nodes.append([node, stem])
+    plan = [
+        {"role": "title", "preset_id": prof["title"], "delay": 0.0},
+        {"role": "divider", "preset_id": prof["divider"], "delay": 0.12},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.2, "stagger_delay": 0.16},
+    ]
+    return _apply_plan_to_roles(slide, {"title": [title], "divider": [axis], "cards": cards, "_paired_bars": nodes},
+                                plan, preset_map, click_mode=click_mode, items_per_click=items_per_click)
 
 
 def _build_agenda_or_stepped_slide(
@@ -804,7 +1024,10 @@ def _build_agenda_or_stepped_slide(
     items_per_click: int,
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
-    prof = profile or MOTION_PROFILES["isometric_tech"]
+    prof = _ctx_profile(profile)
+    if _ctx_family(None) in ("timeline_drum", "step_journey", "focus_zoom"):
+        return _build_timeline_slide(slide, slide_w, slide_h, theme, heading, sections,
+                                     page_num, total_pages, preset_map, click_mode, items_per_click, profile)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, "NỘI DUNG CHÍNH", page_num, total_pages)
 
@@ -900,7 +1123,7 @@ def _build_kpi_or_cards_slide(
     items_per_click: int,
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
-    prof = profile or MOTION_PROFILES["isometric_tech"]
+    prof = _ctx_profile(profile)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
 
@@ -916,15 +1139,39 @@ def _build_kpi_or_cards_slide(
     cards, bars = [], []
     n = len(cards_data)
     gap = 18.0
-    col_w = (slide_w * 0.90 - gap * (n - 1)) / n
+    fam = _ctx_family(None)
+    rects = []
+    if fam in ("dashboard_bars", "finance_columns", "diagonal_rocket", "product_showcase", "mosaic_megaphone") and n >= 2:
+        # Số liệu khổng lồ: thẻ đầu chiếm nửa trái, các thẻ còn lại xếp dọc phải
+        rects.append((slide_w * 0.05, slide_h * 0.30, slide_w * 0.44, slide_h * 0.56))
+        rest_h = (slide_h * 0.56 - gap * (n - 2)) / max(n - 1, 1)
+        for i in range(n - 1):
+            rects.append((slide_w * 0.52, slide_h * 0.30 + i * (rest_h + gap), slide_w * 0.43, rest_h))
+    elif fam in ("editorial_column", "museum_frames", "quote_lotus", "scroll_column"):
+        # Hàng biên tập lệch dần + ảnh dọc mép phải
+        if _ctx_hero(None):
+            _add_picture_frame(slide, "!!kpi_side_img", _ctx_hero(None), slide_w * 0.80, slide_h * 0.28,
+                               slide_w * 0.16, slide_h * 0.58, border_rgb=theme["accent"], border_weight=2.0,
+                               shape_type=MSO_SHAPE_OVAL)
+        row_h = (slide_h * 0.56 - gap * (n - 1)) / max(n, 1)
+        for i in range(n):
+            rects.append((slide_w * (0.07 + i * 0.035), slide_h * 0.30 + i * (row_h + gap), slide_w * 0.66, row_h))
+    else:
+        col_w = (slide_w * 0.90 - gap * (n - 1)) / n
+        for i in range(n):
+            stagger = slide_h * 0.035 * (i % 2) if fam in ("playful_scatter", "bell_stage", "wheel_orbit", "mosaic_portfolio") else 0
+            rects.append((slide_w * 0.05 + i * (col_w + gap), slide_h * 0.31 + stagger, col_w, slide_h * 0.54 - stagger))
     for idx, item in enumerate(cards_data):
-        x = slide_w * 0.05 + idx * (col_w + gap)
-        y = slide_h * 0.31
-        h = slide_h * 0.54
+        x, y, col_w, h = rects[idx]
         card = _add_box(
             slide, f"DeckCard_{idx+1}", x, y, col_w, h,
             theme["card"], border_rgb=theme["border"], border_weight=1.5
         )
+        if fam in ("playful_scatter", "bell_stage"):
+            try:
+                card.Rotation = (-1.6, 1.2, -1.0)[idx % 3]
+            except Exception:
+                pass
         bar = _add_box(
             slide, f"DeckCardBar_{idx+1}", x + 12, y + 6, col_w - 24, 5.0,
             theme["accent"] if idx % 2 == 0 else theme["accent2"], shape_type=MSO_SHAPE_RECTANGLE
@@ -974,7 +1221,7 @@ def _build_grid_2x2_slide(
     items_per_click: int,
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
-    prof = profile or MOTION_PROFILES["isometric_tech"]
+    prof = _ctx_profile(profile)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(
@@ -983,12 +1230,33 @@ def _build_grid_2x2_slide(
     )
 
     cards, badges = [], []
-    cw, ch = slide_w * 0.43, slide_h * 0.28
-    gx, gy = slide_w * 0.04, slide_h * 0.05
+    fam = _ctx_family(None)
+    if fam in ("editorial_column", "mosaic_megaphone", "isometric_cubes", "wheel_orbit"):
+        # Hub trung tâm tỏa 4 nhánh: vòng tròn giữa + 4 thẻ góc
+        d = slide_h * 0.34
+        hub = _add_box(slide, "!!grid_hub", slide_w / 2 - d / 2, slide_h * 0.57 - d / 2, d, d,
+                       theme["accent"], border_rgb=theme["bg"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL)
+        _style_text(hub, "★", 34, theme["on_accent"], bold=True, align=2, margin_lr=2, margin_tb=10)
+        if _ctx_hero(None):
+            _add_picture_frame(slide, "!!grid_hub_img", _ctx_hero(None), slide_w / 2 - d * 0.36,
+                               slide_h * 0.57 - d * 0.36, d * 0.72, d * 0.72,
+                               border_rgb=theme["accent"], border_weight=3.0, shape_type=MSO_SHAPE_OVAL)
+    rects = []
+    if fam in ("mosaic_portfolio", "product_showcase", "fullbleed_nature"):
+        rects = [(0.05, 0.28, 0.54, 0.30), (0.62, 0.28, 0.33, 0.30),
+                 (0.05, 0.62, 0.33, 0.30), (0.41, 0.62, 0.54, 0.30)]
+    elif fam in ("editorial_column", "mosaic_megaphone", "isometric_cubes", "wheel_orbit"):
+        rects = [(0.05, 0.27, 0.36, 0.27), (0.59, 0.27, 0.36, 0.27),
+                 (0.05, 0.62, 0.36, 0.27), (0.59, 0.62, 0.36, 0.27)]
+    elif fam in ("playful_scatter", "bell_stage", "ribbon_flag", "stage_symmetry"):
+        rects = [(0.05, 0.30, 0.42, 0.27), (0.53, 0.26, 0.42, 0.27),
+                 (0.05, 0.62, 0.42, 0.27), (0.53, 0.58, 0.42, 0.27)]
+    else:
+        rects = [(0.05, 0.28, 0.43, 0.28), (0.52, 0.28, 0.43, 0.28),
+                 (0.05, 0.61, 0.43, 0.28), (0.52, 0.61, 0.43, 0.28)]
     for idx, item in enumerate(items[:4]):
-        c, r = idx % 2, idx // 2
-        x = slide_w * 0.05 + c * (cw + gx)
-        y = slide_h * 0.28 + r * (ch + gy)
+        rx, ry, rw, rh = rects[idx]
+        x, y, cw, ch = slide_w * rx, slide_h * ry, slide_w * rw, slide_h * rh
         card = _add_box(slide, f"G2Card_{idx+1}", x, y, cw, ch, theme["card"], border_rgb=theme["border"], border_weight=1.5)
         _style_text(card, f"         {item['heading']}\n\n         {item['body']}", 13, theme["title"], align=1)
         try:
@@ -1037,23 +1305,30 @@ def _build_compare_slide(
     items_per_click: int,
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
-    prof = profile or MOTION_PROFILES["isometric_tech"]
+    prof = _ctx_profile(profile)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(
         slide, "CmpTitle", slide_w * 0.05, slide_h * 0.13, slide_w * 0.90, slide_h * 0.10,
         heading, 26, theme["title"], bold=True
     )
+    fam = _ctx_family(None)
     cw, ch, cy = slide_w * 0.41, slide_h * 0.60, slide_h * 0.27
+    y_off_b = slide_h * 0.07 if fam in ("diagonal_rocket", "mosaic_megaphone", "playful_scatter") else 0
+    head_shape = MSO_SHAPE_PARALLELOGRAM if fam in ("diagonal_rocket", "mosaic_megaphone") else MSO_SHAPE_ROUNDED_RECTANGLE
+    if fam in ("editorial_column", "quote_lotus", "museum_frames", "scroll_column") and _ctx_hero(None):
+        _add_picture_frame(slide, "!!cmp_side_img", _ctx_hero(None), slide_w * 0.86, slide_h * 0.27,
+                           slide_w * 0.10, slide_h * 0.60, border_rgb=theme["accent"], border_weight=2.0)
+        cw = slide_w * 0.36
 
-    ha = _add_box(slide, "CmpHeadA", slide_w * 0.05, cy, cw, 40.0, theme["accent2"])
+    ha = _add_box(slide, "CmpHeadA", slide_w * 0.05, cy, cw, 40.0, theme["accent2"], shape_type=head_shape)
     _style_text(ha, left_item["metric"], 13, theme["on_accent"], bold=True, align=2)
     ca = _add_box(slide, "CmpCardA", slide_w * 0.05, cy + 46, cw, ch - 46, theme["card"], border_rgb=theme["accent2"], border_weight=1.5)
     _style_text(ca, f"{left_item['heading']}\n\n{left_item['body']}", 13.5, theme["title"], align=1)
 
-    hb = _add_box(slide, "CmpHeadB", slide_w * 0.54, cy, cw, 40.0, theme["accent"])
+    hb = _add_box(slide, "CmpHeadB", slide_w * 0.54, cy + y_off_b, cw, 40.0, theme["accent"], shape_type=head_shape)
     _style_text(hb, right_item["metric"], 13, theme["on_accent"], bold=True, align=2)
-    cb = _add_box(slide, "CmpCardB", slide_w * 0.54, cy + 46, cw, ch - 46, theme["card"], border_rgb=theme["accent"], border_weight=1.5)
+    cb = _add_box(slide, "CmpCardB", slide_w * 0.54, cy + y_off_b + 46, cw, ch - 46 - y_off_b, theme["card"], border_rgb=theme["accent"], border_weight=1.5)
     _style_text(cb, f"{right_item['heading']}\n\n{right_item['body']}", 13.5, theme["title"], align=1)
 
     vs = _add_box(
@@ -1109,7 +1384,7 @@ def _build_wheel_member_slide(
 
     hub_d = 140.0
     hub = _add_picture_frame(
-        slide, "!!wheel_hub", "team_avatar_creative.jpg",
+        slide, "!!wheel_hub", _ctx_hero("deck_team_wheel.jpg"),
         slide_w * 0.16, cy - hub_d / 2.0, hub_d, hub_d,
         border_rgb=theme["accent"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL
     )
@@ -1184,9 +1459,12 @@ def _build_pill_3slice_slide(
             theme["card"], border_rgb=theme["accent"] if idx == 1 else theme["border"], border_weight=2.0,
             shape_type=MSO_SHAPE_ROUNDED_RECTANGLE, roundness=0.22
         )
+        if idx == 1 and _ctx_hero(None):
+            _add_picture_frame(slide, "!!pill_hero", _ctx_hero(None), x + 14, y + 14, w - 28, h * 0.34,
+                               border_rgb=theme["accent"], border_weight=2.0)
         _style_text(
             pill,
-            f"{sl['num']}\n\n{sl['title']}\n\n{sl['body']}\n\n[Chuột phải → Fill Picture]",
+            f"{sl['num']}\n\n{sl['title']}\n\n{sl['body']}",
             13, theme["title"], align=2
         )
         try:
@@ -1221,38 +1499,70 @@ def _build_closing_slide(
     preset_map: Dict[str, Dict[str, Any]],
     with_focus_ring: bool = False,
 ) -> int:
+    fam = _ctx_family(None)
+    hero = _ctx_hero(None)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, None, page_num, total_pages)
+    badge_shapes = []
 
-    if with_focus_ring:
-        d = 220.0
-        _add_box(
-            slide, "!!focus_ring", slide_w / 2.0 - d / 2.0, slide_h / 2.0 - d / 2.0, d, d,
-            None, border_rgb=theme["accent"], border_weight=5.0, shape_type=MSO_SHAPE_OVAL
-        )
+    if fam in ("fullbleed_nature", "focus_zoom", "scroll_column") and hero:
+        pic = _add_picture_frame(slide, "!!hero_full", hero, 0, 0, slide_w, slide_h,
+                                 border_rgb=theme["accent"], border_weight=0, shape_type=MSO_SHAPE_RECTANGLE)
+        scrim = _add_box(slide, "CloseScrim", slide_w * 0.10, slide_h * 0.30, slide_w * 0.80, slide_h * 0.42,
+                         theme["bg"], border_rgb=theme["accent"], border_weight=2.0)
+        try:
+            scrim.Fill.Transparency = 0.15
+        except Exception:
+            pass
+        badge_shapes += [pic, scrim]
+        tx, tw = slide_w * 0.14, slide_w * 0.72
+    elif fam in ("editorial_column", "museum_frames", "quote_lotus", "timeline_drum") and hero:
+        pic = _add_picture_frame(slide, "!!close_oval", hero, slide_w * 0.06, slide_h * 0.18,
+                                 slide_w * 0.30, slide_h * 0.64,
+                                 border_rgb=theme["accent"], border_weight=4.0, shape_type=MSO_SHAPE_OVAL)
+        badge_shapes.append(pic)
+        tx, tw = slide_w * 0.42, slide_w * 0.52
+    elif fam in ("diagonal_rocket", "mosaic_megaphone", "mosaic_portfolio", "product_showcase") and hero:
+        pic = _add_picture_frame(slide, "!!close_diagonal", hero, slide_w * 0.62, slide_h * 0.10,
+                                 slide_w * 0.34, slide_h * 0.80,
+                                 border_rgb=theme["accent"], border_weight=2.5,
+                                 shape_type=MSO_SHAPE_PARALLELOGRAM)
+        badge_shapes.append(pic)
+        tx, tw = slide_w * 0.06, slide_w * 0.52
+    else:
+        if with_focus_ring or fam in ("stage_symmetry", "ribbon_flag", "bell_stage", "wheel_orbit"):
+            d = 240.0
+            ring = _add_box(slide, "!!focus_ring", slide_w / 2.0 - d / 2.0, slide_h * 0.16, d, d,
+                            None, border_rgb=theme["accent"], border_weight=5.0, shape_type=MSO_SHAPE_OVAL)
+            badge_shapes.append(ring)
+            if hero:
+                pic = _add_picture_frame(slide, "!!close_medallion", hero, slide_w / 2 - d * 0.42,
+                                         slide_h * 0.16 + d * 0.08, d * 0.84, d * 0.84,
+                                         border_rgb=theme["accent"], border_weight=2.0, shape_type=MSO_SHAPE_OVAL)
+                badge_shapes.append(pic)
+        box = _add_box(slide, "CloseBox", slide_w * 0.14, slide_h * 0.52, slide_w * 0.72, slide_h * 0.36,
+                       theme["card"], border_rgb=theme["accent"], border_weight=2.0)
+        badge_shapes.append(box)
+        tx, tw = slide_w * 0.18, slide_w * 0.64
 
-    box = _add_box(
-        slide, "CloseBox", slide_w * 0.14, slide_h * 0.24, slide_w * 0.72, slide_h * 0.50,
-        theme["card"], border_rgb=theme["accent"], border_weight=2.0
-    )
-    title = _add_textbox(slide, "CloseTitle", slide_w * 0.18, slide_h * 0.32, slide_w * 0.64, slide_h * 0.15, heading, 38, theme["accent"], bold=True, align=2)
-    sub = _add_textbox(slide, "CloseSub", slide_w * 0.18, slide_h * 0.48, slide_w * 0.64, slide_h * 0.10, subtext, 15, theme["title"], align=2)
-    ct = _add_textbox(slide, "CloseContact", slide_w * 0.18, slide_h * 0.61, slide_w * 0.64, slide_h * 0.08, contact, 12, theme["body"], align=2)
-
+    align = 2 if tx > slide_w * 0.1 and tw > slide_w * 0.6 else 1
+    title = _add_textbox(slide, "CloseTitle", tx, slide_h * 0.34 if align == 1 else slide_h * 0.56,
+                         tw, slide_h * 0.16, heading, 36, theme["accent"], bold=True, align=align)
+    sub = _add_textbox(slide, "CloseSub", tx, slide_h * 0.52 if align == 1 else slide_h * 0.71,
+                       tw, slide_h * 0.10, subtext, 15, theme["title"], align=align)
+    ct = _add_textbox(slide, "CloseContact", tx, slide_h * 0.64 if align == 1 else slide_h * 0.81,
+                      tw, slide_h * 0.08, contact, 12, theme["body"], align=align)
+    prof = _ctx_profile(None)
     plan = [
-        {"role": "badge", "preset_id": "ent_faded_zoom_soft", "delay": 0.0},
-        {"role": "title", "preset_id": "ent_expand_title", "delay": 0.15},
-        {"role": "cards", "preset_id": "ent_editorial_slide_fade", "delay": 0.3},
+        {"role": "badge", "preset_id": prof["badge"], "delay": 0.0},
+        {"role": "title", "preset_id": prof["title"], "delay": 0.15},
+        {"role": "cards", "preset_id": prof["cards"], "delay": 0.3},
     ]
     return _apply_plan_to_roles(
         slide,
-        {"badge": [box], "title": [title], "cards": [sub, ct]},
-        plan,
-        preset_map,
-        click_mode="auto_all",
-        items_per_click=1,
+        {"badge": badge_shapes, "title": [title], "cards": [sub, ct]},
+        plan, preset_map, click_mode="auto_all", items_per_click=1,
     )
-
 
 def generate_deck_system(
     preset_map: Dict[str, Dict[str, Any]],
@@ -1274,6 +1584,11 @@ def generate_deck_system(
     prof = MOTION_PROFILES.get(prof_id, MOTION_PROFILES["isometric_tech"])
     cover_trn_code = TRANSITION_EFFECT_CODES.get(prof.get("cover_transition", "fade_smooth"), 3849)
     slide_trn_code = TRANSITION_EFFECT_CODES.get(prof.get("slide_transition", "morph_object"), 3954)
+
+    design = DECK_DESIGN.get(deck["id"], {})
+    _CTX.clear()
+    _CTX.update({"profile": prof, "family": design.get("family", "stage_symmetry"),
+                 "hero": design.get("hero"), "deck_id": deck["id"]})
 
     merged_meta = dict(deck["default_meta"])
     if meta:
@@ -1545,7 +1860,7 @@ def generate_deck_system(
                 s1 = _new_slide(False)
                 _set_bg(s1, theme["bg"])
                 _add_picture_frame(
-                    s1, "!!edu_hero", "education_3d_hero.jpg",
+                    s1, "!!edu_hero", "deck_measure_pro.jpg",
                     slide_w * 0.56, slide_h * 0.15, slide_w * 0.39, slide_h * 0.70,
                     border_rgb=theme["accent"], border_weight=2.0
                 )
@@ -1592,7 +1907,7 @@ def generate_deck_system(
                 _add_step_bar_morph(s4, slide_w, slide_h, theme, 2, "NỘI DUNG CÁC BIỆN PHÁP")
                 t4 = _add_textbox(s4, "S4Title", slide_w * 0.05, slide_h * 0.13, slide_w * 0.90, slide_h * 0.09, "4 Biện pháp Cốt lõi Đã Triển khai", 26, theme["title"], bold=True, align=2)
                 center_img = _add_picture_frame(
-                    s4, "!!edu_hero", "education_3d_hero.jpg",
+                    s4, "!!edu_hero", "deck_measure_pro.jpg",
                     slide_w * 0.37, slide_h * 0.32, slide_w * 0.26, slide_h * 0.46,
                     border_rgb=theme["accent"], border_weight=2.5, shape_type=MSO_SHAPE_OVAL
                 )
@@ -1634,7 +1949,7 @@ def generate_deck_system(
                 # Di sản văn hóa + Push Up scroll + ảnh heritage_lotus.jpg
                 s1 = _new_slide(False)
                 _set_bg(s1, theme["bg"])
-                _add_picture_frame(s1, "!!her_art", "heritage_lotus.jpg", slide_w * 0.04, slide_h * 0.07, slide_w * 0.92, slide_h * 0.86, border_rgb=theme["accent"], border_weight=2.0)
+                _add_picture_frame(s1, "!!her_art", "deck_heritage.jpg", slide_w * 0.04, slide_h * 0.07, slide_w * 0.92, slide_h * 0.86, border_rgb=theme["accent"], border_weight=2.0)
                 overlay = _add_box(s1, "HerCoverBox", slide_w * 0.09, slide_h * 0.24, slide_w * 0.54, slide_h * 0.50, theme["card"], border_rgb=theme["accent"], border_weight=2.0)
                 _style_text(overlay, f"DI SẢN VIỆT NAM\n\n{merged_meta['deck_title']}\n\n{merged_meta['subtitle']}\n\n{merged_meta['author']}", 15, theme["title"], bold=True, align=1, margin_lr=22, margin_tb=18)
                 total_effects += _apply_plan_to_roles(s1, {"cards": [overlay]}, [{"role": "cards", "preset_id": "ent_editorial_slide_fade"}], preset_map, click_mode="auto_all")
@@ -1677,7 +1992,7 @@ def generate_deck_system(
                 # Triết học cổ điển + Pan Camera + Khung tròn viền vàng + Dải Filmstrip (HpWX_f3Iuq0)
                 s1 = _new_slide(False)
                 _set_bg(s1, theme["bg"])
-                _add_picture_frame(s1, "!!phil_art", "philosophy_classical.jpg", slide_w * 0.56, slide_h * 0.12, slide_w * 0.38, slide_h * 0.76, border_rgb=theme["accent"], border_weight=2.5)
+                _add_picture_frame(s1, "!!phil_art", "deck_philosophy.jpg", slide_w * 0.56, slide_h * 0.12, slide_w * 0.38, slide_h * 0.76, border_rgb=theme["accent"], border_weight=2.5)
                 t1 = _add_textbox(s1, "PhilT", slide_w * 0.06, slide_h * 0.24, slide_w * 0.47, slide_h * 0.28, merged_meta["deck_title"], 32, theme["accent"], bold=True)
                 s1_sub = _add_textbox(s1, "PhilS", slide_w * 0.06, slide_h * 0.54, slide_w * 0.47, slide_h * 0.14, merged_meta["subtitle"], 14.5, theme["title"])
                 s1_au = _add_textbox(s1, "PhilA", slide_w * 0.06, slide_h * 0.75, slide_w * 0.47, slide_h * 0.08, merged_meta["author"], 12, theme["body"])
@@ -1697,7 +2012,7 @@ def generate_deck_system(
                 _set_bg(s3, theme["bg"])
                 _add_anchored_chrome(s3, slide_w, slide_h, theme, "02 · VÍ DỤ MINH HỌA", 3, total_slides)
                 t3 = _add_textbox(s3, "P3T", slide_w * 0.05, slide_h * 0.13, slide_w * 0.90, slide_h * 0.09, "Minh họa Quan hệ Biện chứng Trong Thực tiễn", 26, theme["title"], bold=True)
-                c_img = _add_picture_frame(s3, "!!phil_art", "philosophy_classical.jpg", slide_w * 0.08, slide_h * 0.28, 220, 220, border_rgb=theme["accent"], border_weight=3.5, shape_type=MSO_SHAPE_OVAL)
+                c_img = _add_picture_frame(s3, "!!phil_art", "deck_philosophy.jpg", slide_w * 0.08, slide_h * 0.28, 220, 220, border_rgb=theme["accent"], border_weight=3.5, shape_type=MSO_SHAPE_OVAL)
                 p3_cards = []
                 for idx_v, txt in enumerate([
                     "VÍ DỤ 1 · Tự nhiên: Mỗi chiếc lá có hình dáng riêng (Cái riêng) nhưng đều có diệp lục quang hợp (Cái chung).",
@@ -1723,7 +2038,7 @@ def generate_deck_system(
                 fgap = slide_w * 0.03
                 fx0 = slide_w * 0.035
                 for f_i in range(4):
-                    ff = _add_picture_frame(s4, f"FilmFrame_{f_i+1}", "philosophy_classical.jpg" if f_i % 2 == 0 else "heritage_lotus.jpg", fx0 + f_i * (fw + fgap), slide_h * 0.65, fw, slide_h * 0.20, border_rgb=theme["accent"], border_weight=1.5, shape_type=MSO_SHAPE_RECTANGLE)
+                    ff = _add_picture_frame(s4, f"FilmFrame_{f_i+1}", "deck_philosophy.jpg" if f_i % 2 == 0 else "deck_heritage.jpg", fx0 + f_i * (fw + fgap), slide_h * 0.65, fw, slide_h * 0.20, border_rgb=theme["accent"], border_weight=1.5, shape_type=MSO_SHAPE_RECTANGLE)
                     film_frames.append(ff)
                 total_effects += _apply_plan_to_roles(s4, {"title": [q4], "badge": [film_strip], "cards": film_frames}, [{"role": "title", "preset_id": "ent_editorial_slide_fade"}, {"role": "badge", "preset_id": "ent_progress_bar_wipe"}, {"role": "cards", "preset_id": "ent_faded_zoom_soft", "stagger_delay": 0.1}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
 
@@ -1734,7 +2049,7 @@ def generate_deck_system(
                 s1 = _new_slide(False)
                 _set_bg(s1, theme["bg"])
                 _add_box(s1, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.14, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
-                _add_picture_frame(s1, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.56, slide_h * 0.20, slide_w * 0.38, slide_h * 0.68, border_rgb=theme["border"], border_weight=1.5)
+                _add_picture_frame(s1, "!!iso_tower", "deck_isometric.jpg", slide_w * 0.56, slide_h * 0.20, slide_w * 0.38, slide_h * 0.68, border_rgb=theme["border"], border_weight=1.5)
                 t1 = _add_textbox(s1, "IsoT1", slide_w * 0.06, slide_h * 0.26, slide_w * 0.46, slide_h * 0.24, merged_meta["deck_title"], 32, theme["title"], bold=True)
                 s1_sub = _add_textbox(s1, "IsoS1", slide_w * 0.06, slide_h * 0.52, slide_w * 0.46, slide_h * 0.14, merged_meta["subtitle"], 14.5, theme["body"])
                 s1_au = _add_textbox(s1, "IsoA1", slide_w * 0.06, slide_h * 0.74, slide_w * 0.46, slide_h * 0.08, merged_meta["author"], 12, theme["accent"], bold=True)
@@ -1745,7 +2060,7 @@ def generate_deck_system(
                 _set_bg(s2, theme["bg"])
                 hdr2 = _add_box(s2, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.12, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
                 _style_text(hdr2, "   01 · TOÀN CẢNH 4 MŨI NHỌN TỔNG KẾT NĂM", 18, theme["on_accent"], bold=True, align=1)
-                _add_picture_frame(s2, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.36, slide_h * 0.24, slide_w * 0.28, slide_h * 0.60, border_rgb=theme["accent"], border_weight=2.0)
+                _add_picture_frame(s2, "!!iso_tower", "deck_isometric.jpg", slide_w * 0.36, slide_h * 0.24, slide_w * 0.28, slide_h * 0.60, border_rgb=theme["accent"], border_weight=2.0)
                 iso_cards = []
                 for i, (ix, iy, ih, ib) in enumerate([
                     (slide_w * 0.04, slide_h * 0.22, "01 · Tăng trưởng Doanh thu", "Đạt 118% kế hoạch năm nhờ kênh số."),
@@ -1763,7 +2078,7 @@ def generate_deck_system(
                 _set_bg(s3, theme["bg"])
                 hdr3 = _add_box(s3, "!!iso_header", 0.0, 0.0, slide_w, slide_h * 0.12, theme["accent"], shape_type=MSO_SHAPE_RECTANGLE)
                 _style_text(hdr3, "   02 · PHÂN TÍCH CHUYÊN SÂU & BỨT PHÁ", 18, theme["on_accent"], bold=True, align=1)
-                _add_picture_frame(s3, "!!iso_tower", "isometric_analytics.jpg", slide_w * 0.62, slide_h * 0.20, slide_w * 0.33, slide_h * 0.68, border_rgb=theme["accent"], border_weight=2.0)
+                _add_picture_frame(s3, "!!iso_tower", "deck_isometric.jpg", slide_w * 0.62, slide_h * 0.20, slide_w * 0.33, slide_h * 0.68, border_rgb=theme["accent"], border_weight=2.0)
                 detail_card = _add_box(s3, "IsoDetailCard", slide_w * 0.05, slide_h * 0.20, slide_w * 0.53, slide_h * 0.68, theme["card"], border_rgb=theme["border"], border_weight=1.75)
                 _style_text(detail_card, "ĐIỂM NHẤN CHUYỂN ĐỔI SỐ 2026\n\n• Hệ thống dữ liệu thời gian thực giúp ra quyết định nhanh hơn 3 lần.\n\n• Tự động hóa quy trình báo cáo tiết kiệm hơn 1.200 giờ công/năm.\n\n• Sẵn sàng hạ tầng mở rộng cho các sản phẩm chiến lược năm 2027.", 15, theme["title"], align=1, margin_lr=22, margin_tb=20)
                 total_effects += _apply_plan_to_roles(s3, {"cards": [detail_card]}, [{"role": "cards", "preset_id": "ent_slide_left_fade"}], preset_map, click_mode=click_mode, items_per_click=items_per_click)
@@ -1806,7 +2121,7 @@ def generate_deck_system(
                 _set_bg(s2, theme["bg"])
                 _add_anchored_chrome(s2, slide_w, slide_h, theme, "01 · Ý TƯỞNG CỐT LÕI", 2, total_slides)
                 ring2 = _add_picture_frame(
-                    s2, "!!focus_ring", "eco_architecture.jpg", slide_w * 0.06, slide_h * 0.20, 290, 290,
+                    s2, "!!focus_ring", "deck_creative_story.jpg", slide_w * 0.06, slide_h * 0.20, 290, 290,
                     border_rgb=theme["accent"], border_weight=6.0, shape_type=MSO_SHAPE_OVAL
                 )
                 t2 = _add_textbox(s2, "S2Title", slide_w * 0.44, slide_h * 0.22, slide_w * 0.50, slide_h * 0.12, "Khởi nguồn Cảm hứng Sáng tạo", 28, theme["title"], bold=True)
@@ -1878,18 +2193,7 @@ def _generate_extra_deck(
 ) -> int:
     """Sinh nội dung + hình ảnh + hiệu ứng riêng biệt cho 10 bộ bài mở rộng (#11 -> #20)."""
     fx = 0
-    hero_map = {
-        "deck_startup_pitch": "isometric_analytics.jpg",
-        "deck_bank_finance": "isometric_analytics.jpg",
-        "deck_rung_chuong_vang": "education_3d_hero.jpg",
-        "deck_vn_literature": "heritage_lotus.jpg",
-        "deck_history_timeline": "philosophy_classical.jpg",
-        "deck_product_launch": "team_avatar_creative.jpg",
-        "deck_marketing_plan": "team_avatar_creative.jpg",
-        "deck_environment_green": "eco_architecture.jpg",
-        "deck_youth_union": "heritage_lotus.jpg",
-        "deck_personal_portfolio": "team_avatar_creative.jpg",
-    }
+    hero_map = {k: v["hero"] for k, v in DECK_DESIGN.items()}
     fx += _build_cover_slide(
         _new_slide(False), slide_w, slide_h, theme, meta, preset_map,
         click_mode, items_per_click, profile=prof, hero_image=hero_map.get(did)

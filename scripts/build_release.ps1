@@ -17,6 +17,10 @@ if ($VersionPy -match 'APP_VERSION\s*=\s*"([^"]+)"') {
 }
 Write-Host "Phien ban dong goi: v$AppVersion" -ForegroundColor Yellow
 
+Write-Host "=== [0/5] Tao tranh minh hoa goc cho 20 bo slide ===" -ForegroundColor Cyan
+python scripts\generate_deck_art.py
+if ($LASTEXITCODE -ne 0) { throw "Generate deck art failed! Hay cai: pip install pillow" }
+
 Write-Host "=== [1/5] Build Frontend (React + Vite) ===" -ForegroundColor Cyan
 Push-Location "$RootDir\frontend"
 npm run build
