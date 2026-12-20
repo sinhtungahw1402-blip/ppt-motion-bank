@@ -559,6 +559,55 @@ def test_extra_decks_geometry_signatures_differ(isolated_client: TestClient):
     assert len(set(signatures.values())) == len(extra_ids)
 
 
+def test_installer_addin_fallback_when_powerpoint_locks_file(tmp_path, monkeypatch):
+    """PowerPoint đang mở khóa MotionBank.ppam (WinError 32) thì cài bản mới
+    dưới tên theo phiên bản thay vì làm hỏng toàn bộ quá trình cập nhật."""
+    import importlib.util
+    import shutil as shutil_mod
+    import types
+
+    fake_winreg = types.SimpleNamespace(
+        HKEY_CURRENT_USER=object(),
+        REG_SZ=1,
+        REG_DWORD=4,
+        CreateKey=lambda *a, **k: MagicMock(
+            __enter__=lambda s, *x: MagicMock(), __exit__=lambda s, *x: False
+        ),
+        SetValueEx=lambda *a, **k: None,
+    )
+    monkeypatch.setitem(sys.modules, "winreg", fake_winreg)
+    spec = importlib.util.spec_from_file_location(
+        "setup_wizard_under_test", ROOT / "installer" / "setup_wizard.py"
+    )
+    wizard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wizard)
+
+    payload = tmp_path / "payload"
+    payload.mkdir()
+    (payload / "MotionBank.ppam").write_bytes(b"new-addin")
+    addins = tmp_path / "AddIns"
+    addins.mkdir()
+    (addins / "MotionBank.ppam").write_bytes(b"old-addin")
+    monkeypatch.setattr(wizard, "ADDINS_DIR", addins)
+
+    real_copy2 = shutil_mod.copy2
+    calls = {"n": 0}
+
+    def flaky_copy2(src, dst, *a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise PermissionError(32, "file is being used by another process")
+        return real_copy2(src, dst, *a, **k)
+
+    monkeypatch.setattr(wizard.shutil, "copy2", flaky_copy2)
+    logs = []
+    assert wizard._install_powerpoint_addin(payload, logs.append) is True
+    versioned = list(addins.glob("MotionBank_v*.ppam"))
+    assert len(versioned) == 1
+    assert versioned[0].read_bytes() == b"new-addin"
+    assert any("bị khóa" in m for m in logs)
+
+
 def test_background_bank_and_slide_range_parser(isolated_client: TestClient):
     from backend.engine.background_bank import parse_slide_range
 

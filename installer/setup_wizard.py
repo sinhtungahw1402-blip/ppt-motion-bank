@@ -7,6 +7,7 @@ Trình cài đặt 1 tệp duy nhất (Standalone Windows Setup Wizard) cho PPT 
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -126,7 +127,34 @@ def _install_powerpoint_addin(payload_dir: Path, log: Callable[[str], None]) -> 
 
     ADDINS_DIR.mkdir(parents=True, exist_ok=True)
     ppam_dst = ADDINS_DIR / "MotionBank.ppam"
-    shutil.copy2(ppam_src, ppam_dst)
+
+    def _same_file(a: Path, b: Path) -> bool:
+        try:
+            return (
+                a.exists() and b.exists()
+                and hashlib.sha256(a.read_bytes()).hexdigest()
+                == hashlib.sha256(b.read_bytes()).hexdigest()
+            )
+        except OSError:
+            return False
+
+    if _same_file(ppam_src, ppam_dst):
+        log("Add-in PowerPoint đã là bản mới nhất, bỏ qua sao chép.")
+    else:
+        try:
+            shutil.copy2(ppam_src, ppam_dst)
+        except PermissionError:
+            # PowerPoint đang mở và khóa file .ppam cũ (WinError 32):
+            # cài bản mới dưới tên theo phiên bản và trỏ Registry sang đó,
+            # không làm hỏng toàn bộ quá trình cài đặt/cập nhật.
+            ppam_dst = ADDINS_DIR / f"MotionBank_v{APP_VERSION}.ppam"
+            if not _same_file(ppam_src, ppam_dst):
+                shutil.copy2(ppam_src, ppam_dst)
+            log(
+                "PowerPoint đang mở nên file Add-in cũ bị khóa; "
+                f"đã cài Add-in mới tại {ppam_dst.name}. "
+                "Đóng và mở lại PowerPoint để dùng nút Motion Bank bản mới."
+            )
 
     # Kích hoạt tự động nạp Add-in trong PowerPoint (Office 2016/2019/2021/2024/Microsoft 365)
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, PPT_ADDIN_REG_KEY) as key:
@@ -158,7 +186,17 @@ def perform_install(
     report(25, f"Đang giải nén ứng dụng vào {INSTALL_DIR}...")
     INSTALL_DIR.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive_path, "r") as zf:
-        zf.extractall(INSTALL_DIR)
+        for member in zf.infolist():
+            target = INSTALL_DIR / member.filename
+            try:
+                zf.extract(member, INSTALL_DIR)
+            except PermissionError:
+                # File cũ đang bị khóa: đổi tên sang .old rồi giải nén lại
+                try:
+                    target.rename(target.with_suffix(target.suffix + ".old"))
+                except OSError:
+                    pass
+                zf.extract(member, INSTALL_DIR)
 
     exe_path = INSTALL_DIR / EXE_NAME
     if not exe_path.exists():
@@ -166,7 +204,11 @@ def perform_install(
 
     if install_ppt_addin:
         report(65, "Đang tích hợp Add-in vào Microsoft PowerPoint...")
-        _install_powerpoint_addin(payload_dir, lambda m: report(72, m))
+        try:
+            _install_powerpoint_addin(payload_dir, lambda m: report(72, m))
+        except Exception as exc:
+            report(72, f"Lưu ý: chưa tích hợp được Add-in PowerPoint ({exc}). "
+                       "Hãy đóng PowerPoint rồi chạy lại bộ cài để bổ sung.")
 
     report(82, "Đang tạo lối tắt Start Menu & Desktop...")
     start_menu_dir = (

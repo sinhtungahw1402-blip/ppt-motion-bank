@@ -1,3 +1,7 @@
+## PPT Motion Bank v1.6.2
+
+- Sửa lỗi bộ cài báo WinError 32 khi PowerPoint đang mở và khóa file Add-in `MotionBank.ppam`: bộ cài nay bỏ qua nếu Add-in đã mới, hoặc cài Add-in bản mới dưới tên theo phiên bản và trỏ Registry sang đó; lỗi Add-in không còn làm hỏng toàn bộ quá trình cập nhật. File ứng dụng bị khóa khi giải nén cũng được đổi tên sang `.old` rồi giải nén lại.
+
 ## PPT Motion Bank v1.6.1
 
 - Sửa lỗi kiểm tra cập nhật bị GitHub API giới hạn lượt gọi (rate limit) trên mạng dùng chung: app nay tải thẳng `latest.json` từ Release mới nhất, không qua API; cấu hình URL cũ được tự chuyển đổi.
