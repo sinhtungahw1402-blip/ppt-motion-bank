@@ -1,3 +1,10 @@
+## PPT Motion Bank v1.7.0
+
+- Sửa lại toàn bộ 20 bộ slide mẫu: bỏ hẳn khuôn thẻ KPI/lưới 2x2 dùng chung khiến bộ nào cũng có slide mấy ô giống nhau.
+- Thêm thư viện scene trình bày mới (`backend/engine/deck_scenes.py`): biểu đồ cột, vòng tròn tiến độ, thanh tiến độ, thẻ ảnh, cột chữ tạp chí, checklist, phễu chuyển đổi, kim tự tháp, bục podium, dải số liệu, gallery ảnh, trích dẫn lớn, bảng dữ liệu, chu trình quỹ đạo, ma trận SWOT, đường lộ trình, hàng đáp án A-D, cột biểu tượng, mosaic, quạt thẻ mục lục, ruy băng chevron, số khổng lồ, mục lục chia đôi ảnh, bậc thang, cán cân so sánh, thanh trượt trước/sau.
+- Mỗi bộ trong 20 bộ có một tổ hợp scene riêng cho mục lục, số liệu, lưới nội dung và so sánh; số liệu hiển thị lớn rõ ràng thay vì nhỏ như trước.
+- Test tự động khẳng định cả 20 bộ khác nhau về chữ ký hình học.
+
 ## PPT Motion Bank v1.6.2
 
 - Sửa lỗi bộ cài báo WinError 32 khi PowerPoint đang mở và khóa file Add-in `MotionBank.ppam`: bộ cài nay bỏ qua nếu Add-in đã mới, hoặc cài Add-in bản mới dưới tên theo phiên bản và trỏ Registry sang đó; lỗi Add-in không còn làm hỏng toàn bộ quá trình cập nhật. File ứng dụng bị khóa khi giải nén cũng được đổi tên sang `.old` rồi giải nén lại.

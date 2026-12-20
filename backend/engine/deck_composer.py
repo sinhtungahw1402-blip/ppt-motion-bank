@@ -27,6 +27,14 @@ from backend.engine.template_composer import (
     _set_bg,
     _style_text,
 )
+from backend.engine.deck_scenes import (
+    AGENDA_SCENES,
+    COMPARE_SCENES,
+    FAMILY_SCENES,
+    GRID_SCENES,
+    KPI_SCENES,
+    Scene,
+)
 from backend.engine.transition_engine import TRANSITION_EFFECT_CODES
 
 # 8 Hồ sơ Hiệu ứng Động & Chuyển cảnh Riêng Biệt (mỗi Bộ Bài có chất chuyển động riêng!)
@@ -668,6 +676,10 @@ def _ctx_hero(hero_image: Optional[str]) -> Optional[str]:
     return hero_image or _CTX.get("hero")
 
 
+def _scene(slide, slide_w, slide_h, theme, prof) -> Scene:
+    return Scene(slide, slide_w, slide_h, theme, prof, _ctx_hero(None), _add_anchored_chrome)
+
+
 def list_deck_templates() -> List[Dict[str, Any]]:
     result = []
     for d in DECK_TEMPLATES:
@@ -1025,9 +1037,15 @@ def _build_agenda_or_stepped_slide(
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
     prof = _ctx_profile(profile)
-    if _ctx_family(None) in ("timeline_drum", "step_journey", "focus_zoom"):
+    agenda_scene = FAMILY_SCENES.get(_ctx_family(None), {}).get("agenda")
+    if agenda_scene == "timeline":
         return _build_timeline_slide(slide, slide_w, slide_h, theme, heading, sections,
                                      page_num, total_pages, preset_map, click_mode, items_per_click, profile)
+    if agenda_scene in AGENDA_SCENES:
+        ctx = _scene(slide, slide_w, slide_h, theme, prof)
+        ctx.begin("NỘI DUNG CHÍNH", heading, page_num, total_pages)
+        AGENDA_SCENES[agenda_scene](ctx, sections)
+        return ctx.finish(preset_map, click_mode, items_per_click)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, "NỘI DUNG CHÍNH", page_num, total_pages)
 
@@ -1124,6 +1142,12 @@ def _build_kpi_or_cards_slide(
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
     prof = _ctx_profile(profile)
+    kpi_scene = FAMILY_SCENES.get(_ctx_family(None), {}).get("kpi")
+    if kpi_scene in KPI_SCENES:
+        ctx = _scene(slide, slide_w, slide_h, theme, prof)
+        ctx.begin(section_pill, heading, page_num, total_pages)
+        KPI_SCENES[kpi_scene](ctx, cards_data)
+        return ctx.finish(preset_map, click_mode, items_per_click)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
 
@@ -1222,6 +1246,12 @@ def _build_grid_2x2_slide(
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
     prof = _ctx_profile(profile)
+    grid_scene = FAMILY_SCENES.get(_ctx_family(None), {}).get("grid")
+    if grid_scene in GRID_SCENES:
+        ctx = _scene(slide, slide_w, slide_h, theme, prof)
+        ctx.begin(section_pill, heading, page_num, total_pages)
+        GRID_SCENES[grid_scene](ctx, items)
+        return ctx.finish(preset_map, click_mode, items_per_click)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(
@@ -1306,6 +1336,12 @@ def _build_compare_slide(
     profile: Optional[Dict[str, Any]] = None,
 ) -> int:
     prof = _ctx_profile(profile)
+    compare_scene = FAMILY_SCENES.get(_ctx_family(None), {}).get("compare")
+    if compare_scene in COMPARE_SCENES:
+        ctx = _scene(slide, slide_w, slide_h, theme, prof)
+        ctx.begin(section_pill, heading, page_num, total_pages)
+        COMPARE_SCENES[compare_scene](ctx, left_item, right_item)
+        return ctx.finish(preset_map, click_mode, items_per_click)
     _set_bg(slide, theme["bg"])
     _add_anchored_chrome(slide, slide_w, slide_h, theme, section_pill, page_num, total_pages)
     title = _add_textbox(

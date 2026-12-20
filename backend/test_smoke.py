@@ -505,11 +505,7 @@ def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient)
 
 def test_extra_decks_geometry_signatures_differ(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    extra_ids = [d["id"] for d in decks if d["id"] in {
-        "deck_startup_pitch", "deck_bank_finance", "deck_vn_literature",
-        "deck_history_timeline", "deck_product_launch", "deck_marketing_plan",
-        "deck_environment_green", "deck_youth_union",
-    }]
+    extra_ids = [d["id"] for d in decks]  # cả 20 bộ phải khác nhau về hình học
     signatures = {}
     for deck_id in extra_ids:
         calls = []
@@ -555,7 +551,7 @@ def test_extra_decks_geometry_signatures_differ(isolated_client: TestClient):
             )
             assert res.status_code == 200, deck_id
         signatures[deck_id] = tuple(calls)
-    # 8 bộ mở rộng trước đây giống hệt hình học; nay chữ ký hình học phải khác nhau hết
+    # Cả 20 bộ trước đây dùng chung khuôn thẻ; nay chữ ký hình học phải khác nhau hết
     assert len(set(signatures.values())) == len(extra_ids)
 
 
