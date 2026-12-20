@@ -1248,11 +1248,10 @@ def _build_kpi_or_cards_slide(
         {"role": "title", "preset_id": prof["title"], "delay": 0.0},
         {"role": "divider", "preset_id": prof["divider"], "delay": 0.12},
         {"role": "cards", "preset_id": prof["cards"], "delay": 0.2, "stagger_delay": 0.14},
-        {"role": "highlight_card", "preset_id": prof["emphasis"], "delay": 0.15},
     ]
     return _apply_plan_to_roles(
         slide,
-        {"title": [title], "divider": [divider], "cards": cards, "_paired_bars": bars, "highlight_card": [cards[0]] if cards else []},
+        {"title": [title], "divider": [divider], "cards": cards, "_paired_bars": bars},
         plan,
         preset_map,
         click_mode=click_mode,

@@ -81,7 +81,6 @@ class Scene:
             {"role": "divider", "preset_id": self.prof["divider"], "delay": 0.12},
             {"role": "cards", "preset_id": self.prof["cards"], "delay": 0.2, "stagger_delay": 0.15},
             {"role": "hub", "preset_id": self.prof["hub"], "delay": 0.35},
-            {"role": "highlight_card", "preset_id": self.prof["emphasis"], "delay": 0.15},
         ]
         return _apply_plan_to_roles(
             self.s,
@@ -91,7 +90,7 @@ class Scene:
                 "cards": self.cards,
                 "_paired_bars": self.bars,
                 "hub": self.hub,
-                "highlight_card": [self.cards[0]] if self.cards else [],
+                
             },
             plan, preset_map, click_mode=click_mode, items_per_click=items_per_click,
         )

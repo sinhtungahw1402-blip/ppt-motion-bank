@@ -1,3 +1,8 @@
+## PPT Motion Bank v1.8.1
+
+- Xóa sạch loạt hiệu ứng nhấn mạnh màu vàng ở cuối mỗi slide (hiệu ứng phình to/pulse thẻ đầu tiên) khỏi toàn bộ ngân hàng bộ slide mẫu và mẫu preset, theo yêu cầu của thầy. Các hiệu ứng nhấn mạnh vẫn còn trong ngân hàng hiệu ứng để chèn thủ công khi cần.
+- Thêm test tự động chống tái phát hiệu ứng nhấn mạnh vàng trong kế hoạch hiệu ứng.
+
 ## PPT Motion Bank v1.8.0
 
 - Thêm bộ mẫu mới "Báo Cáo Tổng Kết Isometric Xanh — Morph Xuyên Suốt" (20 slide), dựng lại kỹ thuật từ video mẫu: nền xanh gradient, vệt sáng chéo, sân isometric, tấm kính, số 01-04 khổ lớn, thanh tiêu đề slide nội dung trắng.

@@ -140,7 +140,6 @@ class Iso:
             {"role": "divider", "preset_id": self.prof["divider"], "delay": 0.1},
             {"role": "cards", "preset_id": self.prof["cards"], "delay": 0.15, "stagger_delay": 0.14},
             {"role": "hub", "preset_id": self.prof["hub"], "delay": 0.3},
-            {"role": "highlight_card", "preset_id": self.prof["emphasis"], "delay": 0.15},
         ]
         return _apply_plan_to_roles(
             self.s,

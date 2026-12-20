@@ -127,7 +127,6 @@ SLIDE_TEMPLATES: List[Dict[str, Any]] = [
             {"role": "divider", "preset_id": "ent_clean_wipe_reveal", "trigger": "with_previous", "delay": 0.25},
             {"role": "cards", "preset_id": "ent_stagger_cascade", "trigger": "with_previous", "delay": 0.35, "stagger_delay": 0.14},
             {"role": "accent_bars", "preset_id": "ent_progress_bar_wipe", "trigger": "with_previous", "delay": 0.55, "stagger_delay": 0.14},
-            {"role": "highlight_card", "preset_id": "emp_kpi_pulse", "trigger": "after_previous", "delay": 0.15},
         ],
         "default_content": {
             "badge": "BÁO CÁO TĂNG TRƯỞNG",
@@ -183,7 +182,6 @@ SLIDE_TEMPLATES: List[Dict[str, Any]] = [
             {"role": "divider", "preset_id": "ent_progress_bar_wipe", "trigger": "with_previous", "delay": 0.22},
             {"role": "nodes", "preset_id": "ent_elastic_pop", "trigger": "with_previous", "delay": 0.38, "stagger_delay": 0.14},
             {"role": "cards", "preset_id": "ent_stagger_cascade", "trigger": "with_previous", "delay": 0.5, "stagger_delay": 0.14},
-            {"role": "accent_node", "preset_id": "emp_badge_spin", "trigger": "after_previous", "delay": 0.15},
         ],
         "default_content": {
             "badge": "LỘ TRÌNH TRIỂN KHAI",
@@ -212,7 +210,6 @@ SLIDE_TEMPLATES: List[Dict[str, Any]] = [
             {"role": "connectors", "preset_id": "ent_clean_wipe_reveal", "trigger": "with_previous", "delay": 0.35, "stagger_delay": 0.08},
             {"role": "left_cards", "preset_id": "ent_slide_left_fade", "trigger": "with_previous", "delay": 0.45, "stagger_delay": 0.12},
             {"role": "right_cards", "preset_id": "ent_slide_right_fade", "trigger": "with_previous", "delay": 0.5, "stagger_delay": 0.12},
-            {"role": "hub_ring", "preset_id": "emp_orbit_spin_grow", "trigger": "after_previous", "delay": 0.15},
         ],
         "default_content": {
             "badge": "TRỌNG TÂM",
@@ -267,7 +264,6 @@ SLIDE_TEMPLATES: List[Dict[str, Any]] = [
             {"role": "left_cards", "preset_id": "ent_slide_left_fade", "trigger": "with_previous", "delay": 0.18, "stagger_delay": 0.12},
             {"role": "right_cards", "preset_id": "ent_slide_right_fade", "trigger": "with_previous", "delay": 0.22, "stagger_delay": 0.12},
             {"role": "hub", "preset_id": "ent_elastic_pop", "trigger": "with_previous", "delay": 0.45},
-            {"role": "hub_ring", "preset_id": "emp_orbit_spin_grow", "trigger": "after_previous", "delay": 0.15},
         ],
         "default_content": {
             "badge": "VS",
@@ -346,7 +342,6 @@ SLIDE_TEMPLATES: List[Dict[str, Any]] = [
             {"role": "divider", "preset_id": "ent_progress_bar_wipe", "trigger": "with_previous", "delay": 0.35},
             {"role": "title", "preset_id": "ent_editorial_slide_fade", "trigger": "with_previous", "delay": 0.4},
             {"role": "cards", "preset_id": "ent_stagger_cascade", "trigger": "with_previous", "delay": 0.52, "stagger_delay": 0.12},
-            {"role": "highlight_card", "preset_id": "emp_kpi_pulse", "trigger": "after_previous", "delay": 0.15},
         ],
         "default_content": {
             "badge": "CON SỐ BIẾT NÓI",

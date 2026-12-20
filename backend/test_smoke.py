@@ -744,3 +744,13 @@ def test_iso_report_morph_continuity(isolated_client: TestClient):
     # số mục lục phóng to ở slide chia phần
     assert "!!num01" in morph_sets[2] and "!!num01" in morph_sets[3]
     assert "!!iso_platform" in morph_sets[0] and "!!iso_platform" in morph_sets[1]
+
+
+def test_no_yellow_emphasis_effects_in_deck_plans():
+    """Thầy yêu cầu xóa loạt hiệu ứng nhấn mạnh vàng cuối slide (phình to thẻ):
+    không kế hoạch hiệu ứng nào được chứa bước highlight/accent/hub emphasis."""
+    for rel in ("backend/engine/deck_scenes.py", "backend/engine/deck_iso_report.py",
+                "backend/engine/deck_composer.py", "backend/engine/template_composer.py"):
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        for role in ("highlight_card", "accent_node", "hub_ring"):
+            assert f'{{"role": "{role}"' not in src, f"{rel} còn bước nhấn mạnh {role}"
