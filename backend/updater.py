@@ -90,6 +90,9 @@ def check_for_updates(
     Không bao giờ gây crash khi máy không có kết nối Internet.
     """
     url = (manifest_url or "").strip() or DEFAULT_UPDATE_MANIFEST_URL
+    # Di trú cấu hình cũ: URL GitHub API hay bị rate limit trên IP dùng chung
+    if "api.github.com" in url and url.rstrip("/").endswith("/releases/latest"):
+        url = DEFAULT_UPDATE_MANIFEST_URL
     req = urllib.request.Request(
         url,
         headers={

@@ -1,3 +1,7 @@
+## PPT Motion Bank v1.6.1
+
+- Sửa lỗi kiểm tra cập nhật bị GitHub API giới hạn lượt gọi (rate limit) trên mạng dùng chung: app nay tải thẳng `latest.json` từ Release mới nhất, không qua API; cấu hình URL cũ được tự chuyển đổi.
+
 ## PPT Motion Bank v1.6.0 — Ngân hàng slide mẫu thiết kế lại
 
 - Mỗi bộ trong 20 bộ slide mẫu nay có **họ bố cục riêng** (sân khấu đối xứng, biên tập học thuật, bảng điều khiển dữ liệu, lớp học sinh động, bánh xe quỹ đạo, ảnh tràn viền, hành trình bước, cuộn di sản, bảo tàng khung tranh, khối isometric, chia chéo tăng tốc, tài chính cột đá, chuông vàng, trích dẫn hoa sen, dòng thời gian trống đồng, trưng bày sản phẩm, mosaic truyền thông, thiên nhiên tràn viền, ruy băng đại hội, mosaic portfolio) thay vì dùng chung một khuôn thẻ.

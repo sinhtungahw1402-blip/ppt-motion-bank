@@ -381,6 +381,12 @@ def test_template_composer_mocked_com_calls_undo(isolated_client: TestClient):
 def test_auto_updater_version_comparison_and_api(isolated_client: TestClient):
     from backend.updater import _normalize_manifest, is_newer_version, parse_version
 
+    from backend.version import DEFAULT_UPDATE_MANIFEST_URL
+
+    # Không kiểm tra cập nhật qua GitHub API (bị rate limit theo IP dùng chung)
+    assert "api.github.com" not in DEFAULT_UPDATE_MANIFEST_URL
+    assert DEFAULT_UPDATE_MANIFEST_URL.endswith("/releases/latest/download/latest.json")
+
     assert parse_version("v1.2.3") == (1, 2, 3)
     assert is_newer_version("1.1.0", "1.0.0") is True
     assert is_newer_version("1.0.0", "1.0.0") is False
