@@ -679,6 +679,59 @@ XMAS_ART = {"xmas_tree": _xmas_tree, "xmas_gift": _xmas_gift,
             "xmas_snowman": _xmas_snowman, "xmas_santa": _xmas_santa}
 
 
+def _school_items():
+    """Sách, mũ tốt nghiệp, hộp bút, cặp sách gốc nền trong suốt."""
+    img = Image.new("RGBA", (1100, 420), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # chồng sách trái + mũ
+    d.rounded_rectangle([40, 320, 300, 390], 14, fill=(244, 114, 182, 255))
+    d.rounded_rectangle([60, 250, 320, 325], 14, fill=(168, 85, 247, 255))
+    d.polygon([(70, 235), (210, 180), (350, 235), (210, 290)], fill=(55, 48, 60, 255))
+    d.rectangle([150, 255, 270, 320], fill=(55, 48, 60, 255))
+    d.line([(330, 245), (330, 320)], fill=(250, 204, 21, 255), width=10)
+    d.ellipse([318, 312, 342, 345], fill=(250, 204, 21, 255))
+    # hộp bút
+    for i, col in enumerate([(239, 68, 68, 255), (59, 130, 246, 255), (34, 197, 94, 255), (250, 204, 21, 255)]):
+        x = 400 + i * 34
+        d.line([(x, 330), (x + (i - 1) * 14, 170)], fill=col, width=16)
+    d.polygon([(385, 300), (545, 300), (520, 400), (410, 400)], fill=(226, 232, 240, 200))
+    # sách xanh + cặp vàng phải
+    d.rounded_rectangle([640, 330, 850, 390], 12, fill=(132, 204, 22, 255))
+    d.rounded_rectangle([660, 300, 840, 345], 12, fill=(190, 242, 100, 255))
+    d.rounded_rectangle([880, 170, 1070, 400], 55, fill=(253, 224, 71, 255))
+    d.rounded_rectangle([920, 270, 1030, 380], 30, fill=(250, 204, 21, 255))
+    d.arc([925, 120, 1025, 210], 180, 360, fill=(180, 120, 40, 255), width=16)
+    return img
+
+
+def _teacher_girl():
+    """Cô giáo hoạt hình cách điệu gốc nền trong suốt."""
+    img = Image.new("RGBA", (460, 700), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([250, 90, 430, 330], fill=(90, 60, 45, 255))       # tóc đuôi ngựa
+    d.ellipse([120, 60, 330, 300], fill=(110, 75, 55, 255))
+    d.ellipse([150, 110, 300, 300], fill=(255, 224, 196, 255))    # mặt
+    d.ellipse([175, 185, 215, 225], outline=(40, 40, 40, 255), width=7)  # kính
+    d.ellipse([235, 185, 275, 225], outline=(40, 40, 40, 255), width=7)
+    d.line([(215, 200), (235, 200)], fill=(40, 40, 40, 255), width=6)
+    d.ellipse([188, 195, 202, 212], fill=(30, 30, 30, 255))
+    d.ellipse([248, 195, 262, 212], fill=(30, 30, 30, 255))
+    d.arc([195, 225, 260, 275], 10, 170, fill=(190, 60, 60, 255), width=8)
+    d.polygon([(150, 310), (300, 310), (320, 470), (130, 470)], fill=(255, 255, 255, 255))  # áo
+    d.polygon([(130, 470), (320, 470), (350, 580), (100, 580)], fill=(59, 90, 160, 255))    # váy
+    d.line([(155, 350), (55, 250)], fill=(255, 224, 196, 255), width=30)   # tay chỉ
+    d.line([(55, 250), (30, 175)], fill=(120, 72, 30, 255), width=10)      # que chỉ
+    d.polygon([(250, 400), (370, 370), (385, 480), (265, 510)], fill=(226, 232, 240, 255))  # sổ
+    d.rectangle([165, 580, 195, 665], fill=(255, 224, 196, 255))
+    d.rectangle([255, 580, 285, 665], fill=(255, 224, 196, 255))
+    d.ellipse([145, 650, 215, 685], fill=(40, 50, 90, 255))
+    d.ellipse([240, 650, 310, 685], fill=(40, 50, 90, 255))
+    return img
+
+
+REPORT_ART = {"school_items": _school_items, "teacher_girl": _teacher_girl}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in SCENES.items():
@@ -686,7 +739,7 @@ def main():
         path = OUT / f"{name}.jpg"
         img.save(path, quality=86)
         print(path.name, path.stat().st_size // 1024, "KB")
-    for name, fn in {**ISO_ART, **FESTIVAL_ART, **XMAS_ART}.items():
+    for name, fn in {**ISO_ART, **FESTIVAL_ART, **XMAS_ART, **REPORT_ART}.items():
         img = fn()
         path = OUT / f"{name}.png"
         img.save(path)

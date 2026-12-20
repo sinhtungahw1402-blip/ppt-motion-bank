@@ -1,3 +1,7 @@
+## PPT Motion Bank v2.4.0
+
+- Thêm bộ "Báo Cáo Biện Pháp Vàng — Đám Mây Morph Xuyên Suốt (14 Slide)" học riêng từ video thầy gửi: bìa vàng đám mây trắng với sách/mũ/cặp, mục lục 5 pill + cô giáo, chấm số bay thành thanh tiến trình góc phải, cán cân thuận lợi 6 nội dung, cây khó khăn 5 nhánh, thẻ biện pháp 1-4, chi tiết nền vàng, ghim lộ trình, khung viền, thẻ ruy băng, mũi tên hiệu quả, cột ảnh, bia mục tiêu khuyến nghị, cảm ơn Morph khép vòng về bìa. Họa tiết vẽ gốc.
+
 ## PPT Motion Bank v2.3.0
 
 - Thêm bộ "Quiz Game Giáng Sinh — Kệ Quà Morph Xuyên Suốt (13 Slide)" học riêng từ video thầy gửi: bìa đỏ Noel/cây thông, bảng gỗ thể lệ hiện từng dòng, kệ quà 10 hộp nền tuyết xanh, câu hỏi đáp án so le, sai đỏ ✕ đúng xanh ✓, hộp đã chọn biến mất khỏi kệ, Merry Christmas Morph khép vòng về bìa. Họa tiết cây thông/quà/người tuyết/Noel vẽ gốc.
