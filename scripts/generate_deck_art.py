@@ -603,6 +603,82 @@ FESTIVAL_ART = {"festival_border": _festival_border, "festival_gongs": _festival
                 "festival_drum": _festival_drum, "festival_jar": _festival_jar}
 
 
+def _xmas_tree():
+    """Cây thông Giáng Sinh gốc, nền trong suốt."""
+    img = Image.new("RGBA", (520, 760), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([235, 640, 285, 730], fill=(120, 72, 30, 255))
+    for i, (y, half) in enumerate([(120, 110), (280, 160), (450, 215)]):
+        d.polygon([(260, y - 130), (260 - half, y + 190), (260 + half, y + 190)],
+                  fill=[(22, 101, 52, 255), (21, 128, 61, 255), (22, 101, 52, 255)][i])
+    import math
+    for i in range(18):
+        a = i * 2.4
+        x = 260 + (60 + i * 7) * math.sin(a)
+        y = 90 + i * 32
+        d.ellipse([x - 13, y - 13, x + 13, y + 13],
+                  fill=[(250, 204, 21, 255), (248, 113, 113, 255), (255, 255, 255, 255)][i % 3])
+    d.polygon([(260, 8), (278, 52), (324, 52), (288, 80), (300, 124), (260, 96),
+               (220, 124), (232, 80), (196, 52), (242, 52)], fill=(250, 204, 21, 255))
+    return img
+
+
+def _xmas_gift():
+    """Hộp quà gốc nền trong suốt."""
+    img = Image.new("RGBA", (420, 420), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([70, 150, 350, 390], fill=(220, 38, 38, 255))
+    d.rectangle([50, 110, 370, 165], fill=(185, 28, 28, 255))
+    d.rectangle([190, 110, 230, 390], fill=(250, 204, 21, 255))
+    d.ellipse([130, 40, 205, 115], outline=(250, 204, 21, 255), width=18)
+    d.ellipse([215, 40, 290, 115], outline=(250, 204, 21, 255), width=18)
+    return img
+
+
+def _xmas_snowman():
+    """Người tuyết gốc nền trong suốt."""
+    img = Image.new("RGBA", (420, 560), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([90, 300, 330, 540], fill=(255, 255, 255, 255))
+    d.ellipse([130, 130, 290, 320], fill=(255, 255, 255, 255))
+    d.rectangle([150, 60, 270, 140], fill=(220, 38, 38, 255))
+    d.rectangle([125, 130, 295, 158], fill=(185, 28, 28, 255))
+    d.ellipse([180, 205, 200, 225], fill=(30, 30, 30, 255))
+    d.ellipse([225, 205, 245, 225], fill=(30, 30, 30, 255))
+    d.polygon([(210, 230), (275, 245), (210, 255)], fill=(249, 115, 22, 255))
+    d.rectangle([150, 300, 270, 335], fill=(22, 163, 74, 255))
+    for y in (380, 430, 480):
+        d.ellipse([198, y, 222, y + 24], fill=(30, 30, 30, 255))
+    d.line([(120, 360), (30, 280)], fill=(120, 72, 30, 255), width=14)
+    d.line([(300, 360), (390, 280)], fill=(120, 72, 30, 255), width=14)
+    return img
+
+
+def _xmas_santa():
+    """Ông già Noel cách điệu gốc nền trong suốt."""
+    img = Image.new("RGBA", (520, 640), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([150, 330, 370, 600], fill=(220, 38, 38, 255))          # áo
+    d.rectangle([240, 330, 280, 600], fill=(255, 255, 255, 255))
+    d.rectangle([150, 470, 370, 515], fill=(40, 30, 25, 255))          # thắt lưng
+    d.rectangle([238, 472, 282, 513], fill=(250, 204, 21, 255))
+    d.ellipse([175, 150, 345, 360], fill=(255, 224, 196, 255))         # mặt
+    d.pieslice([165, 190, 355, 430], 0, 180, fill=(255, 255, 255, 255))  # râu
+    d.polygon([(165, 190), (355, 190), (300, 40), (210, 90)], fill=(220, 38, 38, 255))  # mũ
+    d.rectangle([155, 175, 365, 215], fill=(255, 255, 255, 255))
+    d.ellipse([285, 25, 335, 75], fill=(255, 255, 255, 255))
+    d.ellipse([215, 235, 240, 260], fill=(30, 30, 30, 255))
+    d.ellipse([285, 235, 310, 260], fill=(30, 30, 30, 255))
+    d.ellipse([245, 265, 280, 295], fill=(248, 150, 130, 255))
+    d.ellipse([90, 360, 175, 470], fill=(220, 38, 38, 255))            # tay
+    d.ellipse([345, 360, 430, 470], fill=(220, 38, 38, 255))
+    return img
+
+
+XMAS_ART = {"xmas_tree": _xmas_tree, "xmas_gift": _xmas_gift,
+            "xmas_snowman": _xmas_snowman, "xmas_santa": _xmas_santa}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in SCENES.items():
@@ -610,7 +686,7 @@ def main():
         path = OUT / f"{name}.jpg"
         img.save(path, quality=86)
         print(path.name, path.stat().st_size // 1024, "KB")
-    for name, fn in {**ISO_ART, **FESTIVAL_ART}.items():
+    for name, fn in {**ISO_ART, **FESTIVAL_ART, **XMAS_ART}.items():
         img = fn()
         path = OUT / f"{name}.png"
         img.save(path)

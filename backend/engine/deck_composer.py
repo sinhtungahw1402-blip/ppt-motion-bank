@@ -29,6 +29,7 @@ from backend.engine.template_composer import (
 )
 from backend.engine.deck_festival import build_festival_deck
 from backend.engine.deck_iso_report import build_iso_report
+from backend.engine.deck_xmas import build_xmas_deck
 from backend.engine.deck_morph_themes import MORPH_THEMES, build_morph_theme_deck
 from backend.engine.deck_scenes import (
     AGENDA_SCENES,
@@ -667,6 +668,21 @@ _MORPH_DECK_DEFS = [
 
 DECK_TEMPLATES = [
     {
+        "id": "deck_xmas_quiz_morph",
+        "name": "Quiz Game Giáng Sinh — Kệ Quà Morph Xuyên Suốt (13 Slide)",
+        "category": "morph",
+        "motion_profile": "kinetic_bounce",
+        "slide_count": 13,
+        "theme": "clean_light",
+        "inspiration": "Video Mẫu game Giáng Sinh thầy gửi — Morph thật xuyên suốt",
+        "description": "Game quiz học riêng từ video: bìa đỏ Noel hai bên, bảng gỗ thể lệ, kệ quà 10 hộp trên nền tuyết, câu hỏi đáp án so le, sai đỏ ✕ đúng xanh ✓, hộp đã chọn biến mất khỏi kệ, Merry Christmas khép vòng.",
+        "slides_outline": ["1. Bìa Quiz Game", "2. Thể lệ", "3. Kệ quà", "4-5. Câu 1 + đáp án",
+                           "6. Kệ quà", "7-8. Câu 2 + đáp án", "9. Kệ quà", "10-11. Câu 3 + đáp án",
+                           "12. Kệ quà", "13. Merry Christmas"],
+        "default_meta": {"deck_title": "QUIZ GAME Giáng Sinh", "subtitle": "Bấm để bắt đầu",
+                         "author": "Trò chơi lớp học"},
+    },
+    {
         "id": "deck_festival_water_morph",
         "name": "Lễ Hội Cúng Bến Nước — Thổ Cẩm Morph Xuyên Suốt (13 Slide)",
         "category": "morph",
@@ -722,6 +738,7 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "mosaic_portfolio": "Mosaic portfolio · mảnh ghép ảnh, chữ tối thiểu",
     "iso_morph_report": "Isometric xanh Morph xuyên suốt · sân 3D, tấm kính, số 01-04",
     "festival_water": "Thổ cẩm Morph xuyên suốt · chiêng đồng, trống đồng, ché rượu cần",
+    "xmas_quiz": "Game Giáng Sinh Morph · kệ quà, bảng gỗ thể lệ, đáp án đỏ/xanh",
     **{f"morph_{k}": f"Morph xuyên suốt · {k}" for k in
        ("heritage", "philosophy", "ai_measure", "culture", "pink_math",
         "homeroom", "yellow_history", "craft_village", "member_intro")},
@@ -750,6 +767,7 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_personal_portfolio": {"family": "mosaic_portfolio", "hero": "deck_portfolio.jpg"},
     "deck_iso_report_morph": {"family": "iso_morph_report", "hero": "iso_platform.png"},
     "deck_festival_water_morph": {"family": "festival_water", "hero": "festival_gongs.png"},
+    "deck_xmas_quiz_morph": {"family": "xmas_quiz", "hero": "xmas_tree.png"},
     **{d[0]: {"family": f"morph_{d[1]}", "hero": MORPH_THEMES[d[1]]["hero"]}
        for d in _MORPH_DECK_DEFS},
 }
@@ -1758,7 +1776,17 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if did == "deck_festival_water_morph":
+            if did == "deck_xmas_quiz_morph":
+                def _xmas_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_xmas_deck(
+                    _xmas_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif did == "deck_festival_water_morph":
                 def _fest_slide() -> Any:
                     s = _new_slide()
                     if enable_morph_transitions:

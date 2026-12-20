@@ -1,3 +1,7 @@
+## PPT Motion Bank v2.3.0
+
+- Thêm bộ "Quiz Game Giáng Sinh — Kệ Quà Morph Xuyên Suốt (13 Slide)" học riêng từ video thầy gửi: bìa đỏ Noel/cây thông, bảng gỗ thể lệ hiện từng dòng, kệ quà 10 hộp nền tuyết xanh, câu hỏi đáp án so le, sai đỏ ✕ đúng xanh ✓, hộp đã chọn biến mất khỏi kệ, Merry Christmas Morph khép vòng về bìa. Họa tiết cây thông/quà/người tuyết/Noel vẽ gốc.
+
 ## PPT Motion Bank v2.2.0
 
 - Thêm bộ mẫu Morph xuyên suốt "Lễ Hội Cúng Bến Nước — Thổ Cẩm Morph (13 Slide)" học riêng từ video thầy gửi như cách làm bộ isometric: nền kem họa tiết thổ cẩm, dải thổ cẩm đổi bên qua từng phần, chiêng đồng bay qua lại, mặt trống đồng mờ, ché rượu cần, thanh tiêu đề cam, thẻ trắng viền cam xuất hiện so le, cảm ơn Morph khép vòng về bìa.
