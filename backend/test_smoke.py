@@ -438,7 +438,7 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
     res_list = isolated_client.get("/api/decks")
     assert res_list.status_code == 200
     decks = res_list.json()["decks"]
-    assert len(decks) == 10
+    assert len(decks) == 11
     assert len(res_list.json()["motion_profiles"]) == 8
 
     fake_ppt = MagicMock()
@@ -485,12 +485,12 @@ def test_all_6_multi_slide_decks_mocked_com(isolated_client: TestClient):
             assert body["slides_count"] == d["slide_count"]
             assert body["effects_added"] > 0
 
-        assert fake_ppt.StartNewUndoEntry.call_count == 10
+        assert fake_ppt.StartNewUndoEntry.call_count == 11
 
 
 def test_decks_have_distinct_layout_family_and_hero(isolated_client: TestClient):
     decks = isolated_client.get("/api/decks").json()["decks"]
-    assert len({d["layout_family"] for d in decks}) == len(decks) == 10
+    assert len({d["layout_family"] for d in decks}) == len(decks) == 11
     assert all(d["hero_image"] for d in decks)
     missing = [d for d in decks
                if not (ROOT / "backend" / "assets" / "images" / d["hero_image"]).exists()]
@@ -881,3 +881,54 @@ def test_video_analyzer_effect_signature_not_default_isometric():
     result2 = analyze_video_telemetry("triet-hoc.mp4", 20.0, fade)
     assert result2["morph_plan"]["effect_signature"]["dominant_effect"] == "fade_smooth"
     assert result2["morph_plan"]["suggested_deck_id"] == "deck_morph_philosophy"
+
+
+def test_festival_deck_morph_continuity(isolated_client: TestClient):
+    """Bộ lễ hội cúng bến nước: 13 slide Morph, đối tượng !! liên tục từng cặp."""
+    from backend.engine import deck_composer as dc
+    from backend.preset_store import PresetStore
+
+    store = PresetStore(
+        default_bank_path=ROOT / "backend" / "presets" / "default_bank.json",
+        user_bank_dir_override=ROOT / "backend" / "presets",
+    )
+    preset_map = {p["id"]: p for p in store.list_presets()}
+    slides_names, transitions = [], []
+    fake_ppt = MagicMock(); fake_win = MagicMock(); fake_pres = MagicMock()
+    fake_pres.PageSetup.SlideWidth = 960.0; fake_pres.PageSetup.SlideHeight = 540.0
+    fake_pres.Slides.Count = 1
+    counter = {"n": 1}
+
+    def add_slide(pos, layout):
+        counter["n"] += 1
+        s = MagicMock(); s.SlideIndex = counter["n"]
+        s.TimeLine.MainSequence.Count = 0
+        eff = MagicMock(); eff.Behaviors.Count = 1
+        s.TimeLine.MainSequence.AddEffect.return_value = eff
+        names = []
+        slides_names.append(names); transitions.append(s.SlideShowTransition)
+
+        def shape(t, x, y, w, h):
+            m = MagicMock(Id=10)
+            type(m).Name = property(lambda self: getattr(self, "_name", ""),
+                                    lambda self, v: (setattr(self, "_name", v), names.append(v)))
+            return m
+
+        s.Shapes.AddShape.side_effect = shape
+        s.Shapes.AddTextbox.side_effect = lambda o, x, y, w, h: shape(0, x, y, w, h)
+        s.Shapes.AddPicture.side_effect = lambda *a: shape(13, a[3], a[4], a[5], a[6])
+        return s
+
+    fake_pres.Slides.Add.side_effect = add_slide
+    fake_ppt.ActivePresentation = fake_pres
+    fake_win.View.Slide.SlideIndex = 1
+    with patch("backend.engine.deck_composer.get_active_powerpoint",
+               return_value=(fake_ppt, fake_win)):
+        dc.generate_deck_system(preset_map, "deck_festival_water_morph")
+    assert len(slides_names) == 13
+    assert all(tr.EntryEffect == 3954 for tr in transitions)
+    morph_sets = [{n for n in names if n.startswith("!!")} for names in slides_names]
+    for i in range(len(morph_sets) - 1):
+        shared = morph_sets[i] & morph_sets[i + 1]
+        assert len(shared) >= 2, f"slide {i+1}->{i+2}: {shared}"
+    assert "!!tho_cam" in morph_sets[0] and "!!gongs" in morph_sets[0]

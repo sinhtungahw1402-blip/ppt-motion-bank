@@ -27,6 +27,7 @@ from backend.engine.template_composer import (
     _set_bg,
     _style_text,
 )
+from backend.engine.deck_festival import build_festival_deck
 from backend.engine.deck_iso_report import build_iso_report
 from backend.engine.deck_morph_themes import MORPH_THEMES, build_morph_theme_deck
 from backend.engine.deck_scenes import (
@@ -666,6 +667,22 @@ _MORPH_DECK_DEFS = [
 
 DECK_TEMPLATES = [
     {
+        "id": "deck_festival_water_morph",
+        "name": "Lễ Hội Cúng Bến Nước — Thổ Cẩm Morph Xuyên Suốt (13 Slide)",
+        "category": "morph",
+        "motion_profile": "scroll_heritage",
+        "slide_count": 13,
+        "theme": "clean_light",
+        "inspiration": "Video Lễ hội cúng bến nước thầy gửi — Morph thật xuyên suốt",
+        "description": "Bộ Morph học riêng từ video: nền kem họa tiết thổ cẩm, dải thổ cẩm đổi bên, chiêng đồng bay qua lại, trống đồng mờ, ché rượu cần, thẻ trắng viền cam xuất hiện so le, cảm ơn Morph khép vòng về bìa.",
+        "slides_outline": ["1. Bìa", "2. Thời gian & địa điểm", "3-4. Nguồn gốc & ý nghĩa",
+                           "5. Nghi thức", "6-7. Trò chơi dân gian", "8-10. Trang phục & ẩm thực",
+                           "11. Ý nghĩa văn hóa", "12. Kết luận", "13. Cảm ơn"],
+        "default_meta": {"deck_title": "Lễ hội cúng bến nước",
+                         "subtitle": "Văn hóa Tây Nguyên", "author": "Bài thuyết trình văn hóa địa phương"},
+    },
+] + [
+    {
         "id": deck_id,
         "name": name,
         "category": "morph",
@@ -704,6 +721,7 @@ LAYOUT_FAMILIES: Dict[str, str] = {
     "ribbon_flag": "Ruy băng đại hội · cờ sao, thẻ quạt mục lục",
     "mosaic_portfolio": "Mosaic portfolio · mảnh ghép ảnh, chữ tối thiểu",
     "iso_morph_report": "Isometric xanh Morph xuyên suốt · sân 3D, tấm kính, số 01-04",
+    "festival_water": "Thổ cẩm Morph xuyên suốt · chiêng đồng, trống đồng, ché rượu cần",
     **{f"morph_{k}": f"Morph xuyên suốt · {k}" for k in
        ("heritage", "philosophy", "ai_measure", "culture", "pink_math",
         "homeroom", "yellow_history", "craft_village", "member_intro")},
@@ -731,6 +749,7 @@ DECK_DESIGN: Dict[str, Dict[str, str]] = {
     "deck_youth_union": {"family": "ribbon_flag", "hero": "deck_youth_union.jpg"},
     "deck_personal_portfolio": {"family": "mosaic_portfolio", "hero": "deck_portfolio.jpg"},
     "deck_iso_report_morph": {"family": "iso_morph_report", "hero": "iso_platform.png"},
+    "deck_festival_water_morph": {"family": "festival_water", "hero": "festival_gongs.png"},
     **{d[0]: {"family": f"morph_{d[1]}", "hero": MORPH_THEMES[d[1]]["hero"]}
        for d in _MORPH_DECK_DEFS},
 }
@@ -1739,7 +1758,17 @@ def generate_deck_system(
 
             did = deck["id"]
 
-            if deck.get("morph_theme"):
+            if did == "deck_festival_water_morph":
+                def _fest_slide() -> Any:
+                    s = _new_slide()
+                    if enable_morph_transitions:
+                        _enable_morph(s, duration=1.0, effect_code=3954)
+                    return s
+                total_effects += build_festival_deck(
+                    _fest_slide, slide_w, slide_h, merged_meta, prof,
+                    preset_map, click_mode, items_per_click)
+
+            elif deck.get("morph_theme"):
                 _trans_code = MORPH_THEMES[deck["morph_theme"]].get("transition_code", 3954)
                 def _morph_slide() -> Any:
                     s = _new_slide()

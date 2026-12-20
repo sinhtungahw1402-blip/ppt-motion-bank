@@ -24,3 +24,4 @@ Thumbs.db
 # Tranh minh họa bộ slide: sinh tự động khi build (scripts/generate_deck_art.py)
 backend/assets/images/deck_*.jpg
 backend/assets/images/iso_*.png
+backend/assets/images/festival_*.png

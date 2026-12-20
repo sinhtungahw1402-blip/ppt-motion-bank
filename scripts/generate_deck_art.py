@@ -529,6 +529,80 @@ def _iso_tower():
 ISO_ART = {"iso_platform": _iso_platform, "iso_cylinder": _iso_cylinder, "iso_tower": _iso_tower}
 
 
+def _festival_border():
+    """Dải thổ cẩm gốc: hình thoi đỏ/vàng/xanh/tím trên nền đen."""
+    img = Image.new("RGBA", (240, 1200), (24, 18, 16, 255))
+    d = ImageDraw.Draw(img)
+    colors = [(220, 38, 38, 255), (250, 204, 21, 255), (22, 163, 74, 255), (124, 58, 237, 255)]
+    for row in range(10):
+        cy = 60 + row * 120
+        for col, cx in enumerate((60, 180)):
+            c = colors[(row + col) % 4]
+            d.polygon([(cx, cy - 52), (cx + 52, cy), (cx, cy + 52), (cx - 52, cy)], fill=c)
+            d.polygon([(cx, cy - 30), (cx + 30, cy), (cx, cy + 30), (cx - 30, cy)],
+                      fill=(24, 18, 16, 255))
+            d.polygon([(cx, cy - 15), (cx + 15, cy), (cx, cy + 15), (cx - 15, cy)],
+                      fill=colors[(row + col + 2) % 4])
+    return img
+
+
+def _festival_gongs():
+    """Ba chiếc chiêng đồng gốc, nền trong suốt."""
+    img = Image.new("RGBA", (900, 420), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for cx, r in [(210, 185), (450, 200), (690, 185)]:
+        d.ellipse([cx - r, 210 - r, cx + r, 210 + r], fill=(120, 100, 78, 255))
+        d.ellipse([cx - r + 26, 210 - r + 26, cx + r - 26, 210 + r - 26], fill=(156, 134, 102, 255))
+        d.ellipse([cx - r + 62, 210 - r + 62, cx + r - 62, 210 + r - 62], fill=(133, 112, 84, 255))
+        d.ellipse([cx - 44, 166, cx + 44, 254], fill=(92, 74, 54, 255))
+        d.ellipse([cx - 26, 184, cx + 10, 220], fill=(190, 168, 132, 255))
+    return img
+
+
+def _festival_drum():
+    """Mặt trống đồng gốc: vòng tròn đồng tâm, ngôi sao giữa, chim bay vòng ngoài."""
+    img = Image.new("RGBA", (900, 900), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx = cy = 450
+    for r, col in [(430, (176, 141, 87, 255)), (390, (201, 168, 106, 255)),
+                   (320, (176, 141, 87, 255)), (240, (201, 168, 106, 255)),
+                   (150, (176, 141, 87, 255))]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+    import math
+    for i in range(14):  # tia sao giữa
+        a = i * math.pi / 7
+        d.line([(cx, cy), (cx + 140 * math.cos(a), cy + 140 * math.sin(a))],
+               fill=(120, 90, 50, 255), width=14)
+    for i in range(16):  # chim cách điệu vòng ngoài
+        a = i * math.pi / 8
+        x, y = cx + 355 * math.cos(a), cy + 355 * math.sin(a)
+        d.polygon([(x - 26, y + 12), (x, y - 20), (x + 26, y + 12), (x, y + 2)],
+                  fill=(120, 90, 50, 255))
+    for i in range(24):
+        a = i * math.pi / 12
+        x, y = cx + 275 * math.cos(a), cy + 275 * math.sin(a)
+        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(120, 90, 50, 255))
+    return img
+
+
+def _festival_jar():
+    """Ché rượu cần gốc nền trong suốt."""
+    img = Image.new("RGBA", (520, 760), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(190, 180), (330, 180), (300, 300), (220, 300)], fill=(146, 64, 14, 255))
+    d.ellipse([110, 280, 410, 720], fill=(180, 83, 9, 255))
+    d.ellipse([150, 330, 370, 680], fill=(217, 119, 6, 180))
+    for x in (210, 260, 310):
+        d.line([(x, 190), (x - 60, 20)], fill=(120, 90, 50, 255), width=10)
+    d.arc([150, 380, 370, 560], 0, 180, fill=(120, 53, 15, 255), width=10)
+    d.arc([170, 460, 350, 620], 0, 180, fill=(120, 53, 15, 255), width=8)
+    return img
+
+
+FESTIVAL_ART = {"festival_border": _festival_border, "festival_gongs": _festival_gongs,
+                "festival_drum": _festival_drum, "festival_jar": _festival_jar}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in SCENES.items():
@@ -536,7 +610,7 @@ def main():
         path = OUT / f"{name}.jpg"
         img.save(path, quality=86)
         print(path.name, path.stat().st_size // 1024, "KB")
-    for name, fn in ISO_ART.items():
+    for name, fn in {**ISO_ART, **FESTIVAL_ART}.items():
         img = fn()
         path = OUT / f"{name}.png"
         img.save(path)

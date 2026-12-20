@@ -1,3 +1,9 @@
+## PPT Motion Bank v2.2.0
+
+- Thêm bộ mẫu Morph xuyên suốt "Lễ Hội Cúng Bến Nước — Thổ Cẩm Morph (13 Slide)" học riêng từ video thầy gửi như cách làm bộ isometric: nền kem họa tiết thổ cẩm, dải thổ cẩm đổi bên qua từng phần, chiêng đồng bay qua lại, mặt trống đồng mờ, ché rượu cần, thanh tiêu đề cam, thẻ trắng viền cam xuất hiện so le, cảm ơn Morph khép vòng về bìa.
+- Nội dung theo đúng cấu trúc video: bìa, thời gian & địa điểm, nguồn gốc & ý nghĩa, nghi thức, trò chơi dân gian, trang phục & ẩm thực, ý nghĩa văn hóa, kết luận, cảm ơn. Họa tiết thổ cẩm/chiêng/trống/ché vẽ gốc, sinh khi build.
+- Test tự động kiểm tra 13 slide Morph và tính liên tục đối tượng dùng chung từng cặp slide.
+
 ## PPT Motion Bank v2.1.0
 
 - Dựng riêng hoàn toàn bìa, mục lục, slide chia phần và đầu trang cho từng bộ mẫu, không còn khung chung: bìa bảo tàng oval giữa, bìa chia chéo công nghệ, bìa bong bóng mây, bìa mosaic tam giác, bìa khối vàng, bìa sóng đỏ, bìa chứng nhận đóng khung, bìa cuộn thư pháp trống đồng, bìa tranh tràn mép làng nghề; mục lục khung tranh La Mã, lục giác sóng, quạt mây xoay, pill chéo, tam giác thành viên, vòng sen, trục dọc, gáy sách, cuộn chevron.
